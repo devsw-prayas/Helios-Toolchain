@@ -68,8 +68,16 @@ namespace Helios.Compiler.Parser
             return false;
         }
 
-        /// <summary>End offset of the last consumed token, for building node spans.</summary>
-        private int PrevEnd => _pos == 0 ? 0 : _tokens[_pos - 1].End;
+        /// <summary>End offset of the last consumed non-structural token, for building node spans.</summary>
+        private int PrevEnd
+        {
+            get
+            {
+                int i = _pos - 1;
+                while (i >= 0 && _tokens[i].Kind is TokenKind.KdNewLine or TokenKind.KdIndent or TokenKind.KdDedent) i--;
+                return i < 0 ? 0 : _tokens[i].End;
+            }
+        }
 
         private TextSpan SpanFrom(int start) => TextSpan.FromBounds(start, Math.Max(start, PrevEnd));
 
@@ -120,7 +128,19 @@ namespace Helios.Compiler.Parser
             _diags.Report(code, new SourceLocation(_file, span), message);
         }
 
-        private void ErrorAtCurrent(string code, string? message = null) => Error(code, Current.Span, message);
+        private void ErrorAtCurrent(string code, string? message = null)
+        {
+            // The lexer already reported this token; don't stack a parser error on top.
+            if (Current.Kind == TokenKind.KdError) { _lineHasError = true; return; }
+            Error(code, Current.Span, message);
+        }
+
+        /// <summary>
+        /// Reports a structural error that belongs to an already-finished construct (duplicate block, wrong order, ...).
+        /// Not subject to the one-per-line limit, and does not affect it.
+        /// </summary>
+        private void Structural(string code, TextSpan span, string? message = null) =>
+            _diags.Report(code, new SourceLocation(_file, span), message);
 
         private string Describe(in Token t) => t.Kind switch
         {

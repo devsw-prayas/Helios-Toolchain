@@ -20,6 +20,8 @@ namespace Helios.Compiler.Registry
                 // ── H-0200 — Parser ───────────────────────────────────────────
                 ["H-0200-0023"] = "precision hierarchy is f16 < bf16 < f32 < f64",
                 ["H-0200-0026"] = "remove either mix_prec or quantize — only one precision strategy is permitted per file",
+                ["H-0200-0034"] = "a model defines init, then forward, then backward",
+                ["H-0200-0037"] = "move every include to the top of the file, before the first model",
 
                 // ── H-0300 — Resolver ─────────────────────────────────────────
                 ["H-0300-0024"] = "add #pragma loop_depth(N) immediately before this while_begin",
@@ -90,6 +92,13 @@ namespace Helios.Compiler.Registry
                 ["H-0200-0029"] = "#pragma grow duplicate axis declaration",
                 ["H-0200-0030"] = "malformed #pragma grow — expected NAME, INT:INT pairs",
                 ["H-0200-0031"] = "positional argument after keyword argument",
+                ["H-0200-0032"] = "control flow syntax not yet specified",
+                ["H-0200-0033"] = "duplicate operation in model",
+                ["H-0200-0034"] = "model operations out of order",
+                ["H-0200-0035"] = "duplicate run statement",
+                ["H-0200-0036"] = "run must be the last declaration",
+                ["H-0200-0037"] = "include after model",
+                ["H-0200-0038"] = "expected an indented block",
 
                 // ── H-0300 — Resolver ─────────────────────────────────────────
                 ["H-0300-0001"] = "undefined name",

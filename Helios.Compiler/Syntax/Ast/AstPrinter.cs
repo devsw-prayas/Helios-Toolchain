@@ -232,6 +232,8 @@ namespace Helios.Compiler.Syntax.Ast
         /// <summary>The source spelling of a dtype keyword kind, e.g. KdFloat32 → "float32".</summary>
         public static string DtypeText(TokenKind kind)
         {
+            if (kind == TokenKind.KdInt8) return "int8"; // the keyword table maps "int8" to the quantize argument kind
+
             foreach (var (word, k) in KeywordRegistry.TokenRegistry)
                 if (k == kind) return word;
             return "<error>";

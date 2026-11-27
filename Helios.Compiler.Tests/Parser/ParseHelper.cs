@@ -8,6 +8,10 @@ namespace Helios.Compiler.Tests.Parser
     internal sealed record ParseResult(SourceText Source, NameTable Names, DiagnosticBag Diagnostics, string Printed)
     {
         public string Codes => string.Join(" ", Diagnostics.InOrder().Select(d => d.Code));
+
+        public string Messages => ParseHelper.Messages(Source, Diagnostics);
+
+        public CompilationUnit? Tree { get; init; }
     }
 
     internal static class ParseHelper
@@ -22,6 +26,16 @@ namespace Helios.Compiler.Tests.Parser
             var tokens = Helios.Compiler.Lexer.Lexer.Lex(text, File, names, diags);
             var e = Helios.Compiler.Parser.Parser.ParseExpression(text, File, tokens, names, diags);
             return new ParseResult(text, names, diags, AstPrinter.PrintExpr(e, names, text));
+        }
+
+        public static ParseResult Unit(string source)
+        {
+            var text = new SourceText("test.hds", source.Replace("\r\n", "\n"));
+            var names = new NameTable();
+            var diags = new DiagnosticBag();
+            var tokens = Helios.Compiler.Lexer.Lexer.Lex(text, File, names, diags);
+            var unit = Helios.Compiler.Parser.Parser.Parse(text, File, tokens, names, diags);
+            return new ParseResult(text, names, diags, AstPrinter.Print(unit, names, text)) { Tree = unit };
         }
 
         /// <summary>Messages of every diagnostic, with line:col, one per line.</summary>
