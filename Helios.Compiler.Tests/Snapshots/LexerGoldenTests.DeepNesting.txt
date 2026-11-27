@@ -1,0 +1,32 @@
+KdName 0+1 "a"
+KdColon 1+1 ":"
+KdNewLine 2+1 "\n"
+KdIndent 5+0
+KdName 5+1 "b"
+KdColon 6+1 ":"
+KdNewLine 7+1 "\n"
+KdIndent 12+0
+KdName 12+1 "c"
+KdColon 13+1 ":"
+KdNewLine 14+1 "\n"
+KdIndent 21+0
+KdName 21+1 "d"
+KdColon 22+1 ":"
+KdNewLine 23+1 "\n"
+KdIndent 32+0
+KdName 32+1 "e"
+KdNewLine 33+1 "\n"
+KdDedent 40+0
+KdName 40+1 "f"
+KdNewLine 41+1 "\n"
+KdDedent 42+0
+KdDedent 42+0
+KdDedent 42+0
+KdName 42+1 "g"
+KdColon 43+1 ":"
+KdNewLine 44+1 "\n"
+KdIndent 49+0
+KdName 49+1 "h"
+KdNewLine 50+1 "\n"
+KdDedent 51+0
+KdEoF 51+0

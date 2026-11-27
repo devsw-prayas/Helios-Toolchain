@@ -1,0 +1,62 @@
+KdName 2+1 "a"
+KdEquals 4+1 "="
+KdIntegerLiteral 6+1 "1"
+KdNewLine 7+1 "\n"
+KdName 8+1 "b"
+KdColon 9+1 ":"
+KdNewLine 10+1 "\n"
+KdIndent 12+0
+KdName 12+1 "c"
+KdEquals 14+1 "="
+KdIntegerLiteral 16+1 "2"
+KdNewLine 17+1 "\n"
+KdIndent 26+0
+KdName 26+1 "d"
+KdEquals 28+1 "="
+KdError 30+1 "$"
+KdNewLine 31+1 "\n"
+KdDedent 38+0
+KdName 38+1 "e"
+KdEquals 40+1 "="
+KdError 42+3 "1e+"
+KdNewLine 45+1 "\n"
+KdDedent 46+0
+KdName 46+1 "f"
+KdEquals 48+1 "="
+KdError 50+5 "0x1.8"
+KdPlus 56+1 "+"
+KdError 58+5 "12abc"
+KdNewLine 63+1 "\n"
+KdName 64+1 "g"
+KdEquals 66+1 "="
+KdError 68+13 ""unterminated"
+KdNewLine 81+1 "\n"
+KdName 82+1 "h"
+KdEquals 84+1 "="
+KdLParen 86+1 "("
+KdName 87+1 "a"
+KdRBracket 88+1 "]"
+KdRParen 89+1 ")"
+KdRParen 91+1 ")"
+KdNewLine 92+1 "\n"
+KdName 93+1 "i"
+KdEquals 95+1 "="
+KdName 97+1 "f"
+KdLParen 98+1 "("
+KdName 99+1 "a"
+KdComma 100+1 ","
+KdName 104+1 "b"
+KdNewLine 106+0
+KdEoF 106+0
+H-0100-0005 1:3 unexpected indent
+H-0100-0008 3:1 tab in indentation
+H-0100-0001 4:13 unexpected character '$'
+H-0100-0006 5:7 inconsistent indentation
+H-0100-0004 5:11 invalid number literal '1e+': exponent has no digits
+H-0100-0012 6:5 hex float literal needs a 'p' exponent
+H-0100-0004 6:13 invalid number literal '12abc'
+H-0100-0002 7:5 unterminated string literal
+H-0100-0011 8:7 ']' does not match '(' (expected ')')
+H-0100-0009 8:8 unmatched closing bracket ')'
+H-0100-0009 8:10 unmatched closing bracket ')'
+H-0100-0010 9:6 unclosed bracket
