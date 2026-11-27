@@ -1,0 +1,1374 @@
+{
+  "group": "core",
+  "ops": [
+    {
+      "name": "input",
+      "inputs": [],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "param",
+      "inputs": [],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "param_kind", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "param_kind follows the spec's param type encoding: 0 weight, 1 gradient, 2 momentum, 3 variance, 4 auxiliary."
+    },
+    {
+      "name": "const",
+      "inputs": [],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "The spec's const_id operand is dropped. The data lives in the CONSTS pool via the tensor entry's const_off."
+    },
+    {
+      "name": "load",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "store",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "identity",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "cast",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "dtype", "type": "dtype", "required": true }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "clone",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "reshape",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "shape", "type": "ints", "required": true }
+      ],
+      "shape_rule": "Reshape",
+      "review": false,
+      "notes": "The spec passes shape as an operand. Shapes are static config, so under the literal rule it becomes an attribute."
+    },
+    {
+      "name": "flatten",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "start_dim", "type": "int", "default": 0 },
+        { "key": 2, "name": "end_dim", "type": "int", "default": -1 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "expand",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "shape", "type": "ints", "required": true }
+      ],
+      "shape_rule": "Reshape",
+      "review": false,
+      "notes": "The spec's shape operand becomes an attr, as with reshape."
+    },
+    {
+      "name": "expand_as",
+      "inputs": ["src", "ref"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput1",
+      "review": false
+    },
+    {
+      "name": "squeeze",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "Empty axes squeezes every size-1 dim."
+    },
+    {
+      "name": "unsqueeze",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "required": true }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "The spec's axis operand becomes an attr."
+    },
+    {
+      "name": "transpose",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "dim0", "type": "int", "default": -2 },
+        { "key": 2, "name": "dim1", "type": "int", "default": -1 }
+      ],
+      "shape_rule": "Transpose",
+      "review": false,
+      "notes": "Swaps two dims, by default the last two. Arbitrary reorders use permute."
+    },
+    {
+      "name": "permute",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "perm", "type": "ints", "required": true }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "concat",
+      "inputs": ["a", "b..."],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Variadic: the spec's a,b means at least 2 inputs."
+    },
+    {
+      "name": "split",
+      "inputs": ["src"],
+      "outputs": ["parts..."],
+      "attrs": [
+        { "key": 1, "name": "sizes", "type": "ints", "required": true },
+        { "key": 2, "name": "axis", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Variadic outputs, one per entry in sizes."
+    },
+    {
+      "name": "chunk",
+      "inputs": ["src"],
+      "outputs": ["parts..."],
+      "attrs": [
+        { "key": 1, "name": "chunks", "type": "int", "required": true },
+        { "key": 2, "name": "axis", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Variadic outputs, one per chunk."
+    },
+    {
+      "name": "pad",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "pads", "type": "ints", "required": true },
+        { "key": 2, "name": "mode", "type": "int", "default": 0 },
+        { "key": 3, "name": "value", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "pads holds [before, after] pairs per dim. mode: 0 constant, 1 reflect, 2 replicate."
+    },
+    {
+      "name": "slice",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "starts", "type": "ints", "required": true },
+        { "key": 2, "name": "ends", "type": "ints", "required": true },
+        { "key": 3, "name": "axes", "type": "ints", "default": [] },
+        { "key": 4, "name": "steps", "type": "ints", "default": [] }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "narrow",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "required": true },
+        { "key": 2, "name": "start", "type": "int", "required": true },
+        { "key": 3, "name": "length", "type": "int", "required": true }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "roll",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "shifts", "type": "ints", "required": true },
+        { "key": 2, "name": "axes", "type": "ints", "default": [] }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "repeat",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "repeats", "type": "ints", "required": true }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "tile",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "reps", "type": "ints", "required": true }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "stack",
+      "inputs": ["a", "b..."],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Variadic, at least 2 inputs."
+    },
+    {
+      "name": "unstack",
+      "inputs": ["src"],
+      "outputs": ["parts..."],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Variadic outputs, one per slice along axis."
+    },
+    {
+      "name": "shape",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "Output is an int64 rank-1 tensor."
+    },
+    {
+      "name": "size",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "required": true }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Size of one dim (int64 rank-0). The whole shape comes from the shape op."
+    },
+    {
+      "name": "rank",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "stride",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "numel",
+      "inputs": ["src"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "add",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "sub",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "mul",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "div",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "mod",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "neg",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "abs",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "sign",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "floor",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "ceil",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "round",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "clamp",
+      "inputs": ["a", "min", "max"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false,
+      "notes": "min and max are data operands (rank-0 or broadcastable tensors), as in the spec."
+    },
+    {
+      "name": "exp",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "log",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "log2",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "log10",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "pow",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "sqrt",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "rsqrt",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "sin",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "cos",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "tan",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "asin",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "acos",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "atan",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "sinh",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "cosh",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "tanh",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "erf",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "relu",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "relu6",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "leaky_relu",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "negative_slope", "type": "float", "default": 0.01 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "elu",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "alpha", "type": "float", "default": 1.0 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "selu",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "sigmoid",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "gelu",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "approximate", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "swish",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "softplus",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "beta", "type": "float", "default": 1.0 },
+        { "key": 2, "name": "threshold", "type": "float", "default": 20.0 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "softsign",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hardsigmoid",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hardswish",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "eq",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "ne",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "lt",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "le",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "gt",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "ge",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "and",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "or",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "xor",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "not",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "reduce_sum",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false,
+      "notes": "Empty axes reduces every dim."
+    },
+    {
+      "name": "reduce_mean",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "reduce_max",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "reduce_min",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "reduce_prod",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "reduce_l1",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "reduce_l2",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "argmax",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": -1 },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "argmin",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": -1 },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "dot",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "matmul",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "transpose_a", "type": "bool", "default": false },
+        { "key": 2, "name": "transpose_b", "type": "bool", "default": false }
+      ],
+      "shape_rule": "MatMul",
+      "review": false,
+      "notes": "transpose_a/b are approved (they follow the plan's disassembly example). Standalone transposes still use the transpose op."
+    },
+    {
+      "name": "batch_matmul",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "transpose_a", "type": "bool", "default": false },
+        { "key": 2, "name": "transpose_b", "type": "bool", "default": false }
+      ],
+      "shape_rule": "MatMul",
+      "review": false,
+      "notes": "Same transpose flags as matmul."
+    },
+    {
+      "name": "outer",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "diag",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "offset", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "trace",
+      "inputs": ["a"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "conv1d",
+      "inputs": ["input", "weight", "bias?"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "conv2d",
+      "inputs": ["input", "weight", "bias?"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Conv",
+      "review": false,
+      "notes": "NCHW input and OIHW weight. Added optional bias, which the spec omits but hfx2.conv2d_bias implies. Padding is symmetric [h, w]."
+    },
+    {
+      "name": "conv3d",
+      "inputs": ["input", "weight", "bias?"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "conv_t1d",
+      "inputs": ["input", "weight", "bias?"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "output_padding", "type": "ints", "default": [0] }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "conv_t2d",
+      "inputs": ["input", "weight", "bias?"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "output_padding", "type": "ints", "default": [0, 0] }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "conv_t3d",
+      "inputs": ["input", "weight", "bias?"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "output_padding", "type": "ints", "default": [0, 0, 0] }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "maxpool1d",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "kernel_size", "type": "ints", "required": true },
+        { "key": 2, "name": "stride", "type": "ints", "default": [] },
+        { "key": 3, "name": "padding", "type": "ints", "default": [0] },
+        { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Pool",
+      "review": false,
+      "notes": "Empty stride means stride = kernel_size."
+    },
+    {
+      "name": "maxpool2d",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "kernel_size", "type": "ints", "required": true },
+        { "key": 2, "name": "stride", "type": "ints", "default": [] },
+        { "key": 3, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Pool",
+      "review": false
+    },
+    {
+      "name": "maxpool3d",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "kernel_size", "type": "ints", "required": true },
+        { "key": 2, "name": "stride", "type": "ints", "default": [] },
+        { "key": 3, "name": "padding", "type": "ints", "default": [0, 0, 0] },
+        { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Pool",
+      "review": false
+    },
+    {
+      "name": "avgpool1d",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "kernel_size", "type": "ints", "required": true },
+        { "key": 2, "name": "stride", "type": "ints", "default": [] },
+        { "key": 3, "name": "padding", "type": "ints", "default": [0] },
+        { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Pool",
+      "review": false
+    },
+    {
+      "name": "avgpool2d",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "kernel_size", "type": "ints", "required": true },
+        { "key": 2, "name": "stride", "type": "ints", "default": [] },
+        { "key": 3, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Pool",
+      "review": false
+    },
+    {
+      "name": "avgpool3d",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "kernel_size", "type": "ints", "required": true },
+        { "key": 2, "name": "stride", "type": "ints", "default": [] },
+        { "key": 3, "name": "padding", "type": "ints", "default": [0, 0, 0] },
+        { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Pool",
+      "review": false
+    },
+    {
+      "name": "gmaxpool",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "Global pool: spatial dims become 1."
+    },
+    {
+      "name": "gavgpool",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "Global pool: spatial dims become 1."
+    },
+    {
+      "name": "batchnorm",
+      "inputs": ["input", "running_mean", "running_var", "gamma?", "beta?"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 },
+        { "key": 2, "name": "momentum", "type": "float", "default": 0.1 },
+        { "key": 3, "name": "training", "type": "bool", "default": false }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "The spec lists only input. Running stats and affine params are added, as with layernorm."
+    },
+    {
+      "name": "layernorm",
+      "inputs": ["input", "gamma?", "beta?"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": -1 },
+        { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false,
+      "notes": "The spec lists only input. Added optional gamma/beta so the affine form needs no separate mul/add. Normalizes dims [axis, rank)."
+    },
+    {
+      "name": "groupnorm",
+      "inputs": ["input", "gamma?", "beta?"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "num_groups", "type": "int", "required": true },
+        { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "Optional affine params, as with layernorm."
+    },
+    {
+      "name": "instancenorm",
+      "inputs": ["input", "gamma?", "beta?"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "Optional affine params, as with layernorm."
+    },
+    {
+      "name": "rmsnorm",
+      "inputs": ["input", "gamma?"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": -1 },
+        { "key": 2, "name": "eps", "type": "float", "default": 1e-06 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "Optional scale, with no shift."
+    },
+    {
+      "name": "gather",
+      "inputs": ["input", "index"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "scatter",
+      "inputs": ["input", "index", "src"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "The spec omits the source values. They are added as input 3."
+    },
+    {
+      "name": "index_select",
+      "inputs": ["input", "index"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "take",
+      "inputs": ["input", "index"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "Indexes the flattened input. The output has the index's shape."
+    },
+    {
+      "name": "put",
+      "inputs": ["input", "index", "values"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "The spec omits values. They are added as input 3."
+    },
+    {
+      "name": "where",
+      "inputs": ["cond", "a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "topk",
+      "inputs": ["input"],
+      "outputs": ["values", "indices"],
+      "attrs": [
+        { "key": 1, "name": "k", "type": "int", "required": true },
+        { "key": 2, "name": "axis", "type": "int", "default": -1 },
+        { "key": 3, "name": "largest", "type": "bool", "default": true },
+        { "key": 4, "name": "sorted", "type": "bool", "default": true }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "The spec has a single dst. topk returns both values and indices."
+    },
+    {
+      "name": "sort",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": -1 },
+        { "key": 2, "name": "descending", "type": "bool", "default": false }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false,
+      "notes": "Values only. argsort gives the indices."
+    },
+    {
+      "name": "argsort",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": -1 },
+        { "key": 2, "name": "descending", "type": "bool", "default": false }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "select",
+      "inputs": ["input", "index"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Selects along axis by a rank-0 index tensor, removing that dim."
+    },
+    {
+      "name": "softmax",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": -1 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "log_softmax",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": -1 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "masked_fill",
+      "inputs": ["input", "mask", "value"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false,
+      "notes": "value is a rank-0 tensor."
+    },
+    {
+      "name": "masked_select",
+      "inputs": ["input", "mask"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "The output size depends on the data, which conflicts with static shapes. It may need an upper-bound attr."
+    },
+    {
+      "name": "random_uniform",
+      "inputs": [],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "shape", "type": "ints", "required": true },
+        { "key": 2, "name": "low", "type": "float", "default": 0.0 },
+        { "key": 3, "name": "high", "type": "float", "default": 1.0 },
+        { "key": 4, "name": "seed", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Reshape",
+      "review": true,
+      "notes": "seed 0 means take it from the runtime RNG."
+    },
+    {
+      "name": "random_normal",
+      "inputs": [],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "shape", "type": "ints", "required": true },
+        { "key": 2, "name": "mean", "type": "float", "default": 0.0 },
+        { "key": 3, "name": "std", "type": "float", "default": 1.0 },
+        { "key": 4, "name": "seed", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Reshape",
+      "review": true,
+      "notes": "seed 0 means take it from the runtime RNG."
+    },
+    {
+      "name": "dropout",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "p", "type": "float", "default": 0.5 },
+        { "key": 2, "name": "seed", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "noop",
+      "inputs": [],
+      "outputs": [],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "assert",
+      "inputs": ["cond"],
+      "outputs": [],
+      "attrs": [
+        { "key": 1, "name": "message", "type": "string", "default": "" }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "debug_op",
+      "inputs": ["value"],
+      "outputs": [],
+      "attrs": [
+        { "key": 1, "name": "label", "type": "string", "default": "" }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "fuse_begin",
+      "inputs": [],
+      "outputs": [],
+      "attrs": [
+        { "key": 1, "name": "pattern_id", "type": "int", "required": true }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "The spec's pattern_id operand becomes an attr."
+    },
+    {
+      "name": "fuse_wrap",
+      "inputs": [],
+      "outputs": [],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    }
+  ]
+}

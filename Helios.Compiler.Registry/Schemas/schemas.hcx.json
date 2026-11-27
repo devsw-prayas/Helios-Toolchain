@@ -1,0 +1,99 @@
+{
+  "group": "hcx",
+  "ops": [
+    {
+      "name": "hcx.loop_begin",
+      "inputs": [],
+      "outputs": [],
+      "attrs": [
+        { "key": 1, "name": "trip_count", "type": "int", "required": true }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Not in the spec. This is a minimal structured-region marker draft. Loop indexing is deferred (plan \u00a74)."
+    },
+    {
+      "name": "hcx.loop_out",
+      "inputs": [],
+      "outputs": [],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Not in the spec. This is a minimal structured-region marker draft. Loop indexing is deferred (plan \u00a74)."
+    },
+    {
+      "name": "hcx.while_begin",
+      "inputs": ["cond"],
+      "outputs": [],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Not in the spec. This is a minimal structured-region marker draft. Loop indexing is deferred (plan \u00a74). Bounded by #pragma loop_depth (H-0300-0024)."
+    },
+    {
+      "name": "hcx.while_out",
+      "inputs": [],
+      "outputs": [],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Not in the spec. This is a minimal structured-region marker draft. Loop indexing is deferred (plan \u00a74)."
+    },
+    {
+      "name": "hcx.if_begin",
+      "inputs": ["cond"],
+      "outputs": [],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Not in the spec. This is a minimal structured-region marker draft. Loop indexing is deferred (plan \u00a74)."
+    },
+    {
+      "name": "hcx.if_else",
+      "inputs": [],
+      "outputs": [],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Not in the spec. This is a minimal structured-region marker draft. Loop indexing is deferred (plan \u00a74)."
+    },
+    {
+      "name": "hcx.if_end",
+      "inputs": [],
+      "outputs": [],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Not in the spec. This is a minimal structured-region marker draft. Loop indexing is deferred (plan \u00a74)."
+    },
+    {
+      "name": "hcx.switch_begin",
+      "inputs": ["index"],
+      "outputs": [],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Not in the spec. This is a minimal structured-region marker draft. Loop indexing is deferred (plan \u00a74). At most 512 cases (H-0300-0028)."
+    },
+    {
+      "name": "hcx.switch_case",
+      "inputs": [],
+      "outputs": [],
+      "attrs": [
+        { "key": 1, "name": "case", "type": "int", "required": true }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Not in the spec. This is a minimal structured-region marker draft. Loop indexing is deferred (plan \u00a74)."
+    },
+    {
+      "name": "hcx.switch_end",
+      "inputs": [],
+      "outputs": [],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Not in the spec. This is a minimal structured-region marker draft. Loop indexing is deferred (plan \u00a74)."
+    }
+  ]
+}

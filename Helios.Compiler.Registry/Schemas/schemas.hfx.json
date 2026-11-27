@@ -1,0 +1,1563 @@
+{
+  "group": "hfx",
+  "ops": [
+    {
+      "name": "hfx1.add_relu",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.add_gelu",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "approximate", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.add_silu",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.add_sigmoid",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.add_tanh",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.mul_add",
+      "inputs": ["a", "b", "c"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.mul_relu",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.mul_sigmoid",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.mul_tanh",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.mul_gelu",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "approximate", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.scale_add",
+      "inputs": ["input", "scale", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.scale_relu",
+      "inputs": ["input", "scale"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.scale_add_relu",
+      "inputs": ["input", "scale", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.scale_add_gelu",
+      "inputs": ["input", "scale", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "approximate", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.scale_add_silu",
+      "inputs": ["input", "scale", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.sigmoid_mul",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.relu_mul",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.silu_mul",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.tanh_mul",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.gelu_mul",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "approximate", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.exp_mul",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.neg_add",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.abs_add",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.clamp_add",
+      "inputs": ["a", "min", "max"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": true,
+      "notes": "The spec lists a,min,max with no addend. It is unclear what gets added."
+    },
+    {
+      "name": "hfx1.add_add",
+      "inputs": ["a", "b", "c"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.mul_mul",
+      "inputs": ["a", "b", "c"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.sub_relu",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.sub_abs",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.rsqrt_mul",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.log_sum",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx1.exp_add",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx2.linear",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Linear",
+      "review": false
+    },
+    {
+      "name": "hfx2.linear_relu",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Linear",
+      "review": false
+    },
+    {
+      "name": "hfx2.linear_gelu",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "approximate", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Linear",
+      "review": false,
+      "notes": "weight is [out, in], so this computes gelu(input @ weight^T + bias). approximate: 0 = exact erf, 1 = tanh."
+    },
+    {
+      "name": "hfx2.linear_silu",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Linear",
+      "review": false
+    },
+    {
+      "name": "hfx2.linear_tanh",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Linear",
+      "review": false
+    },
+    {
+      "name": "hfx2.linear_sigmoid",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Linear",
+      "review": false
+    },
+    {
+      "name": "hfx2.linear_dropout",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "p", "type": "float", "default": 0.5 },
+        { "key": 2, "name": "seed", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Linear",
+      "review": false
+    },
+    {
+      "name": "hfx2.linear_layernorm",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Linear",
+      "review": true,
+      "notes": "The spec has no norm scale or shift inputs, so the norm here is unscaled."
+    },
+    {
+      "name": "hfx2.linear_rmsnorm",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Linear",
+      "review": true,
+      "notes": "The spec has no norm scale or shift inputs, so the norm here is unscaled."
+    },
+    {
+      "name": "hfx2.bilinear",
+      "inputs": ["input1", "input2", "weight"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Computes x1^T W x2. The output is [..., out]."
+    },
+    {
+      "name": "hfx2.matmul_add",
+      "inputs": ["a", "b", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "MatMul",
+      "review": false
+    },
+    {
+      "name": "hfx2.matmul_add_relu",
+      "inputs": ["a", "b", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "MatMul",
+      "review": false
+    },
+    {
+      "name": "hfx2.matmul_add_gelu",
+      "inputs": ["a", "b", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "approximate", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "MatMul",
+      "review": false
+    },
+    {
+      "name": "hfx2.matmul_add_silu",
+      "inputs": ["a", "b", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "MatMul",
+      "review": false
+    },
+    {
+      "name": "hfx2.matmul_add_tanh",
+      "inputs": ["a", "b", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "MatMul",
+      "review": false
+    },
+    {
+      "name": "hfx2.matmul_scale",
+      "inputs": ["a", "b", "scale"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "MatMul",
+      "review": false
+    },
+    {
+      "name": "hfx2.matmul_scale_add",
+      "inputs": ["a", "b", "scale", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "MatMul",
+      "review": false
+    },
+    {
+      "name": "hfx2.matmul_softmax",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": -1 }
+      ],
+      "shape_rule": "MatMul",
+      "review": false
+    },
+    {
+      "name": "hfx2.matmul_scale_softmax",
+      "inputs": ["a", "b", "scale"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": -1 }
+      ],
+      "shape_rule": "MatMul",
+      "review": false
+    },
+    {
+      "name": "hfx2.batch_matmul_add",
+      "inputs": ["a", "b", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "MatMul",
+      "review": false
+    },
+    {
+      "name": "hfx2.batch_matmul_softmax",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": -1 }
+      ],
+      "shape_rule": "MatMul",
+      "review": false
+    },
+    {
+      "name": "hfx2.conv2d_bias",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "hfx2.conv2d_relu",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "hfx2.conv2d_gelu",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "approximate", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "hfx2.conv2d_silu",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "hfx2.conv2d_bias_relu",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "hfx2.conv2d_bn",
+      "inputs": ["input", "weight", "bn_w", "bn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Conv",
+      "review": true,
+      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+    },
+    {
+      "name": "hfx2.conv2d_bn_relu",
+      "inputs": ["input", "weight", "bn_w", "bn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Conv",
+      "review": true,
+      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+    },
+    {
+      "name": "hfx2.conv2d_bn_leaky_relu",
+      "inputs": ["input", "weight", "bn_w", "bn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "eps", "type": "float", "default": 1e-05 },
+        { "key": 6, "name": "negative_slope", "type": "float", "default": 0.01 }
+      ],
+      "shape_rule": "Conv",
+      "review": true,
+      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+    },
+    {
+      "name": "hfx2.conv2d_bn_silu",
+      "inputs": ["input", "weight", "bn_w", "bn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Conv",
+      "review": true,
+      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+    },
+    {
+      "name": "hfx2.conv2d_add",
+      "inputs": ["input", "weight", "residual"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "hfx2.conv2d_add_relu",
+      "inputs": ["input", "weight", "residual"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "hfx2.conv1d_relu",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "hfx2.conv1d_gelu",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "approximate", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "hfx2.conv1d_bn",
+      "inputs": ["input", "weight", "bn_w", "bn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Conv",
+      "review": true,
+      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+    },
+    {
+      "name": "hfx2.conv1d_bn_relu",
+      "inputs": ["input", "weight", "bn_w", "bn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Conv",
+      "review": true,
+      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+    },
+    {
+      "name": "hfx2.depthwise_conv2d_bn",
+      "inputs": ["input", "weight", "bn_w", "bn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Conv",
+      "review": true,
+      "notes": "groups is implied (= channels). The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+    },
+    {
+      "name": "hfx2.depthwise_conv2d_bn_relu",
+      "inputs": ["input", "weight", "bn_w", "bn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Conv",
+      "review": true,
+      "notes": "groups is implied (= channels). The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+    },
+    {
+      "name": "hfx2.separable_conv2d",
+      "inputs": ["input", "dw_weight", "pw_weight"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] }
+      ],
+      "shape_rule": "Conv",
+      "review": false,
+      "notes": "Depthwise conv, then a 1x1 pointwise conv. stride/padding/dilation apply to the depthwise step."
+    },
+    {
+      "name": "hfx2.layernorm_linear",
+      "inputs": ["input", "norm_w", "linear_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Linear",
+      "review": false
+    },
+    {
+      "name": "hfx2.layernorm_linear_relu",
+      "inputs": ["input", "norm_w", "linear_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Linear",
+      "review": false
+    },
+    {
+      "name": "hfx2.rmsnorm_linear",
+      "inputs": ["input", "norm_w", "linear_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-06 }
+      ],
+      "shape_rule": "Linear",
+      "review": false
+    },
+    {
+      "name": "hfx2.rmsnorm_linear_relu",
+      "inputs": ["input", "norm_w", "linear_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-06 }
+      ],
+      "shape_rule": "Linear",
+      "review": false
+    },
+    {
+      "name": "hfx2.batchnorm_relu",
+      "inputs": ["input", "bn_w", "bn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+    },
+    {
+      "name": "hfx2.groupnorm_relu",
+      "inputs": ["input", "gn_w", "gn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "num_groups", "type": "int", "required": true },
+        { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx2.add_layernorm",
+      "inputs": ["a", "b", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx2.add_rmsnorm",
+      "inputs": ["a", "b", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-06 }
+      ],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx2.add_relu",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx2.add_dropout",
+      "inputs": ["a", "b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "p", "type": "float", "default": 0.5 },
+        { "key": 2, "name": "seed", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx2.norm_add",
+      "inputs": ["input", "residual", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "Which norm (layer or rms) is unspecified. Assumed to be layernorm."
+    },
+    {
+      "name": "hfx2.norm_add_linear",
+      "inputs": ["input", "residual", "norm_w", "linear_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Linear",
+      "review": true,
+      "notes": "Which norm (layer or rms) is unspecified. Assumed to be layernorm."
+    },
+    {
+      "name": "hfx2.conv2d_maxpool",
+      "inputs": ["input", "weight"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "pool_kernel", "type": "ints", "required": true },
+        { "key": 6, "name": "pool_stride", "type": "ints", "default": [] }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Pool params are prefixed pool_ to keep them apart from the conv's."
+    },
+    {
+      "name": "hfx2.conv2d_avgpool",
+      "inputs": ["input", "weight"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "pool_kernel", "type": "ints", "required": true },
+        { "key": 6, "name": "pool_stride", "type": "ints", "default": [] }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Pool params are prefixed pool_ to keep them apart from the conv's."
+    },
+    {
+      "name": "hfx2.conv2d_bn_relu_maxpool",
+      "inputs": ["input", "weight", "bn_w", "bn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "eps", "type": "float", "default": 1e-05 },
+        { "key": 6, "name": "pool_kernel", "type": "ints", "required": true },
+        { "key": 7, "name": "pool_stride", "type": "ints", "default": [] }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Pool params are prefixed pool_. The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+    },
+    {
+      "name": "hfx2.conv2d_bn_relu_avgpool",
+      "inputs": ["input", "weight", "bn_w", "bn_b"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 },
+        { "key": 5, "name": "eps", "type": "float", "default": 1e-05 },
+        { "key": 6, "name": "pool_kernel", "type": "ints", "required": true },
+        { "key": 7, "name": "pool_stride", "type": "ints", "default": [] }
+      ],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Pool params are prefixed pool_. The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+    },
+    {
+      "name": "hfx2.exp_sum",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "hfx2.log_sum_exp",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "hfx2.sum_square",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "hfx2.mean_square",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "hfx2.rms",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "hfx2.l2_norm",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "hfx2.l1_norm",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axes", "type": "ints", "default": [] },
+        { "key": 2, "name": "keepdims", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Reduce",
+      "review": false
+    },
+    {
+      "name": "hfx2.mul_add_relu",
+      "inputs": ["a", "b", "c"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Broadcast",
+      "review": false
+    },
+    {
+      "name": "hfx2.geglu",
+      "inputs": ["input", "weight"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "weight is [2*hidden, in]. The output is act(x W_a^T) * (x W_b^T) with shape [..., hidden]."
+    },
+    {
+      "name": "hfx2.swiglu",
+      "inputs": ["input", "weight"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "weight is [2*hidden, in]. The output is act(x W_a^T) * (x W_b^T) with shape [..., hidden]."
+    },
+    {
+      "name": "hfx2.reglu",
+      "inputs": ["input", "weight"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "weight is [2*hidden, in]. The output is act(x W_a^T) * (x W_b^T) with shape [..., hidden]."
+    },
+    {
+      "name": "hfx2.geglu_linear",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Like the plain gated op with a bias. It is unclear whether 'linear' means a down-projection after the gate."
+    },
+    {
+      "name": "hfx2.swiglu_linear",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Like the plain gated op with a bias. It is unclear whether 'linear' means a down-projection after the gate."
+    },
+    {
+      "name": "hfx2.reglu_linear",
+      "inputs": ["input", "weight", "bias"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Like the plain gated op with a bias. It is unclear whether 'linear' means a down-projection after the gate."
+    },
+    {
+      "name": "hfx2.softmax_cross_entropy",
+      "inputs": ["logits", "targets"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "reduction", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "reduction: 0 none, 1 mean, 2 sum."
+    },
+    {
+      "name": "hfx2.log_softmax_nll",
+      "inputs": ["logits", "targets"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "reduction", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx2.cross_entropy",
+      "inputs": ["logits", "targets"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "reduction", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx2.binary_cross_entropy",
+      "inputs": ["pred", "targets"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "reduction", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx2.mse_loss",
+      "inputs": ["pred", "targets"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "reduction", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx2.mae_loss",
+      "inputs": ["pred", "targets"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "reduction", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx2.huber_loss",
+      "inputs": ["pred", "targets"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "reduction", "type": "int", "default": 1 },
+        { "key": 2, "name": "delta", "type": "float", "default": 1.0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx2.kl_divergence",
+      "inputs": ["p", "q"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "reduction", "type": "int", "default": 1 },
+        { "key": 2, "name": "log_target", "type": "bool", "default": false }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx2.focal_loss",
+      "inputs": ["logits", "targets"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "reduction", "type": "int", "default": 1 },
+        { "key": 2, "name": "gamma", "type": "float", "default": 2.0 },
+        { "key": 3, "name": "alpha", "type": "float", "default": 0.25 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx2.quantize_linear",
+      "inputs": ["input", "scale", "zero_point"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false,
+      "notes": "A rank-0 scale means per-tensor. Otherwise it is per-channel along axis."
+    },
+    {
+      "name": "hfx2.dequantize_linear",
+      "inputs": ["input", "scale", "zero_point"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "axis", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx2.quantized_matmul",
+      "inputs": ["a", "b", "scale_a", "scale_b"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "MatMul",
+      "review": true,
+      "notes": "Symmetric (no zero points), as in the spec."
+    },
+    {
+      "name": "hfx2.quantized_conv2d",
+      "inputs": ["input", "weight", "scale", "zero_point"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "stride", "type": "ints", "default": [1, 1] },
+        { "key": 2, "name": "padding", "type": "ints", "default": [0, 0] },
+        { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] },
+        { "key": 4, "name": "groups", "type": "int", "default": 1 }
+      ],
+      "shape_rule": "Conv",
+      "review": false
+    },
+    {
+      "name": "hfx2.int8_linear",
+      "inputs": ["input", "weight", "scale"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Linear",
+      "review": false
+    },
+    {
+      "name": "hfx2.int4_linear",
+      "inputs": ["input", "weight", "scale"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "group_size", "type": "int", "default": 128 }
+      ],
+      "shape_rule": "Linear",
+      "review": true,
+      "notes": "Grouped int4 weights. The default group_size of 128 is a guess."
+    },
+    {
+      "name": "hfx3.scaled_dot_product_attn",
+      "inputs": ["q", "k", "v"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": false
+    },
+    {
+      "name": "hfx3.masked_scaled_dot_attn",
+      "inputs": ["q", "k", "v", "mask"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": false
+    },
+    {
+      "name": "hfx3.causal_self_attn",
+      "inputs": ["q", "k", "v"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": false
+    },
+    {
+      "name": "hfx3.flash_attn",
+      "inputs": ["q", "k", "v"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": false,
+      "notes": "scale 0.0 means 1/sqrt(d_head). There is no causal or mask attr because flash_attn_causal and flash_attn_masked are separate opcodes. Layout is [batch, heads, seq, d_head]."
+    },
+    {
+      "name": "hfx3.flash_attn_causal",
+      "inputs": ["q", "k", "v"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": false
+    },
+    {
+      "name": "hfx3.flash_attn_masked",
+      "inputs": ["q", "k", "v", "mask"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": false
+    },
+    {
+      "name": "hfx3.cross_attn",
+      "inputs": ["q", "kv"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": true,
+      "notes": "kv is k and v packed into one tensor. The packing axis is unspecified."
+    },
+    {
+      "name": "hfx3.multi_head_attn",
+      "inputs": ["q", "k", "v", "w_q", "w_k", "w_v", "w_o"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "num_heads", "type": "int", "required": true },
+        { "key": 2, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "Takes unprojected q/k/v with the projection weights. The output has q's shape."
+    },
+    {
+      "name": "hfx3.grouped_query_attn",
+      "inputs": ["q", "k", "v"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": false,
+      "notes": "The KV head count comes from k's shape."
+    },
+    {
+      "name": "hfx3.multi_query_attn",
+      "inputs": ["q", "k", "v"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": false
+    },
+    {
+      "name": "hfx3.rotary_attn",
+      "inputs": ["q", "k", "v", "cos", "sin"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": false
+    },
+    {
+      "name": "hfx3.alibi_attn",
+      "inputs": ["q", "k", "v", "slopes"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": false
+    },
+    {
+      "name": "hfx3.sliding_window_attn",
+      "inputs": ["q", "k", "v"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "window", "type": "int", "required": true },
+        { "key": 2, "name": "scale", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "Attention",
+      "review": false
+    },
+    {
+      "name": "hfx3.rotary_embed",
+      "inputs": ["input", "cos", "sin"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx3.alibi_bias",
+      "inputs": ["input", "slopes"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx3.sinusoidal_embed",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "dim", "type": "int", "required": true },
+        { "key": 2, "name": "base", "type": "float", "default": 10000.0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "input holds positions [..., seq]. The output is [..., seq, dim]."
+    },
+    {
+      "name": "hfx3.learned_embed",
+      "inputs": ["input", "weight"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "Embedding lookup: ids [...] with weight [vocab, d] give [..., d]."
+    },
+    {
+      "name": "hfx3.rope_apply",
+      "inputs": ["q", "k", "cos", "sin"],
+      "outputs": ["q_out", "k_out"],
+      "attrs": [],
+      "shape_rule": "MatchInputs",
+      "review": true,
+      "notes": "The spec has a single dst, but rope rotates both q and k, so there are 2 outputs."
+    },
+    {
+      "name": "hfx3.tok_pos_embed",
+      "inputs": ["tokens", "positions", "w_tok", "w_pos"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx3.embed_add_layernorm",
+      "inputs": ["tokens", "positions", "w_tok", "w_pos", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx3.embed_dropout",
+      "inputs": ["input", "weight"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "p", "type": "float", "default": 0.5 },
+        { "key": 2, "name": "seed", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx3.embed_layernorm",
+      "inputs": ["input", "weight", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hfx3.ffn_relu",
+      "inputs": ["input", "w1", "w2", "bias1", "bias2"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx3.ffn_gelu",
+      "inputs": ["input", "w1", "w2", "bias1", "bias2"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "approximate", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx3.ffn_swiglu",
+      "inputs": ["input", "w1", "w2", "w3"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx3.ffn_geglu",
+      "inputs": ["input", "w1", "w2", "w3"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx3.pre_norm_ffn",
+      "inputs": ["input", "w1", "w2", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx3.post_norm_ffn",
+      "inputs": ["input", "w1", "w2", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx3.ffn_dropout",
+      "inputs": ["input", "w1", "w2"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "p", "type": "float", "default": 0.5 },
+        { "key": 2, "name": "seed", "type": "int", "default": 0 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx3.transformer_block",
+      "inputs": ["input", "attn_w", "ffn_w1", "ffn_w2", "norm_w1", "norm_w2"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "num_heads", "type": "int", "required": true },
+        { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is unspecified in the spec."
+    },
+    {
+      "name": "hfx3.pre_norm_attn_block",
+      "inputs": ["input", "q", "k", "v", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "num_heads", "type": "int", "required": true },
+        { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "q, k and v here are projection weights, not activations."
+    },
+    {
+      "name": "hfx3.post_norm_attn_block",
+      "inputs": ["input", "q", "k", "v", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "num_heads", "type": "int", "required": true },
+        { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "q, k and v here are projection weights, not activations."
+    },
+    {
+      "name": "hfx3.encoder_block",
+      "inputs": ["input", "attn_w", "ffn_w", "norm_w1", "norm_w2"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "num_heads", "type": "int", "required": true },
+        { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is unspecified in the spec."
+    },
+    {
+      "name": "hfx3.decoder_block",
+      "inputs": ["input", "self_attn_w", "cross_attn_w", "ffn_w", "norm_w1", "norm_w2", "bias1", "bias2", "bias3"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "num_heads", "type": "int", "required": true },
+        { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is unspecified in the spec. The spec has no encoder-memory input for the cross-attention."
+    },
+    {
+      "name": "hfx3.residual_block",
+      "inputs": ["input", "weight", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx3.pre_norm_residual",
+      "inputs": ["input", "residual", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hfx3.post_norm_residual",
+      "inputs": ["input", "residual", "norm_w"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    }
+  ]
+}

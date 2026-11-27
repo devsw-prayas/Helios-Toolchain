@@ -1,0 +1,377 @@
+{
+  "group": "hadx",
+  "ops": [
+    {
+      "name": "hadx.detach",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hadx.checkpoint",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hadx.zero_grad",
+      "inputs": ["param"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false,
+      "notes": "The output is a new zeroed gradient SSA id with the param's shape."
+    },
+    {
+      "name": "hadx.accumulate",
+      "inputs": ["grad", "delta"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false,
+      "notes": "The output aliases grad (alias_of)."
+    },
+    {
+      "name": "hadx.stop_grad",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hadx.enable_grad",
+      "inputs": ["input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hadx.grad_barrier",
+      "inputs": [],
+      "outputs": [],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hadx.grad",
+      "inputs": ["output", "input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput1",
+      "review": false
+    },
+    {
+      "name": "hadx.vjp",
+      "inputs": ["output", "input", "vector"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput1",
+      "review": false
+    },
+    {
+      "name": "hadx.jvp",
+      "inputs": ["output", "input", "vector"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hadx.grad_accum",
+      "inputs": ["output", "input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput1",
+      "review": false
+    },
+    {
+      "name": "hadx.partial",
+      "inputs": ["output", "input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput1",
+      "review": false
+    },
+    {
+      "name": "hadx.hessian",
+      "inputs": ["output", "input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hadx.jacobian",
+      "inputs": ["output", "input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "The output is [*output.shape, *input.shape]."
+    },
+    {
+      "name": "hadx.hvp",
+      "inputs": ["output", "input", "vector"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput1",
+      "review": false
+    },
+    {
+      "name": "hadx.hessian_diag",
+      "inputs": ["output", "input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput1",
+      "review": false
+    },
+    {
+      "name": "hadx.fisher",
+      "inputs": ["output", "input"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false
+    },
+    {
+      "name": "hadx.clip_by_value",
+      "inputs": ["grad"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "min", "type": "float", "required": true },
+        { "key": 2, "name": "max", "type": "float", "required": true }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "The spec's min/max operands become attrs: they are fixed config, like adam's betas."
+    },
+    {
+      "name": "hadx.clip_by_norm",
+      "inputs": ["grad"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "max_norm", "type": "float", "required": true }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "The spec's max_norm operand becomes an attr."
+    },
+    {
+      "name": "hadx.clip_by_global_norm",
+      "inputs": ["grad", "global_norm"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "max_norm", "type": "float", "required": true }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "global_norm stays a tensor because it is computed. max_norm is added as config."
+    },
+    {
+      "name": "hadx.grad_normalize",
+      "inputs": ["grad"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-12 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hadx.grad_scale",
+      "inputs": ["grad", "scale"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false,
+      "notes": "scale is a rank-0 tensor that can change per step."
+    },
+    {
+      "name": "hadx.grad_reverse",
+      "inputs": ["grad"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "alpha", "type": "float", "default": 1.0 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hadx.loss_scale",
+      "inputs": ["loss", "scale"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hadx.loss_unscale",
+      "inputs": ["grad", "scale"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "SameAsInput",
+      "review": false
+    },
+    {
+      "name": "hadx.check_overflow",
+      "inputs": ["grad"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": false,
+      "notes": "The output is a bool rank-0 tensor."
+    },
+    {
+      "name": "hadx.update_scale",
+      "inputs": ["scale", "overflow"],
+      "outputs": ["dst"],
+      "attrs": [
+        { "key": 1, "name": "growth_factor", "type": "float", "default": 2.0 },
+        { "key": 2, "name": "backoff_factor", "type": "float", "default": 0.5 },
+        { "key": 3, "name": "growth_interval", "type": "int", "default": 2000 }
+      ],
+      "shape_rule": "SameAsInput",
+      "review": true,
+      "notes": "Defaults follow common AMP practice. The output aliases scale."
+    },
+    {
+      "name": "hadx.dynamic_scale",
+      "inputs": ["loss"],
+      "outputs": ["dst"],
+      "attrs": [],
+      "shape_rule": "Unspecified",
+      "review": true,
+      "notes": "Semantics are unclear from the spec. Assumed to return the scaled loss."
+    },
+    {
+      "name": "hadx.sgd_step",
+      "inputs": ["param", "grad", "lr"],
+      "outputs": ["param_out"],
+      "attrs": [
+        { "key": 1, "name": "weight_decay", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "MatchInputs",
+      "review": false
+    },
+    {
+      "name": "hadx.sgd_momentum",
+      "inputs": ["param", "grad", "velocity", "lr"],
+      "outputs": ["param_out", "velocity_out"],
+      "attrs": [
+        { "key": 1, "name": "momentum", "type": "float", "default": 0.9 },
+        { "key": 2, "name": "dampening", "type": "float", "default": 0.0 },
+        { "key": 3, "name": "weight_decay", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "MatchInputs",
+      "review": true,
+      "notes": "Strict SSA: updated state comes out as new ids with alias_of set to the inputs, as approved for adam_step."
+    },
+    {
+      "name": "hadx.sgd_nesterov",
+      "inputs": ["param", "grad", "velocity", "lr"],
+      "outputs": ["param_out", "velocity_out"],
+      "attrs": [
+        { "key": 1, "name": "momentum", "type": "float", "default": 0.9 },
+        { "key": 2, "name": "weight_decay", "type": "float", "default": 0.0 }
+      ],
+      "shape_rule": "MatchInputs",
+      "review": true,
+      "notes": "Strict SSA: updated state comes out as new ids with alias_of set to the inputs, as approved for adam_step."
+    },
+    {
+      "name": "hadx.adam_step",
+      "inputs": ["param", "grad", "m", "v", "lr", "step"],
+      "outputs": ["param_out", "m_out", "v_out"],
+      "attrs": [
+        { "key": 1, "name": "beta1", "type": "float", "default": 0.9 },
+        { "key": 2, "name": "beta2", "type": "float", "default": 0.999 },
+        { "key": 3, "name": "eps", "type": "float", "default": 1e-08 }
+      ],
+      "shape_rule": "MatchInputs",
+      "review": false,
+      "notes": "Under strict SSA the in-place updates become 3 new outputs with alias_of set to param, m and v. lr and step are rank-0 tensors because they change per step. beta1/beta2/eps are fixed config, so they are attrs. The spec omitted beta2 and step, which bias correction needs."
+    },
+    {
+      "name": "hadx.adamw_step",
+      "inputs": ["param", "grad", "m", "v", "lr", "step"],
+      "outputs": ["param_out", "m_out", "v_out"],
+      "attrs": [
+        { "key": 1, "name": "beta1", "type": "float", "default": 0.9 },
+        { "key": 2, "name": "beta2", "type": "float", "default": 0.999 },
+        { "key": 3, "name": "eps", "type": "float", "default": 1e-08 },
+        { "key": 4, "name": "weight_decay", "type": "float", "default": 0.01 }
+      ],
+      "shape_rule": "MatchInputs",
+      "review": true,
+      "notes": "Strict SSA: updated state comes out as new ids with alias_of set to the inputs, as approved for adam_step. beta1/beta2 move from operands to attrs. step is added for bias correction."
+    },
+    {
+      "name": "hadx.adam_amsgrad",
+      "inputs": ["param", "grad", "m", "v", "v_max", "lr", "step"],
+      "outputs": ["param_out", "m_out", "v_out", "v_max_out"],
+      "attrs": [
+        { "key": 1, "name": "beta1", "type": "float", "default": 0.9 },
+        { "key": 2, "name": "beta2", "type": "float", "default": 0.999 },
+        { "key": 3, "name": "eps", "type": "float", "default": 1e-08 }
+      ],
+      "shape_rule": "MatchInputs",
+      "review": true,
+      "notes": "Strict SSA: updated state comes out as new ids with alias_of set to the inputs, as approved for adam_step. step is added for bias correction."
+    },
+    {
+      "name": "hadx.rmsprop_step",
+      "inputs": ["param", "grad", "v", "lr"],
+      "outputs": ["param_out", "v_out"],
+      "attrs": [
+        { "key": 1, "name": "alpha", "type": "float", "default": 0.99 },
+        { "key": 2, "name": "eps", "type": "float", "default": 1e-08 }
+      ],
+      "shape_rule": "MatchInputs",
+      "review": true,
+      "notes": "Strict SSA: updated state comes out as new ids with alias_of set to the inputs, as approved for adam_step."
+    },
+    {
+      "name": "hadx.rmsprop_mom",
+      "inputs": ["param", "grad", "v", "velocity", "lr"],
+      "outputs": ["param_out", "v_out", "velocity_out"],
+      "attrs": [
+        { "key": 1, "name": "alpha", "type": "float", "default": 0.99 },
+        { "key": 2, "name": "eps", "type": "float", "default": 1e-08 },
+        { "key": 3, "name": "momentum", "type": "float", "default": 0.9 }
+      ],
+      "shape_rule": "MatchInputs",
+      "review": true,
+      "notes": "Strict SSA: updated state comes out as new ids with alias_of set to the inputs, as approved for adam_step."
+    },
+    {
+      "name": "hadx.adagrad_step",
+      "inputs": ["param", "grad", "acc", "lr"],
+      "outputs": ["param_out", "acc_out"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-10 }
+      ],
+      "shape_rule": "MatchInputs",
+      "review": true,
+      "notes": "Strict SSA: updated state comes out as new ids with alias_of set to the inputs, as approved for adam_step."
+    },
+    {
+      "name": "hadx.adagrad_clip",
+      "inputs": ["param", "grad", "acc", "lr"],
+      "outputs": ["param_out", "acc_out"],
+      "attrs": [
+        { "key": 1, "name": "eps", "type": "float", "default": 1e-10 },
+        { "key": 2, "name": "max_norm", "type": "float", "required": true }
+      ],
+      "shape_rule": "MatchInputs",
+      "review": true,
+      "notes": "Strict SSA: updated state comes out as new ids with alias_of set to the inputs, as approved for adam_step. It is unclear what 'clip' clips. Assumed to clip the update norm to max_norm."
+    }
+  ]
+}
