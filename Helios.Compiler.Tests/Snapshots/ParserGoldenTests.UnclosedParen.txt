@@ -1,0 +1,11 @@
+(unit
+  (model M
+    (init (params)
+      (set self.w (call param)))
+    (forward (params x)
+      (assign y (call matmul x (. self w))))
+    (backward <missing>)))
+
+H-0200-0004 1:7 model 'M' has no backward operation
+H-0100-0010 5:19 unclosed bracket
+H-0200-0006 6:9 expected ')' or ',', got 'return'

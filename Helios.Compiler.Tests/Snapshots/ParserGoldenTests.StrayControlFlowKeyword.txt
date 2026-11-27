@@ -1,0 +1,10 @@
+(unit
+  (model M
+    (init (params)
+      (set self.w (call param)))
+    (forward (params x)
+      (return x))
+    (backward default)))
+
+H-0200-0032 5:9 'while_begin': control flow syntax is not yet specified
+H-0200-0032 7:9 'while_out': control flow syntax is not yet specified

@@ -1,0 +1,10 @@
+(unit
+  (model M
+    (init (params d:int)
+      (set self.a (call Attention (kw heads 8) d)))
+    (forward (params x)
+      (assign y (@ x (. self w)))
+      (return y))
+    (backward default)))
+
+H-0200-0031 3:37 positional argument after keyword argument

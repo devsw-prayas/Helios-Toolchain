@@ -1,0 +1,12 @@
+(unit
+  (model M
+    (init (params)
+      (set self.w (call param)))
+    (forward (params x)
+      (assign y x)
+      (assign w y))
+    (backward default)))
+
+H-0200-0016 6:13 unexpected indent
+H-0100-0006 7:7 inconsistent indentation
+H-0200-0016 8:9 unexpected indent

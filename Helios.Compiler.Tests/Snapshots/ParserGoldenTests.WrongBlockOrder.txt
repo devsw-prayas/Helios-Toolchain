@@ -1,0 +1,11 @@
+(unit
+  (model M
+    (init (params)
+      (set self.w (call param)))
+    (forward (params x)
+      (assign y (@ x (. self w)))
+      (return y))
+    (backward default)))
+
+H-0200-0034 3:5 forward must come before backward
+H-0200-0034 6:5 init must come before forward and backward

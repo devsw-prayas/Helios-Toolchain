@@ -1,0 +1,8 @@
+(unit
+  (model M
+    (init (params)
+      (set self.w (call param)))
+    (forward <missing>)
+    (backward default)))
+
+H-0200-0003 1:7 model 'M' has no forward operation
