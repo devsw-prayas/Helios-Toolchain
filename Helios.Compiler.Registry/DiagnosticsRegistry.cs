@@ -36,6 +36,9 @@ namespace Helios.Compiler.Registry
                 ["H-0300-0038"] = "loss_scale must be the first op in backward() — move it before gradient computation",
                 ["H-0300-0039"] = "reorder: check_overflow must appear before update_scale in backward()",
                 ["H-0300-0040"] = "reorder: loss_unscale must appear after check_overflow in backward()",
+                ["H-0300-0043"] = "add a run statement to exactly one file of the project",
+                ["H-0300-0044"] = "a project has exactly one run statement; remove the others",
+                ["H-0300-0045"] = "include paths are relative, use only letters, digits, '_', '.' and '/', and end in .hds",
 
                 // ── H-0600 — Type Checker ─────────────────────────────────────
                 ["H-0600-0013"] = "declare #pragma grow(tensor, delta:axis) before the enclosing loop if growth is intended",
@@ -142,6 +145,11 @@ namespace Helios.Compiler.Registry
                 ["H-0300-0039"] = "check_overflow must precede update_scale in backward()",
                 ["H-0300-0040"] = "loss_unscale must follow check_overflow in backward()",
                 ["H-0300-0041"] = "HCX op in backward block",
+                ["H-0300-0042"] = "include path outside the project root",
+                ["H-0300-0043"] = "project has no run entry point",
+                ["H-0300-0044"] = "project has more than one run entry point",
+                ["H-0300-0045"] = "invalid include path",
+                ["H-0300-0046"] = "project file could not be loaded",
 
                 // ── H-0400 — Scalar Folder ────────────────────────────────────
                 ["H-0400-0001"] = "division by zero in scalar expression",
