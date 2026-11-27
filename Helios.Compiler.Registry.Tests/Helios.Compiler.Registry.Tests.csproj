@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Helios.Compiler.Registry\Helios.Compiler.Registry.csproj" />
+    <ProjectReference Include="..\tools\SchemaGen\SchemaGen.csproj" />
   </ItemGroup>
 
 </Project>
