@@ -174,13 +174,18 @@ namespace Helios.Compiler.Lexer
                 return;
             }
 
-            while (col < _indents[^1]) Pop(at);
-
-            if (col > _indents[^1])
+            while (col < _indents[^1])
             {
-                // Dedented to a column no enclosing block uses: report once and treat the column as its own level.
+                if (_indents[^2] >= col)
+                {
+                    Pop(at);
+                    continue;
+                }
+                // Dedented to a column between two levels, which no enclosing block uses. Report it and re-anchor the
+                // inner block at this column, so the line stays in the block it was meant for and later lines at
+                // the same column don't report again.
                 Report("H-0100-0006", at, 0);
-                Push(col, isVirtual: true);
+                _indents[^1] = col;
             }
         }
 

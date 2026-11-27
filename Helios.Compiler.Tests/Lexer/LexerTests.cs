@@ -120,11 +120,12 @@ namespace Helios.Compiler.Tests.Lexer
         }
 
         [Fact]
-        public void InconsistentDedentIsReportedOnceAndStaysBalanced()
+        public void InconsistentDedentReanchorsTheBlockAndIsReportedOnce()
         {
+            // c and d dedent to column 2, between levels 0 and 4: the block is re-anchored at 2, so both stay in it.
             var r = Lex("a:\n    b\n  c\n  d\ne\n");
             Assert.Equal("H-0100-0006", r.Codes);
-            Assert.Equal("Name Colon NewLine Indent Name NewLine Dedent Name NewLine Name NewLine Name NewLine EoF", r.Kinds);
+            Assert.Equal("Name Colon NewLine Indent Name NewLine Name NewLine Name NewLine Dedent Name NewLine EoF", r.Kinds);
             AssertWellFormed(r.Tokens);
         }
 

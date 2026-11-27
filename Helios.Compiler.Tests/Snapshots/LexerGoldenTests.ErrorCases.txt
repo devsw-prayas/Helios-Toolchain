@@ -15,11 +15,11 @@ KdName 26+1 "d"
 KdEquals 28+1 "="
 KdError 30+1 "$"
 KdNewLine 31+1 "\n"
-KdDedent 38+0
 KdName 38+1 "e"
 KdEquals 40+1 "="
 KdError 42+3 "1e+"
 KdNewLine 45+1 "\n"
+KdDedent 46+0
 KdDedent 46+0
 KdName 46+1 "f"
 KdEquals 48+1 "="
