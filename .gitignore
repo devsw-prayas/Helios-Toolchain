@@ -48,3 +48,8 @@ Properties/PublishProfiles/
 *.vspx
 
 *.pdb
+
+# Editors / tools
+.vscode/
+*.DotSettings.user
+.claude/
