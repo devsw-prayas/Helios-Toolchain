@@ -89,6 +89,7 @@ namespace Helios.Compiler.Registry
                 ["H-0200-0028"] = "#pragma grow requires at least one delta:axis pair",
                 ["H-0200-0029"] = "#pragma grow duplicate axis declaration",
                 ["H-0200-0030"] = "malformed #pragma grow — expected NAME, INT:INT pairs",
+                ["H-0200-0031"] = "positional argument after keyword argument",
 
                 // ── H-0300 — Resolver ─────────────────────────────────────────
                 ["H-0300-0001"] = "undefined name",
