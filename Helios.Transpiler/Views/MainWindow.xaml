@@ -1,4 +1,4 @@
-<Window x:Class="Helios_Transpiler.Views.MainWindow"
+<Window x:Class="Helios.Transpiler.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Helios-DLX Transpiler"

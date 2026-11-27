@@ -4,9 +4,9 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Shell;
-using Helios_Transpiler.Models;
+using Helios.Transpiler.Models;
 
-namespace Helios_Transpiler.Views
+namespace Helios.Transpiler.Views
 {
     public partial class MainWindow : Window
     {

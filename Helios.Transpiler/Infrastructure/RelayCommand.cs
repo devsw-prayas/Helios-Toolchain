@@ -1,7 +1,7 @@
 using System;
 using System.Windows.Input;
 
-namespace Helios_Transpiler.Infrastructure
+namespace Helios.Transpiler.Infrastructure
 {
     /// <summary>
     /// Minimal ICommand implementation. No external dependencies required.

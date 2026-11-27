@@ -4,10 +4,10 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Shell;
-using Helios_Transpiler.Models;
-using Helios_Transpiler.ViewModels;
+using Helios.Transpiler.Models;
+using Helios.Transpiler.ViewModels;
 
-namespace Helios_Transpiler.Views
+namespace Helios.Transpiler.Views
 {
     public partial class StartWindow : Window
     {

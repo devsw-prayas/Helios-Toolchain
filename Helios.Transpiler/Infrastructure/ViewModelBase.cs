@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace Helios_Transpiler.Infrastructure
+namespace Helios.Transpiler.Infrastructure
 {
     public abstract class ViewModelBase : INotifyPropertyChanged
     {

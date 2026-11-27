@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Xml.Linq;
-using Helios_Transpiler.Models;
+using Helios.Transpiler.Models;
 
-namespace Helios_Transpiler.Services
+namespace Helios.Transpiler.Services
 {
     /// <summary>
     /// Persists the recent-projects list to %AppData%\HeliosDLX\recent.json

@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics;
-using System.Drawing;
 using System.Runtime.InteropServices;
 
 namespace Helios.Compiler.Core.Unsafe
@@ -50,6 +49,20 @@ namespace Helios.Compiler.Core.Unsafe
         public static bool operator ==(VirtualSegment a, VirtualSegment b)
         {
             return a._committed == b._committed && a.GetSize() == b.GetSize() && a.Get() == b.Get();
+        }
+
+        public override bool Equals(object? obj)
+        {
+            if (obj != null) return this == (VirtualSegment)obj;
+            return false;
+        }
+
+        public override int GetHashCode()
+        {
+            var h = new HashCode();
+            h.Add(size);
+            h.Add(_committed);
+            return h.ToHashCode();
         }
     }
 
@@ -109,9 +122,9 @@ namespace Helios.Compiler.Core.Unsafe
             nuint length,
             int prot);
 
-        public static VirtualSegment Allocate(VirtualSegment segment, MemoryOperation operation, nuint size)
+        public static VirtualSegment Allocate(ref VirtualSegment segment, MemoryOperation operation, nuint size)
         {
-            void* memory = null;
+            void* memory;
             switch (operation)
             {
                 case MemoryOperation.Reserve:
@@ -125,7 +138,6 @@ namespace Helios.Compiler.Core.Unsafe
                     {
                         memory = mmap(null, size, ProtNone, MapAnonymous | MapPrivate, -1, 0);
                         if (memory == (void*)-1) return InvalidSegment;
-                        segment.Commit(size);
                     }
                     else
                     {
@@ -140,11 +152,13 @@ namespace Helios.Compiler.Core.Unsafe
                     {
                         memory = VirtualAlloc(segment.Get(), size, MemCommit, PageReadWrite);
                         if (memory == null) return InvalidSegment;
+                        segment.Commit(size);
                     }
                     else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
                     {
                         var res = mprotect(segment.Get(), size, ProtRead | ProtWrite);
                         if (res != 0) return InvalidSegment;
+                        segment.Commit(size);
                     }
                     else
                     {
@@ -159,7 +173,7 @@ namespace Helios.Compiler.Core.Unsafe
             }
         }
 
-        public static bool Deallocate(VirtualSegment segment, MemoryOperation operation, nuint offset)
+        public static bool Deallocate(ref VirtualSegment segment, MemoryOperation operation, nuint offset)
         {
             switch (operation)
             {
@@ -171,33 +185,26 @@ namespace Helios.Compiler.Core.Unsafe
                         segment.Decommit(offset);
                         return true;
                     }
-                    else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                    if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
                     {
                         var val = mprotect((byte*)(segment.Get()) + segment.GetCommitted(), offset, ProtNone);
                         if (val != 0) return false;
+                        segment.Decommit(offset);
+                        return true;
                     }
-                    else
-                    {
-                        throw new UnreachableException("Invalid OS");
-                    }
-
-                    return false;
+                    throw new UnreachableException("Invalid OS");
                 case MemoryOperation.Free:
                     if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                     {
-                        if (VirtualFree(segment.Get(), 0, MemRelease)) return true;
+                        if (VirtualFree(segment.Get(), 0, MemRelease))
+                            return true;
                     }
-                    else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                    if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
                     {
                         var val = munmap(segment.Get(), segment.GetSize());
-                        if (val != 0) return false;
+                        return val == 0;
                     }
-                    else
-                    {
-                        throw new UnreachableException("Invalid OS");
-                    }
-
-                    return false;
+                    throw new UnreachableException("Invalid OS");
                 case MemoryOperation.Reserve:
                 case MemoryOperation.Commit:
                 default:

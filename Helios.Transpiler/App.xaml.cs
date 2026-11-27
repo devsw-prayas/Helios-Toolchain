@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace Helios_Transpiler
+namespace Helios.Transpiler
 {
     public partial class App : Application
     {

@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 
-namespace Helios_Transpiler.Infrastructure
+namespace Helios.Transpiler.Infrastructure
 {
     /// <summary>
     /// Returns a pin emoji depending on whether the item is pinned.

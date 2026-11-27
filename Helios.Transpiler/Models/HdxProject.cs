@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Helios_Transpiler.Models
+namespace Helios.Transpiler.Models
 {
     public class HdxProject
     {

@@ -1,0 +1,8 @@
+<Project>
+  <!-- Shared by every project under this folder. RootNamespace/AssemblyName default to the project file name (Helios.*). -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

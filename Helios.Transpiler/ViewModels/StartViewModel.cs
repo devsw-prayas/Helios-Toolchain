@@ -2,11 +2,11 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
-using Helios_Transpiler.Infrastructure;
-using Helios_Transpiler.Models;
-using Helios_Transpiler.Services;
+using Helios.Transpiler.Infrastructure;
+using Helios.Transpiler.Models;
+using Helios.Transpiler.Services;
 
-namespace Helios_Transpiler.ViewModels
+namespace Helios.Transpiler.ViewModels
 {
     public class StartViewModel : ViewModelBase
     {
