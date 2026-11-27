@@ -1,0 +1,6 @@
+model Lonely:
+    init():
+        self.w = param()
+    forward(x):
+        return x
+    backward() = default

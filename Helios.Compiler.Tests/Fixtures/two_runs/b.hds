@@ -1,0 +1,9 @@
+model B:
+    init():
+        self.w = param()
+    forward(x):
+        return x
+    backward() = default
+
+run B():
+    forward(y)

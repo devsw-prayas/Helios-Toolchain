@@ -1,0 +1,8 @@
+# A second definition of Block.
+
+model Block:
+    init():
+        self.w = param()
+    forward(x):
+        return x
+    backward() = default

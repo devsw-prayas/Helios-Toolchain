@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Text;
 using Helios.Compiler.Diagnostics;
@@ -222,7 +223,71 @@ namespace Helios.Compiler.Project
                 files.Add(new ParsedFile(id, _display[i], _sources[id], _tokens[i], _units[i], includes.MoveToImmutable()));
             }
 
-            return new ParsedProject(_project, _root, _sources, _names, _diags, files.MoveToImmutable(), CompileOrder());
+            var order = CompileOrder();
+            var models = ModelTable();
+            var run = EntryRun(models);
+            return new ParsedProject(_project, _root, _sources, _names, _diags, files.MoveToImmutable(), order,
+                                     models.ToFrozenDictionary(), run);
+        }
+
+        // ── Project-wide tables ───────────────────────────────────────
+
+        /// <summary>All models by name, in load order. A second definition of a name is reported and dropped.</summary>
+        private Dictionary<NameId, ModelEntry> ModelTable()
+        {
+            var table = new Dictionary<NameId, ModelEntry>();
+            for (int i = 0; i < _units.Count; i++)
+            {
+                var file = new SourceFileId(i);
+                foreach (var model in _units[i].Models)
+                {
+                    if (model.Name.IsMissing) continue;
+                    if (table.TryGetValue(model.Name.Name, out var first))
+                    {
+                        _diags.Report("H-0300-0006", new SourceLocation(file, model.Name.Span),
+                            $"model '{_names[model.Name.Name]}' is already defined at {Where(first.File, first.Decl.Name.Span)}");
+                        continue;
+                    }
+                    table.Add(model.Name.Name, new ModelEntry(model, file));
+                }
+            }
+            return table;
+        }
+
+        /// <summary>Exactly one <c>run</c> across the project; it must name a known model.</summary>
+        private RunEntry? EntryRun(Dictionary<NameId, ModelEntry> models)
+        {
+            RunEntry? entry = null;
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].Run is not { } run) continue;
+                var file = new SourceFileId(i);
+                if (entry is { } first)
+                {
+                    _diags.Report("H-0300-0044", new SourceLocation(file, run.Model.Span),
+                        $"project has more than one run entry point; the first is at {Where(first.File, first.Decl.Model.Span)}");
+                    continue;
+                }
+                entry = new RunEntry(run, file);
+            }
+
+            if (entry is null)
+            {
+                if (_units.Count > 0) _diags.Report("H-0300-0043", SourceLocation.None);
+                return null;
+            }
+
+            var e = entry.Value;
+            if (!models.ContainsKey(e.Decl.Model.Name))
+                _diags.Report("H-0300-0015", new SourceLocation(e.File, e.Decl.Model.Span),
+                    $"run references undefined model '{_names[e.Decl.Model.Name]}'");
+            return entry;
+        }
+
+        private string Where(SourceFileId file, TextSpan span)
+        {
+            var (line, col) = _sources[file].GetLineCol(span.Start);
+            return $"{_display[file.Value]}:{line}:{col}";
         }
     }
 }

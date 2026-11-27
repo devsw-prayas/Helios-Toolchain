@@ -34,6 +34,8 @@ namespace Helios.Compiler.Tests.Project
         private static string Model(string name) =>
             $"model {name}:\n    init():\n        self.w = param()\n    forward(x):\n        return x\n    backward() = default\n";
 
+        private static string RunOf(string name) => $"run {name}():\n    forward(x)\n";
+
         private static string Order(ParsedProject p) => string.Join(" ", p.CompileOrder.Select(id => p[id].DisplayPath));
 
         // ── The grammar example as a 4-file project ───────────────────
@@ -82,7 +84,7 @@ namespace Helios.Compiler.Tests.Project
         [Fact]
         public void SelfIncludeIsACycle()
         {
-            Write("a.hds", "include \"a.hds\"\n" + Model("A"));
+            Write("a.hds", "include \"a.hds\"\n" + Model("A") + RunOf("A"));
             var p = ProjectLoader.LoadFiles(_temp.FullName, ["a.hds"]);
 
             Assert.Equal("H-0300-0007 a.hds:1:1 circular include: a.hds -> a.hds\n", Messages(p));
@@ -100,7 +102,7 @@ namespace Helios.Compiler.Tests.Project
         [Fact]
         public void MissingListedFileIsReported()
         {
-            Write("a.hds", Model("A"));
+            Write("a.hds", Model("A") + RunOf("A"));
             var p = ProjectLoader.LoadFiles(_temp.FullName, ["a.hds", "gone.hds"]);
 
             Assert.Equal("H-0300-0008 source file 'gone.hds' listed in the project was not found\n", Messages(p));
@@ -111,7 +113,7 @@ namespace Helios.Compiler.Tests.Project
         public void IncludeOutsideTheRootIsReported()
         {
             Write("outside.hds", Model("O"));
-            Write("proj/src/a.hds", "include \"../../outside.hds\"\n" + Model("A"));
+            Write("proj/src/a.hds", "include \"../../outside.hds\"\n" + Model("A") + RunOf("A"));
             var p = ProjectLoader.LoadFiles(Path.Combine(_temp.FullName, "proj"), ["src/a.hds"]);
 
             Assert.Equal("H-0300-0042 src/a.hds:1:1 include \"../../outside.hds\" resolves outside the project root\n", Messages(p));
@@ -122,7 +124,7 @@ namespace Helios.Compiler.Tests.Project
         public void ParentPathsInsideTheRootAreFine()
         {
             Write("lib/norm.hds", Model("N"));
-            Write("src/a.hds", "include \"../lib/norm.hds\"\n" + Model("A"));
+            Write("src/a.hds", "include \"../lib/norm.hds\"\n" + Model("A") + RunOf("A"));
             var p = ProjectLoader.LoadFiles(_temp.FullName, ["src/a.hds"]);
 
             Assert.Equal("", Messages(p));
@@ -146,7 +148,7 @@ namespace Helios.Compiler.Tests.Project
         [InlineData("dir\\\\norm.hds")]
         public void InvalidIncludePathIsReported(string path)
         {
-            Write("a.hds", $"include \"{path}\"\n" + Model("A"));
+            Write("a.hds", $"include \"{path}\"\n" + Model("A") + RunOf("A"));
             var p = ProjectLoader.LoadFiles(_temp.FullName, ["a.hds"]);
 
             var e = Assert.Single(CompilerMessages.From(p.Diagnostics, p.Sources).Errors);
@@ -170,7 +172,7 @@ namespace Helios.Compiler.Tests.Project
         [Fact]
         public void UnincludedListedFilesAreStillLoaded()
         {
-            Write("a.hds", Model("A"));
+            Write("a.hds", Model("A") + RunOf("A"));
             Write("b.hds", Model("B"));
             var p = ProjectLoader.LoadFiles(_temp.FullName, ["a.hds", "b.hds"]);
 
@@ -180,7 +182,7 @@ namespace Helios.Compiler.Tests.Project
         [Fact]
         public void FileIncludedTwiceIsLoadedOnce()
         {
-            Write("a.hds", "include \"lib.hds\"\ninclude \"./lib.hds\"\n" + Model("A"));
+            Write("a.hds", "include \"lib.hds\"\ninclude \"./lib.hds\"\n" + Model("A") + RunOf("A"));
             Write("b.hds", "include \"lib.hds\"\n" + Model("B"));
             Write("lib.hds", Model("L"));
             var p = ProjectLoader.LoadFiles(_temp.FullName, ["a.hds", "b.hds", "lib.hds"]);
@@ -203,7 +205,7 @@ namespace Helios.Compiler.Tests.Project
         [Fact]
         public void ParseErrorsInAnyFileAreCollected()
         {
-            Write("a.hds", "include \"b.hds\"\n" + Model("A"));
+            Write("a.hds", "include \"b.hds\"\n" + Model("A") + RunOf("A"));
             Write("b.hds", "model B:\n    init():\n        self.w = $\n");
             var p = ProjectLoader.LoadFiles(_temp.FullName, ["a.hds"]);
 
