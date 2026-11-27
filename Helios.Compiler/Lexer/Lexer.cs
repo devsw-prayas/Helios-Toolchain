@@ -276,9 +276,34 @@ namespace Helios.Compiler.Lexer
 
         // ── Comments and directives ───────────────────────────────────
 
-        private void ScanHash() => SkipToLineEnd();
+        /// <summary>
+        /// <c>#compiler</c> and <c>#pragma</c>, with the word directly after <c>#</c> and not followed by a name
+        /// character, are directive tokens (span includes the <c>#</c>); the rest of the line lexes normally.
+        /// Any other <c>#</c> starts a comment to the end of the line.
+        /// </summary>
+        private void ScanHash()
+        {
+            var kind = DirectiveAt(_pos, out int length);
+            if (kind == TokenKind.KdError) SkipToLineEnd();
+            else Emit(kind, _pos, length);
+        }
 
-        private bool IsDirectiveAt(int pos) => false;
+        private bool IsDirectiveAt(int pos) => DirectiveAt(pos, out _) != TokenKind.KdError;
+
+        private TokenKind DirectiveAt(int pos, out int length)
+        {
+            length = 0;
+            int p = pos + 1;
+            int end = p;
+            while (end < _src.Length && IsNameChar(_src[end])) end++;
+
+            var word = _src.AsSpan(p, end - p);
+            var kind = word.SequenceEqual("compiler") ? TokenKind.KdCompiler
+                     : word.SequenceEqual("pragma") ? TokenKind.KdPragma
+                     : TokenKind.KdError;
+            if (kind != TokenKind.KdError) length = end - pos;
+            return kind;
+        }
 
         private void SkipToLineEnd()
         {
