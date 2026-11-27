@@ -1,0 +1,28 @@
+include "attention.hds"
+include "ffn.hds"
+include "norm.hds"
+
+model TransformerBlock:
+    init(d_model: int, heads: int, d_ff: int):
+        self.attn   = Attention(heads=heads, d_model=d_model)
+        self.ffn    = FFN(d_model=d_model, d_ff=d_ff)
+        self.norm1  = LayerNorm()
+        self.norm2  = LayerNorm()
+
+    forward(x: tensor[float32, (batch, seq, d_model)]):
+        residual    = x
+        x           = self.attn.forward(x)
+        x           = x + residual
+        x           = self.norm1.forward(x)
+        residual    = x
+        x           = self.ffn.forward(x)
+        x           = x + residual
+        x           = self.norm2.forward(x)
+        return x
+
+    backward() = default
+
+
+run TransformerBlock(d_model=512, heads=8, d_ff=2048):
+    forward(tokens)
+    backward() = default

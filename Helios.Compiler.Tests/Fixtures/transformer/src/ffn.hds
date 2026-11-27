@@ -1,0 +1,14 @@
+model FFN:
+    init(d_model: int, d_ff: int):
+        self.w1 = param()
+        self.w2 = param()
+        self.b1 = param()
+        self.b2 = param()
+
+    forward(x: tensor[float32, (batch, seq, d_model)]):
+        x = matmul(x, self.w1) + self.b1
+        x = gelu(x)
+        x = matmul(x, self.w2) + self.b2
+        return x
+
+    backward() = default

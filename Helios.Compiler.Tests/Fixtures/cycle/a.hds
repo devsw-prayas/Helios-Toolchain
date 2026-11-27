@@ -1,0 +1,11 @@
+include "b.hds"
+
+model A:
+    init():
+        self.w = param()
+    forward(x):
+        return x
+    backward() = default
+
+run A():
+    forward(x)

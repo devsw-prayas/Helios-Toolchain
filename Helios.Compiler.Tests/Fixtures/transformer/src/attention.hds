@@ -1,0 +1,24 @@
+include "norm.hds"
+
+model Attention:
+    init(heads: int, d_model: int):
+        self.w_q    = param()
+        self.w_k    = param()
+        self.w_v    = param()
+        self.w_o    = param()
+        self.scale  = 1.0 / sqrt(d_model)
+        self.norm   = LayerNorm()
+
+    forward(x: tensor[float32, (batch, seq, d_model)]):
+        q       = matmul(x, self.w_q)
+        k       = matmul(x, self.w_k)
+        v       = matmul(x, self.w_v)
+        scores  = matmul(q, transpose(k))
+        scores  = mul(scores, self.scale)
+        scores  = softmax(scores)
+        out     = matmul(scores, v)
+        out     = matmul(out, self.w_o)
+        out     = self.norm.forward(out)
+        return out
+
+    backward() = default

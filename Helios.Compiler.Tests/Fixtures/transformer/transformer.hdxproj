@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<HeliosProject version="1.0">
+
+    <Metadata>
+        <Name>Transformer</Name>
+        <Author>StormWeaver</Author>
+        <Created>2026-03-10</Created>
+        <Modified>2026-03-10</Modified>
+    </Metadata>
+
+    <Compiler>
+        <EntryPoint>src/transformer.hds</EntryPoint>
+        <OutputPath>out/transformer.hlx</OutputPath>
+        <OptimizationLevel>2</OptimizationLevel>
+        <EmitDebug>true</EmitDebug>
+    </Compiler>
+
+    <Sources>
+        <File path="src/attention.hds" />
+        <File path="src/ffn.hds" />
+        <File path="src/norm.hds" />
+        <File path="src/transformer.hds" />
+    </Sources>
+
+</HeliosProject>

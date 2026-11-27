@@ -1,0 +1,8 @@
+include "a.hds"
+
+model C:
+    init():
+        self.w = param()
+    forward(x):
+        return x
+    backward() = default

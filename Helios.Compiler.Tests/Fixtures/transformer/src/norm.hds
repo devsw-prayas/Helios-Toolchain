@@ -1,0 +1,12 @@
+# Not part of the grammar's Full Example: it uses LayerNorm() but never defines it.
+# Minimal definition for the fixture.
+
+model LayerNorm:
+    init():
+        self.gamma = param()
+        self.beta  = param()
+
+    forward(x):
+        return layernorm(x, self.gamma, self.beta)
+
+    backward() = default

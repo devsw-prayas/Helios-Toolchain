@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<HeliosProject version="1.0">
+    <Sources>
+        <File path="main.hds" />
+    </Sources>
+</HeliosProject>
