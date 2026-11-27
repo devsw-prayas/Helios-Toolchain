@@ -93,6 +93,14 @@ namespace Helios.Compiler.Registry
                 ["int64"] = TokenKind.KdInt64,
                 ["tensor"] = TokenKind.KdTensor,
 
+                ["bool"] = TokenKind.KdBool,
+                ["uint8"] = TokenKind.KdUInt8,
+                ["float8_e4m3"] = TokenKind.KdFloat8E4M3,
+                ["float8_e5m2"] = TokenKind.KdFloat8E5M2,
+
+                ["int"] = TokenKind.KdIntType,
+                ["float"] = TokenKind.KdFloatType,
+
             }.ToFrozenDictionary(StringComparer.Ordinal);
         }
     }

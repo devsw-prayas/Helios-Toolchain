@@ -122,6 +122,15 @@
         KdRBracket,         // ]
 
         // ── Meta ──────────────────────────────────────────────────────
-        KdError             // carries offending character — never blocks tokenization
+        KdError,            // carries offending character — never blocks tokenization
+
+        // ── Appended after v2.1 (append only; never reorder) ──────────
+        KdStarStar,         // **  (scalar power)
+        KdIntType,          // int    (SCALAR_TYPE)
+        KdFloatType,        // float  (SCALAR_TYPE)
+        KdBool,             // bool
+        KdUInt8,            // uint8
+        KdFloat8E4M3,       // float8_e4m3
+        KdFloat8E5M2,       // float8_e5m2
     }
 }
