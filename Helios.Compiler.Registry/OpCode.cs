@@ -1,29 +1,26 @@
 ﻿namespace Helios.Compiler.Registry
 {
-    public readonly struct OpCode(byte majorMinor, byte subset, byte opType, byte opId)
+    /// <summary>
+    /// 4-byte opcode: <c>subset:8 &lt;&lt; 24 | opId:8 &lt;&lt; 16 | variant:8 &lt;&lt; 8 | reserved:8</c>.
+    /// The magic number and version live once in the file header (<see cref="HlxFormat"/>), never per opcode.
+    /// </summary>
+    public readonly struct OpCode(byte subset, byte opId, byte variant = 0) : IEquatable<OpCode>
     {
-        public const uint Magic = 0x494f5441u;
+        private readonly uint _v = ((uint)subset << 24) | ((uint)opId << 16) | ((uint)variant << 8);
 
-        private readonly ulong _opcode = ((ulong)Magic << 32)
-                    | ((ulong)majorMinor << 24)
-                    | ((ulong)subset << 16)
-                    | ((ulong)opType << 8)
-                    | ((ulong)opId);
+        public uint Value => _v;
+        public byte Subset => (byte)(_v >> 24);
+        public byte OpId => (byte)(_v >> 16);
+        public byte Variant => (byte)(_v >> 8);
+        public byte Reserved => (byte)_v;
 
-        public ulong Packed => _opcode;
-        public uint High => (uint)(_opcode >> 32);          
-        public uint Low => (uint)(_opcode & 0xFFFFFFFFu); 
-        public byte Subset => (byte)((_opcode >> 16) & 0xFF);
-        public byte OpType => (byte)((_opcode >> 8) & 0xFF);
-        public byte OpId => (byte)(_opcode & 0xFF);
-
-        public bool Equals(OpCode other) => _opcode == other._opcode;
+        public bool Equals(OpCode other) => _v == other._v;
         public override bool Equals(object? obj) => obj is OpCode other && Equals(other);
-        public override int GetHashCode() => _opcode.GetHashCode();
+        public override int GetHashCode() => (int)_v;
 
-        public static bool operator ==(OpCode left, OpCode right) => left._opcode == right._opcode;
-        public static bool operator !=(OpCode left, OpCode right) => left._opcode != right._opcode;
+        public static bool operator ==(OpCode left, OpCode right) => left._v == right._v;
+        public static bool operator !=(OpCode left, OpCode right) => left._v != right._v;
 
-        public override string ToString() => $"0x{_opcode:X16}";
+        public override string ToString() => $"0x{_v:X8}";
     }
 }
