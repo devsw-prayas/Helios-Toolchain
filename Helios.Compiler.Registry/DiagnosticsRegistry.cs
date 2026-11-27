@@ -15,6 +15,7 @@ namespace Helios.Compiler.Registry
                 // ── H-0100 — Lexer ────────────────────────────────────────────
                 ["H-0100-0006"] = "dedent to a column that matches an enclosing block",
                 ["H-0100-0008"] = "indent with spaces only; the tab was counted as 4 spaces",
+                ["H-0100-0012"] = "hex floats are 0x<hex>.<hex>p<exp>, e.g. 0x1.8p0 = 1.5; with no '.' and no 'p', 0x18 is an integer",
 
                 // ── H-0200 — Parser ───────────────────────────────────────────
                 ["H-0200-0023"] = "precision hierarchy is f16 < bf16 < f32 < f64",
@@ -55,6 +56,7 @@ namespace Helios.Compiler.Registry
                 ["H-0100-0009"] = "unmatched closing bracket",
                 ["H-0100-0010"] = "unclosed bracket",
                 ["H-0100-0011"] = "closing bracket does not match the open bracket",
+                ["H-0100-0012"] = "hex float literal needs a 'p' exponent",
 
                 // ── H-0200 — Parser ───────────────────────────────────────────
                 ["H-0200-0001"] = "expected model keyword",

@@ -285,24 +285,6 @@ namespace Helios.Compiler.Lexer
             while (_pos < _src.Length && _src[_pos] != '\n' && _src[_pos] != '\r') _pos++;
         }
 
-        // ── Numbers ───────────────────────────────────────────────────
-
-        /// <summary><c>INT := [0-9]+</c>, <c>FLOAT := [0-9]+ '.' [0-9]* | '.' [0-9]+</c>.</summary>
-        private void ScanNumber()
-        {
-            int start = _pos;
-            int p = _pos;
-            while (p < _src.Length && IsDigit(_src[p])) p++;
-            var kind = TokenKind.KdIntegerLiteral;
-            if (p < _src.Length && _src[p] == '.')
-            {
-                kind = TokenKind.KdFloatingLiteral;
-                p++;
-                while (p < _src.Length && IsDigit(_src[p])) p++;
-            }
-            Emit(kind, start, p - start);
-        }
-
         // ── Helpers ───────────────────────────────────────────────────
 
         private int LineBreakLength(int pos) =>
