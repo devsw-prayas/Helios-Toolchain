@@ -1,0 +1,113 @@
+using static Helios.Compiler.Tests.Parser.ParseHelper;
+
+namespace Helios.Compiler.Tests.Parser
+{
+    /// <summary>Error recovery (plan S2.7): one error per line, resync at the next line or block end, keep going.</summary>
+    public class RecoveryParserTests
+    {
+        private const string Init = "    init():\n        self.w = param()\n";
+        private const string Bwd = "    backward() = default\n";
+
+        [Fact]
+        public void BadStatementDoesNotHideTheNextOne()
+        {
+            var r = Unit("model M:\n" + Init + "    forward(x):\n        y = = x\n        z = )\n        return z\n" + Bwd);
+            Assert.Equal(
+                "H-0200-0010 5:13 expected expression, got '='\n" +
+                "H-0100-0009 6:13 unmatched closing bracket ')'\n" +
+                "H-0200-0010 6:13 expected expression, got ')'\n",
+                r.Messages);
+            Assert.Contains("(assign y <error>)\n      (assign z <error>)\n      (return z))", r.Printed);
+        }
+
+        [Fact]
+        public void BadHeaderStillParsesTheBody()
+        {
+            var r = Unit("model M:\n    init(a: tensor):\n        self.w = param()\n    forward(x) oops:\n        return x\n" + Bwd);
+            Assert.Equal(
+                "H-0200-0006 2:13 expected 'int' or 'float', got 'tensor'\n" +
+                "H-0200-0005 4:16 expected ':' after block header, got 'oops'\n",
+                r.Messages);
+            Assert.Contains("(set self.w (call param))", r.Printed);
+            Assert.Contains("(return x)", r.Printed);
+        }
+
+        [Fact]
+        public void MissingColonOnModel()
+        {
+            var r = Unit("model M\n" + Init);
+            Assert.Contains("H-0200-0005 1:8 expected ':' after block header, got end of line\n", r.Messages);
+        }
+
+        [Fact]
+        public void BadIndentation()
+        {
+            var r = Unit("model M:\n" + Init + "    forward(x):\n        y = x\n            z = y\n        return y\n" + Bwd);
+            Assert.Equal("H-0200-0016 6:13 unexpected indent\n", r.Messages);
+            Assert.Contains("(assign y x)\n      (return y))", r.Printed);
+        }
+
+        [Fact]
+        public void InconsistentDedentKeepsParsing()
+        {
+            var r = Unit("model M:\n" + Init + "    forward(x):\n        y = x\n      return y\n" + Bwd);
+            Assert.Equal("H-0100-0006", r.Codes);
+            Assert.Contains("(backward default)", r.Printed);
+        }
+
+        [Fact]
+        public void UnclosedParen()
+        {
+            var r = Unit("model M:\n" + Init + "    forward(x):\n        y = f(x\n        return y\n" + Bwd);
+            // The open bracket joins every following line, so the rest of the file becomes one argument list.
+            Assert.Contains("H-0100-0010 5:14 unclosed bracket\n", r.Messages);
+            Assert.Contains("(assign y (call f x", r.Printed);
+            Assert.NotNull(r.Tree);
+        }
+
+        [Fact]
+        public void PositionalAfterKwarg()
+        {
+            var r = Unit("model M:\n    init():\n        self.a = Attention(heads=8, 512)\n    forward(x):\n        return x\n" + Bwd);
+            Assert.Equal("H-0200-0031 3:37 positional argument after keyword argument\n", r.Messages);
+        }
+
+        [Fact]
+        public void NoIndentedBlock()
+        {
+            var r = Unit("model M:\n    init():\n    forward(x):\n        return x\n" + Bwd);
+            Assert.Equal("H-0200-0038 3:5 expected an indented block\n", r.Messages);
+            Assert.Contains("(init (params))", r.Printed);
+        }
+
+        [Fact]
+        public void WrongStatementKindInInit()
+        {
+            var r = Unit("model M:\n    init():\n        w = param()\n        self.v = param()\n    forward(x):\n        return x\n" + Bwd);
+            Assert.Equal("H-0200-0016 3:9 expected 'self.<name> = ...', got 'w'\n", r.Messages);
+            Assert.Contains("(set self.v (call param))", r.Printed);
+        }
+
+        [Fact]
+        public void LexerErrorTokenGetsNoSecondError()
+        {
+            var r = Unit("model M:\n" + Init + "    forward(x):\n        y = $\n        return y\n" + Bwd);
+            Assert.Equal("H-0100-0001", r.Codes);
+        }
+
+        [Fact]
+        public void GarbageAtTopLevel()
+        {
+            var r = Unit("1 + 2\nmodel M:\n" + Init + "    forward(x):\n        return x\n" + Bwd);
+            Assert.Equal("H-0200-0001 1:1 expected 'model', 'include' or 'run', got '1'\n", r.Messages);
+            Assert.Single(r.Tree!.Models);
+        }
+
+        [Fact]
+        public void AtMostOneParserErrorPerLine()
+        {
+            var r = Unit("model M:\n" + Init + "    forward(x):\n        y = f(, , ) + * / tuple()\n        return y\n" + Bwd);
+            Assert.Equal(1, r.Diagnostics.Count);
+        }
+    }
+}
