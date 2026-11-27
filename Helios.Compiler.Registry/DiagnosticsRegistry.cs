@@ -12,6 +12,10 @@ namespace Helios.Compiler.Registry
         {
             Notes = new Dictionary<string, string>(StringComparer.Ordinal)
             {
+                // ── H-0100 — Lexer ────────────────────────────────────────────
+                ["H-0100-0006"] = "dedent to a column that matches an enclosing block",
+                ["H-0100-0008"] = "indent with spaces only; the tab was counted as 4 spaces",
+
                 // ── H-0200 — Parser ───────────────────────────────────────────
                 ["H-0200-0023"] = "precision hierarchy is f16 < bf16 < f32 < f64",
                 ["H-0200-0026"] = "remove either mix_prec or quantize — only one precision strategy is permitted per file",
@@ -47,6 +51,10 @@ namespace Helios.Compiler.Registry
                 ["H-0100-0005"] = "indentation error",
                 ["H-0100-0006"] = "inconsistent indentation",
                 ["H-0100-0007"] = "unexpected end of file",
+                ["H-0100-0008"] = "tab in indentation",
+                ["H-0100-0009"] = "unmatched closing bracket",
+                ["H-0100-0010"] = "unclosed bracket",
+                ["H-0100-0011"] = "closing bracket does not match the open bracket",
 
                 // ── H-0200 — Parser ───────────────────────────────────────────
                 ["H-0200-0001"] = "expected model keyword",
