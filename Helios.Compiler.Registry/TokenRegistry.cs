@@ -75,7 +75,6 @@ namespace Helios.Compiler.Registry
                 ["bf16"] = TokenKind.KdBf16,
                 ["f32"] = TokenKind.KdF32,
                 ["f64"] = TokenKind.KdF64,
-                ["int8"] = TokenKind.KdInt8Arg,
                 ["int4"] = TokenKind.KdInt4Arg,
 
                 ["replicate"] = TokenKind.KdReplicate,
@@ -88,6 +87,7 @@ namespace Helios.Compiler.Registry
                 ["float64"] = TokenKind.KdFloat64,
                 ["tf32"] = TokenKind.KdTf32,
 
+                ["int8"] = TokenKind.KdInt8,   // also the quantize argument; directives accept KdInt8 there
                 ["int16"] = TokenKind.KdInt16,
                 ["int32"] = TokenKind.KdInt32,
                 ["int64"] = TokenKind.KdInt64,

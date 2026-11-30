@@ -10,7 +10,7 @@ namespace Helios.Compiler.Registry.Tests
         [InlineData("float8_e4m3", TokenKind.KdFloat8E4M3)]
         [InlineData("float8_e5m2", TokenKind.KdFloat8E5M2)]
         [InlineData("hash", TokenKind.KdHash)]
-        [InlineData("int8", TokenKind.KdInt8Arg)]
+        [InlineData("int8", TokenKind.KdInt8)]
         public void KeywordMapsToKind(string word, TokenKind kind) =>
             Assert.Equal(kind, KeywordRegistry.TokenRegistry[word]);
 

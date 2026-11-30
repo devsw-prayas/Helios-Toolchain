@@ -254,7 +254,7 @@ namespace Helios.Compiler.Parser
 
             if (Expect(TokenKind.KdLBracket, "'[' after tensor", "H-0200-0013"))
             {
-                if (IsDtype(Kind)) dtype = Advance().Kind == TokenKind.KdInt8Arg ? TokenKind.KdInt8 : _tokens[_pos - 1].Kind;
+                if (IsDtype(Kind)) dtype = Advance().Kind;
                 else ErrorAtCurrent("H-0200-0013", $"expected a dtype, got {Describe(Current)}");
 
                 if (Expect(TokenKind.KdComma, "',' after the dtype", "H-0200-0013") &&
@@ -466,7 +466,6 @@ namespace Helios.Compiler.Parser
 
         private static bool IsDtype(TokenKind kind) =>
             kind is >= TokenKind.KdFloat16 and <= TokenKind.KdInt64
-                 or TokenKind.KdInt8Arg
                  or TokenKind.KdBool or TokenKind.KdUInt8 or TokenKind.KdFloat8E4M3 or TokenKind.KdFloat8E5M2;
 
         private string NameText(Identifier id) => id.IsMissing ? "<missing>" : _names[id.Name];

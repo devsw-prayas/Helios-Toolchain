@@ -85,7 +85,7 @@
         KdBf16,             // bf16
         KdF32,              // f32
         KdF64,              // f64
-        KdInt8Arg,          // int8  (quantize argument)
+        KdInt8Arg,          // reserved: never emitted; "int8" lexes as KdInt8 in every position
         KdInt4Arg,          // int4  (quantize argument)
 
         // ── Directive Argument Values — Seed Strategy ─────────────────
