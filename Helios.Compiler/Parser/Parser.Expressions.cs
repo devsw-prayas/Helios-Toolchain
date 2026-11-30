@@ -51,8 +51,12 @@ namespace Helios.Compiler.Parser
             return new ErrorExpr(new TextSpan(at, 0));
         }
 
-        /// <summary>Returns <paramref name="e"/>, or an error once its tree is deeper than the limit.</summary>
-        private Expr Checked(Expr e) => e.Depth > MaxExpressionDepth ? TooDeep(e.Span.Start) : e;
+        /// <summary>
+        /// Returns <paramref name="e"/>, or an error once its tree is deeper than the limit. <paramref name="at"/> is the
+        /// token that added the level (the operator, '.', or '(' of a call); it defaults to the node's start, which is
+        /// that token for prefix forms (unary minus, the left operand of '**', tuple).
+        /// </summary>
+        private Expr Checked(Expr e, int at = -1) => e.Depth > MaxExpressionDepth ? TooDeep(at < 0 ? e.Span.Start : at) : e;
 
         /// <summary>
         /// One expression. Levels 1 and 2 (<c>+ -</c> over <c>* / @</c>, both left-associative) run in one loop, so a
@@ -70,6 +74,7 @@ namespace Helios.Compiler.Parser
             int sumStart = Current.Start;
             Expr? sum = null;
             var sumOp = BinaryOp.Add;
+            int sumOpAt = -1; // the + or - that will join sum and term
 
             int termStart = sumStart;
             var term = ParseUnary();
@@ -83,13 +88,15 @@ namespace Helios.Compiler.Parser
                 {
                     var next = At(TokenKind.KdPlus) ? BinaryOp.Add : BinaryOp.Sub;
                     int opPos = _pos;
-                    sum = sum is null ? term : Checked(new BinaryExpr(sumOp, sum, term, SpanFrom(sumStart)));
+                    int opAt = Current.Start;
+                    sum = sum is null ? term : Checked(new BinaryExpr(sumOp, sum, term, SpanFrom(sumStart)), sumOpAt);
                     if (_pos != opPos) // too deep: the rest of the line was skipped and sum is the error
                     {
                         _exprNesting--;
                         return sum;
                     }
                     sumOp = next;
+                    sumOpAt = opAt;
                     Advance();
                     termStart = Current.Start;
                     term = ParseUnary();
@@ -97,13 +104,13 @@ namespace Helios.Compiler.Parser
                 }
                 else break;
 
-                Advance();
+                int mulAt = Advance().Start;
                 var right = ParseUnary();
-                term = Checked(new BinaryExpr(op, term, right, SpanFrom(termStart)));
+                term = Checked(new BinaryExpr(op, term, right, SpanFrom(termStart)), mulAt);
             }
 
             _exprNesting--;
-            return sum is null ? term : Checked(new BinaryExpr(sumOp, sum, term, SpanFrom(sumStart)));
+            return sum is null ? term : Checked(new BinaryExpr(sumOp, sum, term, SpanFrom(sumStart)), sumOpAt);
         }
 
         /// <summary>
@@ -178,18 +185,18 @@ namespace Helios.Compiler.Parser
             {
                 if (At(TokenKind.KdDot))
                 {
-                    Advance();
+                    int dotAt = Advance().Start;
                     if (!AtWord)
                     {
                         ErrorAtCurrent("H-0200-0006", $"expected member name after '.', got {Describe(Current)}");
-                        return Checked(new MemberExpr(e, new Identifier(NameId.None, new TextSpan(Current.Start, 0)), SpanFrom(start)));
+                        return Checked(new MemberExpr(e, new Identifier(NameId.None, new TextSpan(Current.Start, 0)), SpanFrom(start)), dotAt);
                     }
-                    e = Checked(new MemberExpr(e, TakeIdentifier(), SpanFrom(start)));
+                    e = Checked(new MemberExpr(e, TakeIdentifier(), SpanFrom(start)), dotAt);
                 }
                 else if (At(TokenKind.KdLParen))
                 {
                     // Same as ParseArgs, read here so a nested call costs no extra frame per level.
-                    Advance();
+                    int callAt = Advance().Start;
                     var args = ImmutableArray.CreateBuilder<Arg>();
                     if (!Accept(TokenKind.KdRParen))
                     {
@@ -202,7 +209,7 @@ namespace Helios.Compiler.Parser
                         } while (Accept(TokenKind.KdComma));
                         Expect(TokenKind.KdRParen, "')' or ','");
                     }
-                    e = Checked(new CallExpr(e, args.ToImmutable(), SpanFrom(start)));
+                    e = Checked(new CallExpr(e, args.ToImmutable(), SpanFrom(start)), callAt);
                 }
                 else return e;
             }

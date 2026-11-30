@@ -86,6 +86,26 @@ namespace Helios.Compiler.Tests.Parser
             Assert.Contains("1024", d.Note);
         }
 
+        /// <summary>
+        /// Where the error lands, as an offset into the expression, for shapes one level past the limit. Infix and
+        /// postfix chains point at the operator, '.', or '(' that added level 1025; prefix chains (unary minus, the
+        /// right-folded '**') at their outermost operator, which is the expression start.
+        /// </summary>
+        [Theory]
+        [InlineData("left_add", 1 + 1023 * 4 + 1)]   // "x" then " + x" × 1024: the 1024th '+'
+        [InlineData("left_mul", 1 + 1023 * 4 + 1)]
+        [InlineData("member", 1 + 1023 * 2)]         // "x" then ".m" × 1024: the 1024th '.'
+        [InlineData("postfix_call", 1 + 1023 * 2)]   // "f" then "()" × 1024: the 1024th '('
+        [InlineData("unary", 0)]
+        [InlineData("right_pow", 0)]
+        [InlineData("parens", Limit)]                // first token after the 1024th '('
+        public void ErrorPointsAtTheOperatorThatAddedTheLevel(string shape, int offsetInExpr)
+        {
+            var src = InForward(Build(shape, Limit));
+            var d = Assert.Single(Unit(src).Diagnostics.InOrder());
+            Assert.Equal(src.IndexOf("y = ", StringComparison.Ordinal) + 4 + offsetInExpr, d.Location.Span.Start);
+        }
+
         [Fact]
         public void PrecedenceIsUnchanged()
         {
