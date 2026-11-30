@@ -7,9 +7,8 @@ using Helios.Compiler.Text;
 namespace Helios.Compiler.Project
 {
     /// <summary>
-    /// A <c>.hdxproj</c> file (Transpiler-Design §3), compiler side. This is a copy of the app's
-    /// <c>Helios.Transpiler.Models.HdxProject</c> parsing, kept separate so the compiler never references the WPF
-    /// project. Paths are stored as written; <see cref="ResolvePath"/> makes them absolute against the project folder.
+    /// A <c>.hdxproj</c> file (Transpiler-Design §3): project metadata, compiler settings and the source list.
+    /// Paths are stored as written; <see cref="ResolvePath"/> makes them absolute against the project folder.
     /// </summary>
     public sealed class HdxProjectFile
     {

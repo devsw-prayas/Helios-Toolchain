@@ -3,11 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.37012.4
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Helios.Transpiler", "Helios.Transpiler\Helios.Transpiler.csproj", "{846F371A-77BC-460A-AD29-140991A526FA}"
-	ProjectSection(ProjectDependencies) = postProject
-		{EA0902D2-3E60-4357-A52B-CD8F843DB254} = {EA0902D2-3E60-4357-A52B-CD8F843DB254}
-	EndProjectSection
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Helios.Compiler", "Helios.Compiler\Helios.Compiler.csproj", "{EA0902D2-3E60-4357-A52B-CD8F843DB254}"
 	ProjectSection(ProjectDependencies) = postProject
 		{53B1DCFF-9189-4BC8-BFBA-6FE4949E72FB} = {53B1DCFF-9189-4BC8-BFBA-6FE4949E72FB}
@@ -50,18 +45,6 @@ Global
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{846F371A-77BC-460A-AD29-140991A526FA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{846F371A-77BC-460A-AD29-140991A526FA}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{846F371A-77BC-460A-AD29-140991A526FA}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{846F371A-77BC-460A-AD29-140991A526FA}.Debug|x64.Build.0 = Debug|Any CPU
-		{846F371A-77BC-460A-AD29-140991A526FA}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{846F371A-77BC-460A-AD29-140991A526FA}.Debug|x86.Build.0 = Debug|Any CPU
-		{846F371A-77BC-460A-AD29-140991A526FA}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{846F371A-77BC-460A-AD29-140991A526FA}.Release|Any CPU.Build.0 = Release|Any CPU
-		{846F371A-77BC-460A-AD29-140991A526FA}.Release|x64.ActiveCfg = Release|Any CPU
-		{846F371A-77BC-460A-AD29-140991A526FA}.Release|x64.Build.0 = Release|Any CPU
-		{846F371A-77BC-460A-AD29-140991A526FA}.Release|x86.ActiveCfg = Release|Any CPU
-		{846F371A-77BC-460A-AD29-140991A526FA}.Release|x86.Build.0 = Release|Any CPU
 		{EA0902D2-3E60-4357-A52B-CD8F843DB254}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{EA0902D2-3E60-4357-A52B-CD8F843DB254}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EA0902D2-3E60-4357-A52B-CD8F843DB254}.Debug|x64.ActiveCfg = Debug|Any CPU
