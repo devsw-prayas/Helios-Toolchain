@@ -1,0 +1,12 @@
+; A two-op graph: z = relu(x @ w). Assemble with: hlx-dis --asm -o linear_relu.hlx linear_relu.hlx.txt
+tensors 4
+  %0 input float32[4,64] "x"
+  %1 param float32[64,32] "w"
+  %2 temp float32[4,32] "y"
+  %3 output float32[4,32] "z"
+consts 0
+code 4
+  %0:float32[4,64] = input
+  %1:float32[64,32] = param
+  %2:float32[4,32] = matmul %0, %1
+  %3:float32[4,32] = relu %2
