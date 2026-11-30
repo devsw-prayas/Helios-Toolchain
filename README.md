@@ -117,4 +117,4 @@ See [`examples/linear_relu.hlx.txt`](examples/linear_relu.hlx.txt).
 
 ## License
 
-No license has been chosen yet. All rights reserved.
+MIT License. See [LICENSE](LICENSE) for details.
