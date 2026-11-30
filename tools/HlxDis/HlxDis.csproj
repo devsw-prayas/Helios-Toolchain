@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>hlx-dis</AssemblyName>
+    <RootNamespace>Helios.HlxDis</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Helios.Compiler.Hlx\Helios.Compiler.Hlx.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -484,6 +484,15 @@ namespace Helios.Compiler.Hlx
             return this;
         }
 
+        /// <summary>A scalar record with a raw i64 payload, e.g. a bool of 2. Lets the assembler reproduce any verified image.</summary>
+        internal AttrWriter RawScalar(ushort key, AttrType type, long bits)
+        {
+            Span<byte> p = stackalloc byte[8];
+            BinaryPrimitives.WriteInt64LittleEndian(p, bits);
+            _b.WriteAttr(_start, key, type, 1, p);
+            return this;
+        }
+
         /// <summary>Closes the block and returns its offset, which is passed to Emit as attrOff.</summary>
         public uint End() => _b.EndAttrs(_start);
     }
