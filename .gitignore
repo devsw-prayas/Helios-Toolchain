@@ -53,3 +53,5 @@ Properties/PublishProfiles/
 .vscode/
 *.DotSettings.user
 .claude/
+
+BenchmarkDotNet.Artifacts/

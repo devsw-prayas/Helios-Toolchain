@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.14.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Helios.Compiler\Helios.Compiler.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the grammar's Full Example, shared with the tests -->
+    <Compile Include="..\..\Helios.Compiler.Tests\TestSources.cs" Link="TestSources.cs" />
+  </ItemGroup>
+
+</Project>
