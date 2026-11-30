@@ -55,3 +55,4 @@ Properties/PublishProfiles/
 .claude/
 
 BenchmarkDotNet.Artifacts/
+docs/
