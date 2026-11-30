@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 using Helios.Compiler.Diagnostics;
 using Helios.Compiler.Lexer;
 using Helios.Compiler.Registry;
@@ -32,62 +33,147 @@ namespace Helios.Compiler.Parser
             return e;
         }
 
-        private Expr ParseExpr() => ParseAdditive();
+        /// <summary>
+        /// Deepest an expression may nest, counting both parser nesting (parentheses, call arguments, tuple items) and
+        /// the height of the tree built (operators, calls, member access). Past it the parser reports H-0200-0039 and
+        /// skips the rest of the line, so neither the parser nor any later tree walk can overflow the stack.
+        /// </summary>
+        public const int MaxExpressionDepth = 1024;
 
-        private Expr ParseAdditive()
+        private int _exprNesting;
+
+
+        /// <summary>Reports H-0200-0039 once and skips to the end of the logical line, leaving its NEWLINE.</summary>
+        private ErrorExpr TooDeep(int at)
         {
-            int start = Current.Start;
-            var left = ParseMultiplicative();
-            while (true)
-            {
-                BinaryOp op;
-                if (At(TokenKind.KdPlus)) op = BinaryOp.Add;
-                else if (At(TokenKind.KdMinus)) op = BinaryOp.Sub;
-                else return left;
-                Advance();
-                var right = ParseMultiplicative();
-                left = new BinaryExpr(op, left, right, SpanFrom(start));
-            }
+            Error("H-0200-0039", new TextSpan(at, 0));
+            while (Kind is not (TokenKind.KdNewLine or TokenKind.KdEoF or TokenKind.KdDedent or TokenKind.KdIndent)) Advance();
+            return new ErrorExpr(new TextSpan(at, 0));
         }
 
-        private Expr ParseMultiplicative()
+        /// <summary>Returns <paramref name="e"/>, or an error once its tree is deeper than the limit.</summary>
+        private Expr Checked(Expr e) => e.Depth > MaxExpressionDepth ? TooDeep(e.Span.Start) : e;
+
+        /// <summary>
+        /// One expression. Levels 1 and 2 (<c>+ -</c> over <c>* / @</c>, both left-associative) run in one loop, so a
+        /// long chain costs no stack. <c>term</c> is the multiplicative run being built and <c>sum</c> the additive one;
+        /// nodes are created in the same order, with the same spans, as plain recursion. A parenthesised operand costs
+        /// three frames (ParseExpr → ParseUnary → ParsePostfix), which keeps 1024 levels well inside a 1 MB stack.
+        /// </summary>
+        private Expr ParseExpr()
         {
-            int start = Current.Start;
-            var left = ParseUnary();
+            // The stack check is a backstop for callers on small-stack threads; on a normal thread the limit trips first.
+            if (_exprNesting >= MaxExpressionDepth || !RuntimeHelpers.TryEnsureSufficientExecutionStack())
+                return TooDeep(Current.Start);
+            _exprNesting++;
+
+            int sumStart = Current.Start;
+            Expr? sum = null;
+            var sumOp = BinaryOp.Add;
+
+            int termStart = sumStart;
+            var term = ParseUnary();
             while (true)
             {
                 BinaryOp op;
                 if (At(TokenKind.KdStar)) op = BinaryOp.Mul;
                 else if (At(TokenKind.KdSlash)) op = BinaryOp.Div;
                 else if (At(TokenKind.KdMatmul)) op = BinaryOp.MatMul;
-                else return left;
+                else if (At(TokenKind.KdPlus) || At(TokenKind.KdMinus))
+                {
+                    var next = At(TokenKind.KdPlus) ? BinaryOp.Add : BinaryOp.Sub;
+                    int opPos = _pos;
+                    sum = sum is null ? term : Checked(new BinaryExpr(sumOp, sum, term, SpanFrom(sumStart)));
+                    if (_pos != opPos) // too deep: the rest of the line was skipped and sum is the error
+                    {
+                        _exprNesting--;
+                        return sum;
+                    }
+                    sumOp = next;
+                    Advance();
+                    termStart = Current.Start;
+                    term = ParseUnary();
+                    continue;
+                }
+                else break;
+
                 Advance();
                 var right = ParseUnary();
-                left = new BinaryExpr(op, left, right, SpanFrom(start));
+                term = Checked(new BinaryExpr(op, term, right, SpanFrom(termStart)));
             }
+
+            _exprNesting--;
+            return sum is null ? term : Checked(new BinaryExpr(sumOp, sum, term, SpanFrom(sumStart)));
         }
 
+        /// <summary>
+        /// Levels 3 and 4: <c>unary := '-' unary | power</c>, <c>power := postfix ('**' unary)?</c>. Read iteratively
+        /// as segments <c>'-'* postfix</c> joined by <c>**</c>, then folded right to left, so <c>-a**2</c> is
+        /// <c>-(a**2)</c> and <c>2**-1</c> is <c>2**(-1)</c>, with no recursion per minus sign or per <c>**</c>.
+        /// </summary>
         private Expr ParseUnary()
         {
-            if (!At(TokenKind.KdMinus)) return ParsePower();
-            int start = Advance().Start;
-            var operand = ParseUnary();
-            return new UnaryExpr(UnaryOp.Neg, operand, SpanFrom(start));
+            if (!At(TokenKind.KdMinus))
+            {
+                int start = Current.Start;
+                var first = ParsePostfix();
+                if (!At(TokenKind.KdStarStar)) return first; // the common case: no allocation
+                return ParsePowerChain(start, first);
+            }
+            return ParsePowerChain(-1, null);
         }
 
-        private Expr ParsePower()
+        private Expr ParsePowerChain(int firstStart, Expr? first)
         {
-            int start = Current.Start;
-            var left = ParsePostfix();
-            if (!Accept(TokenKind.KdStarStar)) return left;
-            var right = ParseUnary(); // right-associative through ParseUnary → ParsePower
-            return new BinaryExpr(BinaryOp.Pow, left, right, SpanFrom(start));
+            // segment i: minus signs at Minus[MinusFrom[i] .. MinusFrom[i + 1]), operand Operand[i] starting at OperandStart[i]
+            var minus = new List<int>();
+            var minusFrom = new List<int>();
+            var operands = new List<Expr>();
+            var operandStart = new List<int>();
+
+            if (first is not null)
+            {
+                minusFrom.Add(0);
+                operands.Add(first);
+                operandStart.Add(firstStart);
+                if (!Accept(TokenKind.KdStarStar)) throw new InvalidOperationException("power chain without '**'");
+            }
+
+            while (true)
+            {
+                minusFrom.Add(minus.Count);
+                while (At(TokenKind.KdMinus)) minus.Add(Advance().Start);
+                operandStart.Add(Current.Start);
+                operands.Add(ParsePostfix());
+                if (!Accept(TokenKind.KdStarStar)) break;
+            }
+            minusFrom.Add(minus.Count);
+
+            // Every node of the chain ends at the last token read, as in the recursive grammar.
+            int n = operands.Count - 1;
+            Expr r = operands[n];
+            for (int i = n; ; i--)
+            {
+                for (int m = minusFrom[i + 1] - 1; m >= minusFrom[i]; m--)
+                    r = Checked(new UnaryExpr(UnaryOp.Neg, r, SpanFrom(minus[m])));
+                if (i == 0) return r;
+                r = Checked(new BinaryExpr(BinaryOp.Pow, operands[i - 1], r, SpanFrom(operandStart[i - 1])));
+            }
         }
 
         private Expr ParsePostfix()
         {
             int start = Current.Start;
-            var e = ParsePrimary();
+            Expr e;
+            if (At(TokenKind.KdLParen))
+            {
+                // '(' expr ')' grouping, inline rather than in ParsePrimary to save a frame per nesting level
+                Advance();
+                e = ParseExpr();
+                Expect(TokenKind.KdRParen, "')'");
+            }
+            else e = ParsePrimary();
+
             while (true)
             {
                 if (At(TokenKind.KdDot))
@@ -96,14 +182,27 @@ namespace Helios.Compiler.Parser
                     if (!AtWord)
                     {
                         ErrorAtCurrent("H-0200-0006", $"expected member name after '.', got {Describe(Current)}");
-                        return new MemberExpr(e, new Identifier(NameId.None, new TextSpan(Current.Start, 0)), SpanFrom(start));
+                        return Checked(new MemberExpr(e, new Identifier(NameId.None, new TextSpan(Current.Start, 0)), SpanFrom(start)));
                     }
-                    e = new MemberExpr(e, TakeIdentifier(), SpanFrom(start));
+                    e = Checked(new MemberExpr(e, TakeIdentifier(), SpanFrom(start)));
                 }
                 else if (At(TokenKind.KdLParen))
                 {
-                    var args = ParseArgs();
-                    e = new CallExpr(e, args, SpanFrom(start));
+                    // Same as ParseArgs, read here so a nested call costs no extra frame per level.
+                    Advance();
+                    var args = ImmutableArray.CreateBuilder<Arg>();
+                    if (!Accept(TokenKind.KdRParen))
+                    {
+                        bool sawKeyword = false;
+                        do
+                        {
+                            int argStart = Current.Start;
+                            var name = ArgName();
+                            args.Add(MakeArg(name, ParseExpr(), argStart, ref sawKeyword));
+                        } while (Accept(TokenKind.KdComma));
+                        Expect(TokenKind.KdRParen, "')' or ','");
+                    }
+                    e = Checked(new CallExpr(e, args.ToImmutable(), SpanFrom(start)));
                 }
                 else return e;
             }
@@ -122,14 +221,7 @@ namespace Helios.Compiler.Parser
                     return new SelfExpr(Advance().Span);
                 case TokenKind.KdTuple:
                     return ParseTuple();
-                case TokenKind.KdLParen:
-                {
-                    Advance();
-                    var inner = ParseExpr();
-                    Expect(TokenKind.KdRParen, "')'");
-                    return inner;
-                }
-                default:
+                default: // '(' is handled by ParsePostfix
                     if (AtName) return new NameExpr(TakeIdentifier());
                     ErrorAtCurrent("H-0200-0010", $"expected expression, got {Describe(t)}");
                     return new ErrorExpr(new TextSpan(t.Start, 0));
@@ -152,7 +244,7 @@ namespace Helios.Compiler.Parser
             }
             var span = SpanFrom(start);
             if (items.Count < 2) Error("H-0200-0012", span, "tuple needs at least two elements");
-            return new TupleExpr(items.ToImmutable(), span);
+            return Checked(new TupleExpr(items.ToImmutable(), span));
         }
 
         /// <summary><c>'(' (arg (',' arg)*)? ')'</c>; arg is <c>expr</c> or <c>NAME '=' expr</c>, keywords last.</summary>
@@ -166,25 +258,30 @@ namespace Helios.Compiler.Parser
             do
             {
                 int start = Current.Start;
-                if (AtName && PeekKind(1) == TokenKind.KdEquals)
-                {
-                    var name = TakeIdentifier();
-                    Advance(); // '='
-                    var value = ParseExpr();
-                    args.Add(new Arg(name, value, SpanFrom(start)));
-                    sawKeyword = true;
-                }
-                else
-                {
-                    var value = ParseExpr();
-                    var span = SpanFrom(start);
-                    if (sawKeyword) Error("H-0200-0031", span);
-                    args.Add(new Arg(null, value, span));
-                }
+                var name = ArgName();
+                args.Add(MakeArg(name, ParseExpr(), start, ref sawKeyword));
             } while (Accept(TokenKind.KdComma));
 
             Expect(TokenKind.KdRParen, "')' or ','");
             return args.ToImmutable();
+        }
+
+        /// <summary>Consumes <c>NAME '='</c> and returns the name when the argument is a keyword argument.</summary>
+        private Identifier? ArgName()
+        {
+            if (!AtName || PeekKind(1) != TokenKind.KdEquals) return null;
+            var name = TakeIdentifier();
+            Advance(); // '='
+            return name;
+        }
+
+        /// <summary>Builds one argument; a positional argument after a keyword one is H-0200-0031.</summary>
+        private Arg MakeArg(Identifier? name, Expr value, int start, ref bool sawKeyword)
+        {
+            var span = SpanFrom(start);
+            if (name is not null) sawKeyword = true;
+            else if (sawKeyword) Error("H-0200-0031", span);
+            return new Arg(name, value, span);
         }
     }
 }

@@ -22,6 +22,7 @@ namespace Helios.Compiler.Registry
                 ["H-0200-0026"] = "remove either mix_prec or quantize — only one precision strategy is permitted per file",
                 ["H-0200-0034"] = "a model defines init, then forward, then backward",
                 ["H-0200-0037"] = "move every include to the top of the file, before the first model",
+                ["H-0200-0039"] = "an expression nests at most 1024 levels (parentheses, operators, calls, member access); split it with intermediate assignments",
 
                 // ── H-0300 — Resolver ─────────────────────────────────────────
                 ["H-0300-0024"] = "add #pragma loop_depth(N) immediately before this while_begin",
@@ -102,6 +103,7 @@ namespace Helios.Compiler.Registry
                 ["H-0200-0036"] = "run must be the last declaration",
                 ["H-0200-0037"] = "include after model",
                 ["H-0200-0038"] = "expected an indented block",
+                ["H-0200-0039"] = "expression nested too deeply",
 
                 // ── H-0300 — Resolver ─────────────────────────────────────────
                 ["H-0300-0001"] = "undefined name",

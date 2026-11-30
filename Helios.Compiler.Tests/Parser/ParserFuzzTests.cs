@@ -11,7 +11,7 @@ namespace Helios.Compiler.Tests.Parser
     /// Property tests over the lexer + parser. For any input: parsing never throws and finishes quickly, every
     /// diagnostic span lies inside the source, and a tree with an error or missing node always comes with at least
     /// one error. For any input that parses cleanly, print → format → parse → print is the identity and the formatter
-    /// is idempotent. Inputs keep nesting shallow: deep nesting overflows the stack (open-infra-questions.md Q1).
+    /// is idempotent. Deep nesting is capped at 1024 levels (H-0200-0039); see ExpressionDepthTests.
     /// </summary>
     public class ParserFuzzTests
     {
@@ -230,7 +230,7 @@ namespace Helios.Compiler.Tests.Parser
             Assert.True(Parse(src).Diags.HasErrors || src.Trim().Length == 0, "truncated input parsed cleanly: " + src);
         }
 
-        [Fact(Skip = "deep nesting overflows the stack and kills the test host; see docs/plans/open-infra-questions.md Q1")]
+        [Fact]
         public void DeepNestingReportsInsteadOfCrashing()
         {
             var src = "model M:\n    init():\n        self.w = param()\n    forward(x):\n        y = " +

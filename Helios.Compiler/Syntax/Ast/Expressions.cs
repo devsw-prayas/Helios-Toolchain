@@ -9,7 +9,24 @@ namespace Helios.Compiler.Syntax.Ast
     /// </summary>
     public abstract class Expr : SyntaxNode
     {
-        protected Expr(TextSpan span) : base(span) { }
+        protected Expr(TextSpan span, int depth = 1) : base(span) => Depth = depth;
+
+        /// <summary>Height of this expression tree: 1 for a leaf. The parser keeps it at or below its nesting limit.</summary>
+        public int Depth { get; }
+
+        internal static int MaxDepth(ImmutableArray<Expr> items)
+        {
+            int d = 0;
+            foreach (var e in items) d = Math.Max(d, e.Depth);
+            return d;
+        }
+
+        internal static int MaxDepth(ImmutableArray<Arg> args)
+        {
+            int d = 0;
+            foreach (var a in args) d = Math.Max(d, a.Value.Depth);
+            return d;
+        }
     }
 
     public enum BinaryOp : byte { Add, Sub, Mul, Div, MatMul, Pow }
@@ -25,14 +42,15 @@ namespace Helios.Compiler.Syntax.Ast
     public sealed class SelfExpr(TextSpan span) : Expr(span);
 
     /// <summary><c>Target.Member</c>. The member may be written as a keyword, e.g. <c>self.norm.forward</c>.</summary>
-    public sealed class MemberExpr(Expr target, Identifier member, TextSpan span) : Expr(span)
+    public sealed class MemberExpr(Expr target, Identifier member, TextSpan span) : Expr(span, target.Depth + 1)
     {
         public Expr Target { get; } = target;
         public Identifier Member { get; } = member;
     }
 
     /// <summary><c>Callee(Args)</c>. Builtin ops, <c>param()</c> and submodel constructors are all calls here.</summary>
-    public sealed class CallExpr(Expr callee, ImmutableArray<Arg> args, TextSpan span) : Expr(span)
+    public sealed class CallExpr(Expr callee, ImmutableArray<Arg> args, TextSpan span)
+        : Expr(span, 1 + Math.Max(callee.Depth, MaxDepth(args)))
     {
         public Expr Callee { get; } = callee;
         public ImmutableArray<Arg> Args { get; } = args;
@@ -45,14 +63,14 @@ namespace Helios.Compiler.Syntax.Ast
         public Expr Value { get; } = value;
     }
 
-    public sealed class BinaryExpr(BinaryOp op, Expr left, Expr right, TextSpan span) : Expr(span)
+    public sealed class BinaryExpr(BinaryOp op, Expr left, Expr right, TextSpan span) : Expr(span, 1 + Math.Max(left.Depth, right.Depth))
     {
         public BinaryOp Op { get; } = op;
         public Expr Left { get; } = left;
         public Expr Right { get; } = right;
     }
 
-    public sealed class UnaryExpr(UnaryOp op, Expr operand, TextSpan span) : Expr(span)
+    public sealed class UnaryExpr(UnaryOp op, Expr operand, TextSpan span) : Expr(span, operand.Depth + 1)
     {
         public UnaryOp Op { get; } = op;
         public Expr Operand { get; } = operand;
@@ -65,7 +83,7 @@ namespace Helios.Compiler.Syntax.Ast
     public sealed class FloatLit(TextSpan span) : Expr(span);
 
     /// <summary><c>tuple(a, b, ...)</c>, only valid as a return value.</summary>
-    public sealed class TupleExpr(ImmutableArray<Expr> elements, TextSpan span) : Expr(span)
+    public sealed class TupleExpr(ImmutableArray<Expr> elements, TextSpan span) : Expr(span, 1 + MaxDepth(elements))
     {
         public ImmutableArray<Expr> Elements { get; } = elements;
     }
