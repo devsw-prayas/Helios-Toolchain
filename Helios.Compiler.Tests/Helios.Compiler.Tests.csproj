@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Helios.Compiler\Helios.Compiler.csproj" />
+    <ProjectReference Include="..\tools\HeliosC\HeliosC.csproj" />
   </ItemGroup>
 
 </Project>

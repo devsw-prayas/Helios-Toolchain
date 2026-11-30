@@ -1,0 +1,112 @@
+using Helios.Cli;
+using Helios.Compiler.Tests.Project;
+
+namespace Helios.Compiler.Tests.Cli
+{
+    public sealed class CliDriverTests : IDisposable
+    {
+        private readonly string _dir = Directory.CreateTempSubdirectory("helios-c-").FullName;
+
+        public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+        private string WriteHds(string source, string name = "m.hds")
+        {
+            var path = Path.Combine(_dir, name);
+            File.WriteAllText(path, source);
+            return path;
+        }
+
+        private static (int Exit, string Out, string Err) Run(params string[] args)
+        {
+            var o = new StringWriter();
+            var e = new StringWriter();
+            var code = Driver.Run(args, o, e);
+            return (code, o.ToString(), e.ToString());
+        }
+
+        private const string Valid =
+            "model M:\n    init():\n        self.w = param()\n    forward(x):\n        return x\n    backward() = default\n";
+
+        [Fact]
+        public void HelpAndUsage()
+        {
+            Assert.Equal((0, Driver.Usage, ""), Run("--help"));
+            Assert.Equal(Driver.ExitUsage, Run().Exit);
+            var r = Run("--bogus", "x.hds");
+            Assert.Equal(Driver.ExitUsage, r.Exit);
+            Assert.StartsWith("helios-c: unknown option '--bogus'", r.Err);
+            Assert.Equal(Driver.ExitUsage, Run("a.hds", "b.hds").Exit);
+        }
+
+        [Fact]
+        public void MissingInputIsAUsageError()
+        {
+            var r = Run(Path.Combine(_dir, "nope.hds"));
+            Assert.Equal(Driver.ExitUsage, r.Exit);
+            Assert.StartsWith("helios-c: cannot read", r.Err);
+            Assert.Equal(Driver.ExitUsage, Run(Path.Combine(_dir, "nope.hdxproj")).Exit);
+        }
+
+        [Fact]
+        public void CheckOnlyPrintsNothingForAValidFile() =>
+            Assert.Equal((0, "", ""), Run(WriteHds(Valid)));
+
+        [Fact]
+        public void DumpTokens()
+        {
+            // A bare statement is a parse error at top level; the tokens are dumped regardless.
+            var r = Run("--dump-tokens", WriteHds("y = a @ b\n"));
+            Assert.Equal(Driver.ExitErrors, r.Exit);
+            Assert.Equal(
+                "1:1 Name 0+1 \"y\"\n" +
+                "1:3 Equals 2+1 \"=\"\n" +
+                "1:5 Name 4+1 \"a\"\n" +
+                "1:7 Matmul 6+1 \"@\"\n" +
+                "1:9 Name 8+1 \"b\"\n" +
+                "1:10 NewLine 9+1 \"\\n\"\n" +
+                "2:1 EoF 10+0\n",
+                r.Out);
+        }
+
+        [Fact]
+        public void DumpAstAndFormat()
+        {
+            var path = WriteHds(Valid);
+            var ast = Run("--dump-ast", path);
+            Assert.Equal(0, ast.Exit);
+            Assert.StartsWith("(unit", ast.Out);
+            Assert.Contains("(return x)", ast.Out);
+            Assert.EndsWith("\n", ast.Out);
+
+            Assert.Equal((0, Valid, ""), Run("--format", path));
+        }
+
+        [Fact]
+        public void BothDumpsComeTokensFirst()
+        {
+            var r = Run("--dump-ast", "--dump-tokens", WriteHds(Valid));
+            Assert.True(r.Out.IndexOf("1:1 Model ", StringComparison.Ordinal) < r.Out.IndexOf("(unit", StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public void ErrorsAreRenderedToStderrWithExitOne()
+        {
+            var r = Run("--dump-ast", WriteHds("model M:\n    init():\n        self.w = param()\n    forward(x):\n        y = = x\n        return y\n    backward() = default\n"));
+            Assert.Equal(Driver.ExitErrors, r.Exit);
+            Assert.Contains("(assign y <error>)", r.Out);
+            Assert.Contains("error[H-0200-0010]: expected expression, got '='\n", r.Err);
+            Assert.Contains("5 |         y = = x\n  |             ^\n", r.Err);
+            Assert.EndsWith("\n1 error, 0 warnings\n", r.Err);
+        }
+
+        [Fact]
+        public void ProjectDumpsEveryFileInCompileOrder()
+        {
+            var r = Run("--dump-ast", ProjectLoaderTests.Fixture("transformer"));
+            Assert.Equal((0, ""), (r.Exit, r.Err));
+            var headers = r.Out.Split('\n').Where(l => l.StartsWith("== ", StringComparison.Ordinal)).ToArray();
+            Assert.Equal(4, headers.Length);
+            Assert.EndsWith("transformer.hds ==", headers[^1]);
+        }
+    }
+}

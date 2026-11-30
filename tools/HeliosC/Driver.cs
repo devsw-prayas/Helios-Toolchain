@@ -1,0 +1,173 @@
+using System.Globalization;
+using System.Text;
+using Helios.Compiler.Diagnostics;
+using Helios.Compiler.Lexer;
+using Helios.Compiler.Project;
+using Helios.Compiler.Syntax;
+using Helios.Compiler.Syntax.Ast;
+using Helios.Compiler.Text;
+
+namespace Helios.Cli
+{
+    /// <summary>
+    /// The helios-c command line. Runs the frontend stages that exist (lex, parse, project loading) over one
+    /// <c>.hds</c> file or a <c>.hdxproj</c> project and prints what was asked for. Diagnostics go to stderr with
+    /// caret rendering. Exit codes: 0 no errors, 1 the input has errors, 2 bad usage or an unreadable input.
+    /// </summary>
+    public static class Driver
+    {
+        public const int ExitOk = 0;
+        public const int ExitErrors = 1;
+        public const int ExitUsage = 2;
+
+        public const string Usage =
+            "usage: helios-c [options] <file.hds | project.hdxproj>\n" +
+            "\n" +
+            "options:\n" +
+            "  --dump-tokens   print the token stream, one token per line\n" +
+            "  --dump-ast      print the syntax tree as an indented S-expression\n" +
+            "  --format        print the canonical HDS source\n" +
+            "  -h, --help      show this help\n" +
+            "\n" +
+            "With no dump option the input is only checked. Diagnostics are written to stderr.\n";
+
+        [Flags]
+        private enum Dumps { None = 0, Tokens = 1, Ast = 2, Format = 4 }
+
+        public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
+        {
+            var dumps = Dumps.None;
+            string? input = null;
+            foreach (var arg in args)
+            {
+                switch (arg)
+                {
+                    case "--dump-tokens": dumps |= Dumps.Tokens; break;
+                    case "--dump-ast": dumps |= Dumps.Ast; break;
+                    case "--format": dumps |= Dumps.Format; break;
+                    case "-h" or "--help": stdout.Write(Usage); return ExitOk;
+                    default:
+                        if (arg.StartsWith('-'))
+                        {
+                            stderr.Write($"helios-c: unknown option '{arg}'\n{Usage}");
+                            return ExitUsage;
+                        }
+                        if (input is not null)
+                        {
+                            stderr.Write($"helios-c: only one input is accepted, got '{input}' and '{arg}'\n");
+                            return ExitUsage;
+                        }
+                        input = arg;
+                        break;
+                }
+            }
+
+            if (input is null)
+            {
+                stderr.Write(Usage);
+                return ExitUsage;
+            }
+
+            return input.EndsWith(".hdxproj", StringComparison.OrdinalIgnoreCase)
+                ? RunProject(input, dumps, stdout, stderr)
+                : RunFile(input, dumps, stdout, stderr);
+        }
+
+        private static int RunFile(string path, Dumps dumps, TextWriter stdout, TextWriter stderr)
+        {
+            SourceText text;
+            try
+            {
+                text = SourceText.FromFile(path);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                stderr.Write($"helios-c: cannot read '{path}': {e.Message}\n");
+                return ExitUsage;
+            }
+
+            var map = new SourceMap();
+            var file = map.Add(text);
+            var names = new NameTable();
+            var diags = new DiagnosticBag();
+            var tokens = Lexer.Lex(text, file, names, diags);
+            var unit = Helios.Compiler.Parser.Parser.Parse(text, file, tokens, names, diags);
+
+            Write(stdout, dumps, text, tokens, unit, names, header: null);
+            return Report(diags, map, stderr);
+        }
+
+        private static int RunProject(string path, Dumps dumps, TextWriter stdout, TextWriter stderr)
+        {
+            if (!File.Exists(path))
+            {
+                stderr.Write($"helios-c: cannot read '{path}': file not found\n");
+                return ExitUsage;
+            }
+
+            var project = ProjectLoader.Load(path);
+            foreach (var id in project.CompileOrder)
+            {
+                var f = project[id];
+                Write(stdout, dumps, f.Text, f.Tokens, f.Unit, project.Names, header: f.DisplayPath);
+            }
+            return Report(project.Diagnostics, project.Sources, stderr);
+        }
+
+        private static void Write(TextWriter stdout, Dumps dumps, SourceText text, TokenBuffer tokens, CompilationUnit unit,
+                                  NameTable names, string? header)
+        {
+            if (dumps == Dumps.None) return;
+            if (header is not null) stdout.Write($"== {header} ==\n");
+            if ((dumps & Dumps.Tokens) != 0) stdout.Write(DumpTokens(text, tokens));
+            if ((dumps & Dumps.Ast) != 0) stdout.Write(EndLine(AstPrinter.Print(unit, names, text)));
+            if ((dumps & Dumps.Format) != 0) stdout.Write(EndLine(HdsFormatter.Format(unit, names, text)));
+        }
+
+        private static int Report(DiagnosticBag diags, SourceMap map, TextWriter stderr)
+        {
+            if (diags.Count > 0)
+            {
+                stderr.Write(DiagnosticRenderer.RenderAll(diags, map));
+                stderr.Write($"\n{Plural(diags.ErrorCount, "error")}, {Plural(diags.WarningCount, "warning")}\n");
+            }
+            return diags.HasErrors ? ExitErrors : ExitOk;
+        }
+
+        /// <summary>One token per line: <c>line:col Kind start+length "text"</c>. Zero-length tokens have no text.</summary>
+        public static string DumpTokens(SourceText text, TokenBuffer tokens)
+        {
+            var sb = new StringBuilder();
+            foreach (var t in tokens.AsSpan())
+            {
+                var (line, col) = text.GetLineCol(t.Start);
+                sb.Append(line.ToString(CultureInfo.InvariantCulture)).Append(':').Append(col.ToString(CultureInfo.InvariantCulture))
+                  .Append(' ').Append(t.Kind.ToString().AsSpan(2))
+                  .Append(' ').Append(t.Start.ToString(CultureInfo.InvariantCulture)).Append('+').Append(t.Length.ToString(CultureInfo.InvariantCulture));
+                if (t.Length > 0)
+                {
+                    sb.Append(" \"");
+                    foreach (var c in text.Text.AsSpan(t.Start, t.Length))
+                    {
+                        switch (c)
+                        {
+                            case '\n': sb.Append("\\n"); break;
+                            case '\r': sb.Append("\\r"); break;
+                            case '\t': sb.Append("\\t"); break;
+                            case '\\': sb.Append("\\\\"); break;
+                            case '"': sb.Append("\\\""); break;
+                            default: sb.Append(c); break;
+                        }
+                    }
+                    sb.Append('"');
+                }
+                sb.Append('\n');
+            }
+            return sb.ToString();
+        }
+
+        private static string EndLine(string s) => s.Length == 0 || s[^1] == '\n' ? s : s + "\n";
+
+        private static string Plural(int n, string word) => n == 1 ? $"1 {word}" : $"{n} {word}s";
+    }
+}
