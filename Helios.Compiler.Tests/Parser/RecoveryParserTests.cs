@@ -109,5 +109,63 @@ namespace Helios.Compiler.Tests.Parser
             var r = Unit("model M:\n" + Init + "    forward(x):\n        y = f(, , ) + * / tuple()\n        return y\n" + Bwd);
             Assert.Equal(1, r.Diagnostics.Count);
         }
+
+        [Fact]
+        public void UnclosedRunAtEndOfFile()
+        {
+            var r = Unit("model M:\n" + Init + "    forward(x):\n        return x\n" + Bwd + "run M(\n");
+            // Pins today's output: the unclosed '(' joins to EOF, so the run line also yields the EOF block errors.
+            Assert.Equal(
+                "H-0200-0014 7:5 run needs a forward(...) line\n" +
+                "H-0100-0010 7:6 unclosed bracket\n" +
+                "H-0200-0010 8:1 expected expression, got end of line\n" +
+                "H-0200-0038 8:1 expected an indented block\n",
+                r.Messages);
+            Assert.Single(r.Tree!.Models);
+        }
+
+        [Fact]
+        public void ModelCutOffAfterHeader()
+        {
+            var r = Unit("model M:\n");
+            Assert.Equal("H-0200-0038 2:1 expected an indented block\n", r.Messages);
+            Assert.Single(r.Tree!.Models);
+        }
+
+        [Fact]
+        public void SecondModelParsesAfterABrokenFirst()
+        {
+            var r = Unit("model A:\n    init(a: tensor):\n        self.w = param()\n    forward(x):\n        return x +\n" + Bwd +
+                         "model B:\n" + Init + "    forward(x):\n        return x\n" + Bwd);
+            Assert.Equal(
+                "H-0200-0006 2:13 expected 'int' or 'float', got 'tensor'\n" +
+                "H-0200-0010 5:19 expected expression, got end of line\n",
+                r.Messages);
+            Assert.Equal(2, r.Tree!.Models.Length);
+            Assert.Contains("(model B", r.Printed);
+        }
+
+        [Fact]
+        public void BrokenSubmodelCallArguments()
+        {
+            var r = Unit("model M:\n" + Init + "    forward(x):\n        y = self.f(x, a=)\n        return y\n" + Bwd);
+            Assert.Equal("H-0200-0010 5:25 expected expression, got ')'\n", r.Messages);
+            Assert.Contains("(return y)", r.Printed);
+        }
+
+        [Theory]
+        [InlineData("model M:\n    init():\n        self.w = param(\n")]
+        [InlineData("model\n")]
+        [InlineData("include\n")]
+        [InlineData("run\n")]
+        [InlineData("model M:\n    forward(x):\n        return x\n")]
+        [InlineData("model M:\n  init():\n      self.w = param()\n    forward(x):\n")]
+        public void EveryDiagnosticSpanIsInsideTheSource(string src)
+        {
+            var r = Unit(src);
+            Assert.True(r.Diagnostics.HasErrors);
+            foreach (var d in r.Diagnostics.InOrder())
+                Assert.InRange(d.Location.Span.End, d.Location.Span.Start, r.Source.Length);
+        }
     }
 }

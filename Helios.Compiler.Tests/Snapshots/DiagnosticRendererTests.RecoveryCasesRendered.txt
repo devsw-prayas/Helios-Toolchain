@@ -1,0 +1,47 @@
+error[H-0200-0006]: expected 'int' or 'float', got 'tensor'
+ --> test.hds:2:13
+  |
+2 |     init(a: tensor):
+  |             ^^^^^^
+
+error[H-0200-0005]: expected ':' after block header, got 'oops'
+ --> test.hds:4:16
+  |
+4 |     forward(x) oops:
+  |                ^^^^
+
+error[H-0200-0010]: expected expression, got '='
+ --> test.hds:5:13
+  |
+5 |         y = = x
+  |             ^
+
+error[H-0200-0031]: positional argument after keyword argument
+ --> test.hds:6:22
+  |
+6 |         z = foo(a=1, 2)
+  |                      ^
+
+error[H-0200-0014]: run needs a forward(...) line
+ --> test.hds:9:5
+  |
+9 | run M(
+  |     ^
+
+error[H-0100-0010]: unclosed bracket
+ --> test.hds:9:6
+  |
+9 | run M(
+  |      ^
+
+error[H-0200-0010]: expected expression, got end of line
+  --> test.hds:10:1
+   |
+10 | 
+   | ^
+
+error[H-0200-0038]: expected an indented block
+  --> test.hds:10:1
+   |
+10 | 
+   | ^
