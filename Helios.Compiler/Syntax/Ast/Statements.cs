@@ -8,7 +8,7 @@ namespace Helios.Compiler.Syntax.Ast
         protected Stmt(TextSpan span) : base(span) { }
     }
 
-    /// <summary><c>self.Target = Value</c> inside <c>init</c>. Params, submodels and scalars all look like this; S4 classifies them.</summary>
+    /// <summary><c>self.Target = Value</c> inside <c>init</c>. Params, submodels and scalars all look like this; a later stage classifies them.</summary>
     public sealed class InitStmt(Identifier target, Expr value, TextSpan span) : Stmt(span)
     {
         public Identifier Target { get; } = target;

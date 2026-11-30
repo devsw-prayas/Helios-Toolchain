@@ -18,7 +18,7 @@
       ],
       "shape_rule": "Unspecified",
       "review": true,
-      "notes": "param_kind follows the spec's param type encoding: 0 weight, 1 gradient, 2 momentum, 3 variance, 4 auxiliary."
+      "notes": "param_kind encoding: 0 weight, 1 gradient, 2 momentum, 3 variance, 4 auxiliary."
     },
     {
       "name": "const",
@@ -27,7 +27,7 @@
       "attrs": [],
       "shape_rule": "Unspecified",
       "review": true,
-      "notes": "The spec's const_id operand is dropped. The data lives in the CONSTS pool via the tensor entry's const_off."
+      "notes": "There is no const_id operand. The data lives in the CONSTS pool via the tensor entry's const_off."
     },
     {
       "name": "load",
@@ -80,7 +80,7 @@
       ],
       "shape_rule": "Reshape",
       "review": false,
-      "notes": "The spec passes shape as an operand. Shapes are static config, so under the literal rule it becomes an attribute."
+      "notes": "shape is an attribute, not an operand: shapes are static config."
     },
     {
       "name": "flatten",
@@ -102,7 +102,7 @@
       ],
       "shape_rule": "Reshape",
       "review": false,
-      "notes": "The spec's shape operand becomes an attr, as with reshape."
+      "notes": "shape is an attr, not an operand, as with reshape."
     },
     {
       "name": "expand_as",
@@ -132,7 +132,7 @@
       ],
       "shape_rule": "Unspecified",
       "review": false,
-      "notes": "The spec's axis operand becomes an attr."
+      "notes": "axis is an attr, not an operand."
     },
     {
       "name": "transpose",
@@ -165,7 +165,7 @@
       ],
       "shape_rule": "Unspecified",
       "review": true,
-      "notes": "Variadic: the spec's a,b means at least 2 inputs."
+      "notes": "Variadic: at least 2 inputs."
     },
     {
       "name": "split",
@@ -421,7 +421,7 @@
       "attrs": [],
       "shape_rule": "SameAsInput",
       "review": false,
-      "notes": "min and max are data operands (rank-0 or broadcastable tensors), as in the spec."
+      "notes": "min and max are data operands (rank-0 or broadcastable tensors)."
     },
     {
       "name": "exp",
@@ -862,7 +862,7 @@
       ],
       "shape_rule": "MatMul",
       "review": false,
-      "notes": "transpose_a/b are approved (they follow the plan's disassembly example). Standalone transposes still use the transpose op."
+      "notes": "transpose_a/b fold a transpose of either operand into the matmul. Standalone transposes still use the transpose op."
     },
     {
       "name": "batch_matmul",
@@ -927,7 +927,7 @@
       ],
       "shape_rule": "Conv",
       "review": false,
-      "notes": "NCHW input and OIHW weight. Added optional bias, which the spec omits but hfx2.conv2d_bias implies. Padding is symmetric [h, w]."
+      "notes": "NCHW input and OIHW weight. Optional bias, as hfx2.conv2d_bias implies. Padding is symmetric [h, w]."
     },
     {
       "name": "conv3d",
@@ -1092,7 +1092,7 @@
       ],
       "shape_rule": "SameAsInput",
       "review": true,
-      "notes": "The spec lists only input. Running stats and affine params are added, as with layernorm."
+      "notes": "Takes running stats and affine params besides the input, as with layernorm."
     },
     {
       "name": "layernorm",
@@ -1104,7 +1104,7 @@
       ],
       "shape_rule": "SameAsInput",
       "review": false,
-      "notes": "The spec lists only input. Added optional gamma/beta so the affine form needs no separate mul/add. Normalizes dims [axis, rank)."
+      "notes": "Optional gamma/beta give the affine form without a separate mul/add. Normalizes dims [axis, rank)."
     },
     {
       "name": "groupnorm",
@@ -1160,7 +1160,7 @@
       ],
       "shape_rule": "SameAsInput",
       "review": true,
-      "notes": "The spec omits the source values. They are added as input 3."
+      "notes": "The source values are input 3."
     },
     {
       "name": "index_select",
@@ -1188,7 +1188,7 @@
       "attrs": [],
       "shape_rule": "SameAsInput",
       "review": true,
-      "notes": "The spec omits values. They are added as input 3."
+      "notes": "The values are input 3."
     },
     {
       "name": "where",
@@ -1210,7 +1210,7 @@
       ],
       "shape_rule": "Unspecified",
       "review": true,
-      "notes": "The spec has a single dst. topk returns both values and indices."
+      "notes": "topk returns both values and indices."
     },
     {
       "name": "sort",
@@ -1360,7 +1360,7 @@
       ],
       "shape_rule": "Unspecified",
       "review": false,
-      "notes": "The spec's pattern_id operand becomes an attr."
+      "notes": "pattern_id is an attr, not an operand."
     },
     {
       "name": "fuse_wrap",

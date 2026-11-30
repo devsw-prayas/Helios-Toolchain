@@ -148,7 +148,7 @@ namespace Helios.Compiler.Project
             }
         }
 
-        /// <summary>The grammar's STRING: <c>[a-zA-Z0-9_./]+ '.hds'</c>, and not absolute.</summary>
+        /// <summary>An include path: <c>[a-zA-Z0-9_./]+ '.hds'</c>, and not absolute.</summary>
         private static bool IsValidIncludePath(string path)
         {
             if (path.Length <= 4 || !path.EndsWith(".hds", StringComparison.Ordinal) || path[0] == '/') return false;

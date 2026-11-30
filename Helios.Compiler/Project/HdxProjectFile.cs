@@ -7,7 +7,7 @@ using Helios.Compiler.Text;
 namespace Helios.Compiler.Project
 {
     /// <summary>
-    /// A <c>.hdxproj</c> file (Transpiler-Design §3): project metadata, compiler settings and the source list.
+    /// A <c>.hdxproj</c> file: project metadata, compiler settings and the source list.
     /// Paths are stored as written; <see cref="ResolvePath"/> makes them absolute against the project folder.
     /// </summary>
     public sealed class HdxProjectFile

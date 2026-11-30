@@ -150,7 +150,7 @@
       ],
       "shape_rule": "SameAsInput",
       "review": true,
-      "notes": "The spec's min/max operands become attrs: they are fixed config, like adam's betas."
+      "notes": "min and max are attrs, not operands: they are fixed config, like adam's betas."
     },
     {
       "name": "hadx.clip_by_norm",
@@ -161,7 +161,7 @@
       ],
       "shape_rule": "SameAsInput",
       "review": true,
-      "notes": "The spec's max_norm operand becomes an attr."
+      "notes": "max_norm is an attr, not an operand."
     },
     {
       "name": "hadx.clip_by_global_norm",
@@ -248,7 +248,7 @@
       "attrs": [],
       "shape_rule": "Unspecified",
       "review": true,
-      "notes": "Semantics are unclear from the spec. Assumed to return the scaled loss."
+      "notes": "Semantics are unclear. Assumed to return the scaled loss."
     },
     {
       "name": "hadx.sgd_step",
@@ -296,7 +296,7 @@
       ],
       "shape_rule": "MatchInputs",
       "review": false,
-      "notes": "Under strict SSA the in-place updates become 3 new outputs with alias_of set to param, m and v. lr and step are rank-0 tensors because they change per step. beta1/beta2/eps are fixed config, so they are attrs. The spec omitted beta2 and step, which bias correction needs."
+      "notes": "Under strict SSA the in-place updates become 3 new outputs with alias_of set to param, m and v. lr and step are rank-0 tensors because they change per step. beta1/beta2/eps are fixed config, so they are attrs. beta2 and step are included because bias correction needs them."
     },
     {
       "name": "hadx.adamw_step",

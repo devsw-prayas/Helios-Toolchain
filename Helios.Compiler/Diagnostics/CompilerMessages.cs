@@ -2,7 +2,7 @@ using Helios.Compiler.Text;
 
 namespace Helios.Compiler.Diagnostics
 {
-    /// <summary>An error as shown to the user (Transpiler-Design §9). Built from a <see cref="Diagnostic"/>.</summary>
+    /// <summary>An error as shown to the user. Built from a <see cref="Diagnostic"/>.</summary>
     public sealed class CompilerError
     {
         public string Code { get; }     // e.g. "H-0300-0009"
@@ -54,7 +54,7 @@ namespace Helios.Compiler.Diagnostics
 
     public static class CompilerMessages
     {
-        /// <summary>Stage name from the code's SSSS block (spec §13 stage codes).</summary>
+        /// <summary>Stage name from the code's SSSS block.</summary>
         public static string StageOf(string code) => code.Length >= 6 ? code.AsSpan(2, 4) switch
         {
             "0100" => "lexer",

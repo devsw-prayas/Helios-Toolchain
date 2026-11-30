@@ -15,7 +15,7 @@ namespace Helios.Compiler.Syntax.Ast
     {
         public SourceFileId File { get; } = file;
 
-        /// <summary>Top-level directive lines, in source order. Their placement rules are checked in S4.</summary>
+        /// <summary>Top-level directive lines, in source order. Their placement rules are checked by a later stage.</summary>
         public ImmutableArray<DirectiveStmt> Directives { get; } = directives;
 
         public ImmutableArray<IncludeDecl> Includes { get; } = includes;

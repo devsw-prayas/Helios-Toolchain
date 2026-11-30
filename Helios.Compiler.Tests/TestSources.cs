@@ -2,7 +2,7 @@ namespace Helios.Compiler.Tests
 {
     internal static class TestSources
     {
-        /// <summary>The Full Example from hds_grammar.md, verbatim, with LF line endings.</summary>
+        /// <summary>A three-model transformer (Attention, FFN, TransformerBlock) with a run, with LF line endings.</summary>
         public static readonly string FullExample = """
             include "layers/norm.hds"
 

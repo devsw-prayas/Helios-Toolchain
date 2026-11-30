@@ -11,7 +11,7 @@ namespace Helios.Compiler.Tests.Parser
             Assert.Equal(printed, r.Printed);
         }
 
-        // ── One test per precedence / associativity rule (plan §1) ────
+        // ── One test per precedence / associativity rule ────────────
 
         [Fact] public void AdditiveIsLeftAssociative() => Parses("a - b - c", "(- (- a b) c)");
         [Fact] public void MultiplicativeIsLeftAssociative() => Parses("a / b * c", "(* (/ a b) c)");

@@ -3,10 +3,10 @@ using Helios.Compiler.Tests;
 
 namespace Helios.Compiler.Benchmarks
 {
-    /// <summary>Benchmark inputs built from the grammar's Full Example, scaled by repeating its models under new names.</summary>
+    /// <summary>Benchmark inputs built from the tests' transformer example, scaled by repeating its models under new names.</summary>
     internal static class Corpus
     {
-        /// <summary>The Full Example repeated <paramref name="copies"/> times, each copy's models renamed, ending with one run.</summary>
+        /// <summary>The example repeated <paramref name="copies"/> times, each copy's models renamed, ending with one run.</summary>
         public static string Build(int copies)
         {
             var src = TestSources.FullExample;

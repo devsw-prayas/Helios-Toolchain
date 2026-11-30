@@ -2,7 +2,7 @@ using static Helios.Compiler.Tests.Parser.ParseHelper;
 
 namespace Helios.Compiler.Tests.Parser
 {
-    /// <summary>Error recovery (plan S2.7): one error per line, resync at the next line or block end, keep going.</summary>
+    /// <summary>Error recovery: one error per line, resync at the next line or block end, keep going.</summary>
     public class RecoveryParserTests
     {
         private const string Init = "    init():\n        self.w = param()\n";

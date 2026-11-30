@@ -8,7 +8,7 @@ using Helios.Compiler.Text;
 namespace Helios.Compiler.Benchmarks
 {
     /// <summary>
-    /// Lexer and parser throughput over the Full Example scaled by <see cref="Copies"/> (1 copy ≈ 2.5 KB, 100 copies
+    /// Lexer and parser throughput over the transformer example scaled by <see cref="Copies"/> (1 copy ≈ 2.5 KB, 100 copies
     /// ≈ 250 KB). Lex and LexAndParse start from source text; Parse starts from a pre-lexed token buffer, so it times
     /// the parser alone.
     /// </summary>

@@ -2,7 +2,7 @@ using static Helios.Compiler.Tests.Parser.ParseHelper;
 
 namespace Helios.Compiler.Tests.Parser
 {
-    /// <summary>The syntactic structure rules (plan S2.5) and the not-yet-specified constructs (S2.6).</summary>
+    /// <summary>The syntactic structure rules and the constructs that have no syntax yet.</summary>
     public class StructureParserTests
     {
         private const string Init = "    init():\n        self.w = param()\n";

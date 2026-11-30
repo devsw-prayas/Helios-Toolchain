@@ -13,7 +13,7 @@ namespace Helios.Compiler.Syntax.Ast
     {
         private const string Indent = "    ";
 
-        // Binding strength, loosest first (plan §1).
+        // Binding strength, loosest first.
         private const int PrecAdditive = 1, PrecMultiplicative = 2, PrecUnary = 3, PrecPower = 4, PrecPostfix = 5;
 
         private readonly NameTable _names;

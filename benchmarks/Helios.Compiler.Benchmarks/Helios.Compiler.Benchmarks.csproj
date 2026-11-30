@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- the grammar's Full Example, shared with the tests -->
+    <!-- the transformer example, shared with the tests -->
     <Compile Include="..\..\Helios.Compiler.Tests\TestSources.cs" Link="TestSources.cs" />
   </ItemGroup>
 

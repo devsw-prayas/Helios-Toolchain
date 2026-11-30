@@ -3,7 +3,7 @@ using static Helios.Compiler.Tests.Project.ProjectLoaderTests;
 
 namespace Helios.Compiler.Tests.Project
 {
-    /// <summary>The project-wide model table and the single run entry point (plan S3.4).</summary>
+    /// <summary>The project-wide model table and the single run entry point.</summary>
     public class ProjectTableTests : IDisposable
     {
         private readonly DirectoryInfo _temp = Directory.CreateTempSubdirectory("helios-tables-");

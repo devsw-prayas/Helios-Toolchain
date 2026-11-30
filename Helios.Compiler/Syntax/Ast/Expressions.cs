@@ -5,7 +5,7 @@ namespace Helios.Compiler.Syntax.Ast
 {
     /// <summary>
     /// One expression grammar for scalars and tensors alike. The parser never decides which an expression is;
-    /// classification happens in S4.
+    /// a later stage classifies it.
     /// </summary>
     public abstract class Expr : SyntaxNode
     {

@@ -1,5 +1,4 @@
-# Not part of the grammar's Full Example: it uses LayerNorm() but never defines it.
-# Minimal definition for the fixture.
+# A minimal LayerNorm: the other fixture files use LayerNorm() and need a definition.
 
 model LayerNorm:
     init():

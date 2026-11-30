@@ -33,7 +33,7 @@ namespace Helios.Compiler.Project
     public readonly record struct RunEntry(RunDecl Decl, SourceFileId File);
 
     /// <summary>
-    /// Every file of a project lexed and parsed, plus the include graph's compile order (S3). The whole project
+    /// Every file of a project lexed and parsed, plus the include graph's compile order. The whole project
     /// compiles as one unit: every listed file is loaded even if nothing includes it.
     /// </summary>
     public sealed class ParsedProject(

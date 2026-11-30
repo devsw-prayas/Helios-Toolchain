@@ -200,7 +200,7 @@
       "attrs": [],
       "shape_rule": "Broadcast",
       "review": true,
-      "notes": "The spec lists a,min,max with no addend. It is unclear what gets added."
+      "notes": "Inputs are a, min and max with no addend. What gets added is unclear."
     },
     {
       "name": "hfx1.add_add",
@@ -329,7 +329,7 @@
       ],
       "shape_rule": "Linear",
       "review": true,
-      "notes": "The spec has no norm scale or shift inputs, so the norm here is unscaled."
+      "notes": "There are no norm scale or shift inputs, so the norm is unscaled."
     },
     {
       "name": "hfx2.linear_rmsnorm",
@@ -340,7 +340,7 @@
       ],
       "shape_rule": "Linear",
       "review": true,
-      "notes": "The spec has no norm scale or shift inputs, so the norm here is unscaled."
+      "notes": "There are no norm scale or shift inputs, so the norm is unscaled."
     },
     {
       "name": "hfx2.bilinear",
@@ -526,7 +526,7 @@
       ],
       "shape_rule": "Conv",
       "review": true,
-      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+      "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
     {
       "name": "hfx2.conv2d_bn_relu",
@@ -541,7 +541,7 @@
       ],
       "shape_rule": "Conv",
       "review": true,
-      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+      "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
     {
       "name": "hfx2.conv2d_bn_leaky_relu",
@@ -557,7 +557,7 @@
       ],
       "shape_rule": "Conv",
       "review": true,
-      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+      "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
     {
       "name": "hfx2.conv2d_bn_silu",
@@ -572,7 +572,7 @@
       ],
       "shape_rule": "Conv",
       "review": true,
-      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+      "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
     {
       "name": "hfx2.conv2d_add",
@@ -640,7 +640,7 @@
       ],
       "shape_rule": "Conv",
       "review": true,
-      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+      "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
     {
       "name": "hfx2.conv1d_bn_relu",
@@ -655,7 +655,7 @@
       ],
       "shape_rule": "Conv",
       "review": true,
-      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+      "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
     {
       "name": "hfx2.depthwise_conv2d_bn",
@@ -669,7 +669,7 @@
       ],
       "shape_rule": "Conv",
       "review": true,
-      "notes": "groups is implied (= channels). The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+      "notes": "groups is implied (= channels). Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
     {
       "name": "hfx2.depthwise_conv2d_bn_relu",
@@ -683,7 +683,7 @@
       ],
       "shape_rule": "Conv",
       "review": true,
-      "notes": "groups is implied (= channels). The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+      "notes": "groups is implied (= channels). Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
     {
       "name": "hfx2.separable_conv2d",
@@ -747,7 +747,7 @@
       ],
       "shape_rule": "SameAsInput",
       "review": true,
-      "notes": "The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+      "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
     {
       "name": "hfx2.groupnorm_relu",
@@ -868,7 +868,7 @@
       ],
       "shape_rule": "Unspecified",
       "review": true,
-      "notes": "Pool params are prefixed pool_. The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+      "notes": "Pool params are prefixed pool_. Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
     {
       "name": "hfx2.conv2d_bn_relu_avgpool",
@@ -885,7 +885,7 @@
       ],
       "shape_rule": "Unspecified",
       "review": true,
-      "notes": "Pool params are prefixed pool_. The spec lists only bn_w and bn_b. Inference needs running mean and var, or folding them into bn_w/bn_b beforehand."
+      "notes": "Pool params are prefixed pool_. Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
     {
       "name": "hfx2.exp_sum",
@@ -1149,7 +1149,7 @@
       "attrs": [],
       "shape_rule": "MatMul",
       "review": true,
-      "notes": "Symmetric (no zero points), as in the spec."
+      "notes": "Symmetric (no zero points)."
     },
     {
       "name": "hfx2.quantized_conv2d",
@@ -1363,7 +1363,7 @@
       "attrs": [],
       "shape_rule": "MatchInputs",
       "review": true,
-      "notes": "The spec has a single dst, but rope rotates both q and k, so there are 2 outputs."
+      "notes": "rope rotates both q and k, so there are 2 outputs."
     },
     {
       "name": "hfx3.tok_pos_embed",
@@ -1479,7 +1479,7 @@
       ],
       "shape_rule": "SameAsInput",
       "review": true,
-      "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is unspecified in the spec."
+      "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is not defined yet."
     },
     {
       "name": "hfx3.pre_norm_attn_block",
@@ -1515,7 +1515,7 @@
       ],
       "shape_rule": "SameAsInput",
       "review": true,
-      "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is unspecified in the spec."
+      "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is not defined yet."
     },
     {
       "name": "hfx3.decoder_block",
@@ -1527,7 +1527,7 @@
       ],
       "shape_rule": "SameAsInput",
       "review": true,
-      "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is unspecified in the spec. The spec has no encoder-memory input for the cross-attention."
+      "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is not defined yet. There is no encoder-memory input for the cross-attention yet."
     },
     {
       "name": "hfx3.residual_block",

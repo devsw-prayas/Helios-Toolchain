@@ -4,7 +4,7 @@ namespace Helios.Compiler.Registry
 {
     /// <summary>
     /// Flat keyword lookup table — built once at startup into a FrozenDictionary.
-    /// All lookups use StringComparer.Ordinal (case-sensitive) per spec.
+    /// All lookups use StringComparer.Ordinal (case-sensitive).
     /// '#' disambiguation (compiler / pragma) is handled by the lexer before this table
     /// is consulted, so "compiler" and "pragma" are included here for post-'#' lookup only.
     /// </summary>

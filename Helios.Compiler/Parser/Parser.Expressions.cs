@@ -13,13 +13,13 @@ namespace Helios.Compiler.Parser
     {
         // ── Expressions ───────────────────────────────────────────────
         //
-        // Precedence, loosest to tightest (plan §1, settled):
+        // Precedence, loosest to tightest:
         //   1  + -          binary, left
         //   2  * / @        binary, left
         //   3  -            unary prefix
         //   4  **           binary, right; its right side may be unary, so 2**-1 = 2**(-1) and -a**2 = -(a**2)
         //   5  f(...)  .x   postfix, left
-        // '(' expr ')' groups. It is not in hds_grammar.md, but without it the table above cannot express (a+b)*c.
+        // '(' expr ')' groups; without it the table above cannot express (a+b)*c.
 
         /// <summary>
         /// Parses one expression from a whole token buffer, which must hold nothing else. For tests and tools.

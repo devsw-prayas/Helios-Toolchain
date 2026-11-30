@@ -38,7 +38,7 @@ namespace Helios.Compiler.Tests.Project
 
         private static string Order(ParsedProject p) => string.Join(" ", p.CompileOrder.Select(id => p[id].DisplayPath));
 
-        // ── The grammar example as a 4-file project ───────────────────
+        // ── The transformer example as a 4-file project────────────────
 
         [Fact]
         public void TransformerProjectLoadsCleanly()

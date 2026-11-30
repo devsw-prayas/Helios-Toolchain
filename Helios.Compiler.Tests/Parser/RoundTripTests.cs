@@ -7,7 +7,7 @@ using Helios.Compiler.Text;
 namespace Helios.Compiler.Tests.Parser
 {
     /// <summary>
-    /// parse → print is stable, and parse → format → parse → print gives the same dump (plan S2.9). Also the
+    /// parse → print is stable, and parse → format → parse → print gives the same dump. Also the
     /// formatter is idempotent: formatting its own output changes nothing.
     /// </summary>
     public class RoundTripTests

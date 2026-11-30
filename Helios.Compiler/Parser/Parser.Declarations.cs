@@ -92,7 +92,7 @@ namespace Helios.Compiler.Parser
             return d;
         }
 
-        /// <summary><c>include STRING NEWLINE</c>. The path's shape (<c>.hds</c>, characters) is checked in S3.</summary>
+        /// <summary><c>include STRING NEWLINE</c>. The path's shape (<c>.hds</c>, characters) is checked when the project is loaded.</summary>
         private IncludeDecl? ParseInclude()
         {
             int start = Advance().Start;
