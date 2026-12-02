@@ -576,14 +576,14 @@ namespace Helios.Compiler.Parser
             return new RunDecl(model, args, where.ToImmutable(), forwardArgs ?? [], backward, SpanFrom(start));
         }
 
-        // ── Not yet specified ─────────────────────────────────────────
+        // ── Reserved ──────────────────────────────────────────────────
 
         private static bool IsControlFlow(TokenKind kind) => kind >= TokenKind.KdLoopBegin && kind <= TokenKind.KdSwitchEnd;
 
-        /// <summary>HCX keywords have no grammar yet: report and skip the line, with any block hanging off it.</summary>
+        /// <summary>HCX keywords are reserved but not supported yet: report and skip the line, with any block hanging off it.</summary>
         private void ControlFlow()
         {
-            ErrorAtCurrent("H-0200-0032", $"'{_src.AsSpan(Current.Start, Current.Length)}': control flow syntax is not yet specified");
+            ErrorAtCurrent("H-0200-0032", $"'{_src.AsSpan(Current.Start, Current.Length)}': HCX control flow is not supported yet");
             SkipLine();
         }
 

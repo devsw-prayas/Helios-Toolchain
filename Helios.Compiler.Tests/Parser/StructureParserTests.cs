@@ -88,7 +88,7 @@ namespace Helios.Compiler.Tests.Parser
         public void StrayControlFlowKeywordSkipsItsLineAndBlock()
         {
             var r = Unit("model M:\n" + Init + "    forward(x):\n        loop_begin(4, x):\n            x = f(x)\n        return x\n" + Bwd);
-            Assert.Equal("H-0200-0032 5:9 'loop_begin': control flow syntax is not yet specified\n", r.Messages);
+            Assert.Equal("H-0200-0032 5:9 'loop_begin': HCX control flow is not supported yet\n", r.Messages);
             Assert.Contains("(forward (params x)\n      (return x))", r.Printed);
         }
 

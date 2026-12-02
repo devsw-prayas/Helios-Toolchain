@@ -6,5 +6,5 @@
       (return x))
     (backward default)))
 
-H-0200-0032 5:9 'while_begin': control flow syntax is not yet specified
-H-0200-0032 7:9 'while_out': control flow syntax is not yet specified
+H-0200-0032 5:9 'while_begin': HCX control flow is not supported yet
+H-0200-0032 7:9 'while_out': HCX control flow is not supported yet
