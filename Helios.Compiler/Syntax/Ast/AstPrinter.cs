@@ -100,8 +100,12 @@ namespace Helios.Compiler.Syntax.Ast
                     break;
                 }
 
-                case BackwardBlock b when b.IsDefault:
+                case BackwardBlock { Mode: BackwardMode.Default }:
                     Line("(backward default)");
+                    break;
+
+                case BackwardBlock { Mode: BackwardMode.OptimizeDefault } b:
+                    Line($"(backward optimize_default {(b.Level is { } l ? Text(l) : "<missing>")})");
                     break;
 
                 case BackwardBlock b:
@@ -114,6 +118,14 @@ namespace Helios.Compiler.Syntax.Ast
                 {
                     var head = new StringBuilder($"run {Name(r.Model)}");
                     foreach (var a in r.Args) head.Append(' ').Append(ArgText(a));
+                    if (r.Where.Length > 0)
+                    {
+                        head.Append(" (where");
+                        foreach (var w in r.Where)
+                            head.Append(' ').Append(Name(w.Name)).Append('=')
+                                .Append(w.IsSymbolic ? "?" : w.Value is { } v ? Text(v) : "<missing>");
+                        head.Append(')');
+                    }
                     Open(head.ToString());
                     var fwd = new StringBuilder("(forward");
                     foreach (var e in r.ForwardArgs) fwd.Append(' ').Append(ExprText(e));
@@ -124,7 +136,9 @@ namespace Helios.Compiler.Syntax.Ast
                 }
 
                 case InitStmt s:
-                    Line($"(set self.{Name(s.Target)} {ExprText(s.Value)})");
+                    Line(s.Annotation is { } ann
+                        ? $"(set self.{Name(s.Target)} {Hint(ann)} {ExprText(s.Value)})"
+                        : $"(set self.{Name(s.Target)} {ExprText(s.Value)})");
                     break;
 
                 case AssignStmt s:
@@ -205,6 +219,7 @@ namespace Helios.Compiler.Syntax.Ast
             BinaryOp.Div => "/",
             BinaryOp.MatMul => "@",
             BinaryOp.Pow => "**",
+            BinaryOp.FloorDiv => "//",
             _ => throw new ArgumentOutOfRangeException(nameof(op)),
         };
 
@@ -224,7 +239,12 @@ namespace Helios.Compiler.Syntax.Ast
             foreach (var d in h.Dims)
             {
                 sb.Append(' ');
-                sb.Append(d is NameDim nd ? Name(nd.Name) : Text(d.Span));
+                sb.Append(d switch
+                {
+                    NameDim nd => Name(nd.Name),
+                    SelfDim sd => $"self.{Name(sd.Name)}",
+                    _ => Text(d.Span),
+                });
             }
             return sb.Append(')').ToString();
         }

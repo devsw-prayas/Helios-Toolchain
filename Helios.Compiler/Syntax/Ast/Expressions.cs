@@ -29,7 +29,8 @@ namespace Helios.Compiler.Syntax.Ast
         }
     }
 
-    public enum BinaryOp : byte { Add, Sub, Mul, Div, MatMul, Pow }
+    /// <summary>Binary operators. <see cref="FloorDiv"/> (<c>//</c>) is scalar-only; a later stage rejects it on tensors.</summary>
+    public enum BinaryOp : byte { Add, Sub, Mul, Div, MatMul, Pow, FloorDiv }
 
     public enum UnaryOp : byte { Neg }
 

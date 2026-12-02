@@ -15,7 +15,7 @@ namespace Helios.Compiler.Parser
         //
         // Precedence, loosest to tightest:
         //   1  + -          binary, left
-        //   2  * / @        binary, left
+        //   2  * / // @     binary, left
         //   3  -            unary prefix
         //   4  **           binary, right; its right side may be unary, so 2**-1 = 2**(-1) and -a**2 = -(a**2)
         //   5  f(...)  .x   postfix, left
@@ -83,6 +83,7 @@ namespace Helios.Compiler.Parser
                 BinaryOp op;
                 if (At(TokenKind.KdStar)) op = BinaryOp.Mul;
                 else if (At(TokenKind.KdSlash)) op = BinaryOp.Div;
+                else if (At(TokenKind.KdSlashSlash)) op = BinaryOp.FloorDiv;
                 else if (At(TokenKind.KdMatmul)) op = BinaryOp.MatMul;
                 else if (At(TokenKind.KdPlus) || At(TokenKind.KdMinus))
                 {
@@ -273,10 +274,13 @@ namespace Helios.Compiler.Parser
             return args.ToImmutable();
         }
 
-        /// <summary>Consumes <c>NAME '='</c> and returns the name when the argument is a keyword argument.</summary>
+        /// <summary>
+        /// Consumes <c>NAME '='</c> and returns the name when the argument is a keyword argument. Any word may name a
+        /// keyword argument, keywords included (<c>param(init=zeros)</c>): before '=' it cannot start an expression.
+        /// </summary>
         private Identifier? ArgName()
         {
-            if (!AtName || PeekKind(1) != TokenKind.KdEquals) return null;
+            if (!AtWord || PeekKind(1) != TokenKind.KdEquals) return null;
             var name = TakeIdentifier();
             Advance(); // '='
             return name;

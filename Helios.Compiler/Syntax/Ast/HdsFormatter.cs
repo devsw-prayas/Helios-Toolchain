@@ -95,7 +95,9 @@ namespace Helios.Compiler.Syntax.Ast
 
             if (m.Backward is { } bwd)
             {
-                if (bwd.IsDefault) Line(1, "backward() = default");
+                if (bwd.Mode == BackwardMode.Default) Line(1, "backward() = default");
+                else if (bwd.Mode == BackwardMode.OptimizeDefault)
+                    Line(1, $"backward() = optimize_default({(bwd.Level is { } l ? Text(l) : "<error>")})");
                 else
                 {
                     Line(1, "backward():");
@@ -110,7 +112,11 @@ namespace Helios.Compiler.Syntax.Ast
             {
                 switch (s)
                 {
-                    case InitStmt i: Line(2, $"self.{Name(i.Target)} = {ExprText(i.Value)}"); break;
+                    case InitStmt i:
+                        Line(2, i.Annotation is { } ann
+                            ? $"self.{Name(i.Target)}: {Hint(ann)} = {ExprText(i.Value)}"
+                            : $"self.{Name(i.Target)} = {ExprText(i.Value)}");
+                        break;
                     case AssignStmt a: Line(2, $"{Name(a.Target)} = {ExprText(a.Value)}"); break;
                     case ReturnStmt r: Line(2, $"return {ExprText(r.Value)}"); break;
                     case DirectiveStmt d: Line(2, Text(d.Span)); break;
@@ -123,7 +129,14 @@ namespace Helios.Compiler.Syntax.Ast
         {
             var head = new StringBuilder($"run {Name(r.Model)}(");
             AppendArgs(head, r.Args);
-            Line(0, head.Append("):").ToString());
+            head.Append(')');
+            for (int i = 0; i < r.Where.Length; i++)
+            {
+                var w = r.Where[i];
+                head.Append(i == 0 ? " where " : ", ").Append(Name(w.Name)).Append('=')
+                    .Append(w.IsSymbolic ? "?" : w.Value is { } v ? Text(v) : "<error>");
+            }
+            Line(0, head.Append(':').ToString());
 
             var fwd = new StringBuilder("forward(");
             for (int i = 0; i < r.ForwardArgs.Length; i++)
@@ -142,7 +155,12 @@ namespace Helios.Compiler.Syntax.Ast
             for (int i = 0; i < h.Dims.Length; i++)
             {
                 if (i > 0) sb.Append(", ");
-                sb.Append(h.Dims[i] is NameDim n ? Name(n.Name) : Text(h.Dims[i].Span));
+                sb.Append(h.Dims[i] switch
+                {
+                    NameDim n => Name(n.Name),
+                    SelfDim s => $"self.{Name(s.Name)}",
+                    var d => Text(d.Span),
+                });
             }
             return sb.Append(")]").ToString();
         }

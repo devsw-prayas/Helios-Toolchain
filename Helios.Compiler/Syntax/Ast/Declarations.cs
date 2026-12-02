@@ -79,6 +79,12 @@ namespace Helios.Compiler.Syntax.Ast
     /// <summary>A fixed dimension such as <c>512</c>; the value is the span's text.</summary>
     public sealed class IntDim(TextSpan span) : Dim(span);
 
+    /// <summary>A dimension taken from an init scalar, <c>self.d_head</c>.</summary>
+    public sealed class SelfDim(Identifier name, TextSpan span) : Dim(span)
+    {
+        public Identifier Name { get; } = name;
+    }
+
     public sealed class InitBlock(ImmutableArray<ScalarParam> parameters, ImmutableArray<Stmt> stmts, TextSpan span) : SyntaxNode(span)
     {
         public ImmutableArray<ScalarParam> Params { get; } = parameters;
@@ -91,21 +97,48 @@ namespace Helios.Compiler.Syntax.Ast
         public ImmutableArray<Stmt> Stmts { get; } = stmts;
     }
 
-    /// <summary><c>backward() = default</c> (<see cref="IsDefault"/>, no statements) or a <c>backward():</c> body.</summary>
-    public sealed class BackwardBlock(bool isDefault, ImmutableArray<Stmt> stmts, TextSpan span) : SyntaxNode(span)
+    public enum BackwardMode : byte { Custom, Default, OptimizeDefault }
+
+    /// <summary>
+    /// <c>backward() = default</c>, <c>backward() = optimize_default(N)</c> (both with no statements), or a
+    /// <c>backward():</c> body. <see cref="Level"/> is the span of N for <see cref="BackwardMode.OptimizeDefault"/>.
+    /// </summary>
+    public sealed class BackwardBlock(BackwardMode mode, TextSpan? level, ImmutableArray<Stmt> stmts, TextSpan span) : SyntaxNode(span)
     {
-        public bool IsDefault { get; } = isDefault;
+        public BackwardMode Mode { get; } = mode;
+        public TextSpan? Level { get; } = level;
+        public bool IsDefault => Mode != BackwardMode.Custom;
         public ImmutableArray<Stmt> Stmts { get; } = stmts;
     }
 
-    /// <summary><c>run Model(args):</c> with its <c>forward(...)</c> line and optional <c>backward()</c> line.</summary>
-    public sealed class RunDecl(Identifier model, ImmutableArray<Arg> args, ImmutableArray<Expr> forwardArgs, RunBackward? backward, TextSpan span)
-        : SyntaxNode(span)
+    /// <summary>
+    /// <c>run Model(args) where dim=N, ...:</c> with its <c>forward(...)</c> line and optional <c>backward()</c> line.
+    /// The forward arguments are input labels; the resolver checks that each is a plain name.
+    /// </summary>
+    public sealed class RunDecl(
+        Identifier model,
+        ImmutableArray<Arg> args,
+        ImmutableArray<DimBinding> where,
+        ImmutableArray<Expr> forwardArgs,
+        RunBackward? backward,
+        TextSpan span) : SyntaxNode(span)
     {
         public Identifier Model { get; } = model;
         public ImmutableArray<Arg> Args { get; } = args;
+        public ImmutableArray<DimBinding> Where { get; } = where;
         public ImmutableArray<Expr> ForwardArgs { get; } = forwardArgs;
         public RunBackward? Backward { get; } = backward;
+    }
+
+    /// <summary>
+    /// <c>name=N</c> in a <c>where</c> clause. <see cref="Value"/> is the span of N, or null for the reserved
+    /// symbolic form <c>name=?</c> (<see cref="IsSymbolic"/>) or when the value failed to parse.
+    /// </summary>
+    public sealed class DimBinding(Identifier name, TextSpan? value, bool isSymbolic, TextSpan span) : SyntaxNode(span)
+    {
+        public Identifier Name { get; } = name;
+        public TextSpan? Value { get; } = value;
+        public bool IsSymbolic { get; } = isSymbolic;
     }
 
     /// <summary><c>backward() = default</c> or <c>backward()</c> inside <c>run</c>.</summary>

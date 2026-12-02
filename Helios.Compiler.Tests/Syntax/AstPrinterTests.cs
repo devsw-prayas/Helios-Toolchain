@@ -41,7 +41,8 @@ namespace Helios.Compiler.Tests.Syntax
         public void EveryBinaryOperator()
         {
             foreach (var (op, text) in new[] { (BinaryOp.Add, "+"), (BinaryOp.Sub, "-"), (BinaryOp.Mul, "*"),
-                                               (BinaryOp.Div, "/"), (BinaryOp.MatMul, "@"), (BinaryOp.Pow, "**") })
+                                               (BinaryOp.Div, "/"), (BinaryOp.MatMul, "@"), (BinaryOp.Pow, "**"),
+                                               (BinaryOp.FloorDiv, "//") })
                 Assert.Equal($"({text} a b)", AstPrinter.PrintExpr(new BinaryExpr(op, N("a"), N("b"), S), _names, _src));
         }
 
@@ -50,15 +51,15 @@ namespace Helios.Compiler.Tests.Syntax
         {
             var init = new InitBlock(
                 [new ScalarParam(Id("heads"), ScalarTypeName.Int, S), new ScalarParam(Id("eps"), ScalarTypeName.None, S)],
-                [new InitStmt(Id("w"), new CallExpr(N("param"), [], S), S)],
+                [new InitStmt(Id("w"), null, new CallExpr(N("param"), [], S), S)],
                 S);
             var fwd = new ForwardBlock(
                 [new TensorParam(Id("x"), new TypeHint(TokenKind.KdFloat32, [new NameDim(Id("batch")), new IntDim(new TextSpan(0, 3))], S), S),
                  new TensorParam(Id("y"), null, S)],
                 [new AssignStmt(Id("q"), N("x"), S), new ReturnStmt(N("q"), S)],
                 S);
-            var model = new ModelDecl(Id("M"), init, fwd, new BackwardBlock(true, [], S), S);
-            var empty = new ModelDecl(Id("E"), null, null, new BackwardBlock(false, [], S), S);
+            var model = new ModelDecl(Id("M"), init, fwd, new BackwardBlock(BackwardMode.Default, null, [], S), S);
+            var empty = new ModelDecl(Id("E"), null, null, new BackwardBlock(BackwardMode.Custom, null, [], S), S);
             var unit = new CompilationUnit(new SourceFileId(0), [], [], [model, empty], null, S);
 
             Assert.Equal(
@@ -81,9 +82,9 @@ namespace Helios.Compiler.Tests.Syntax
         public void IncludeDirectiveAndRun()
         {
             var src = new SourceText("t.hds", "\"a/b.hds\" #pragma end 7");
-            var run = new RunDecl(Id("M"), [new Arg(Id("d"), new IntLit(new TextSpan(22, 1)), S)], [N("tokens")], new RunBackward(true, S), S);
+            var run = new RunDecl(Id("M"), [new Arg(Id("d"), new IntLit(new TextSpan(22, 1)), S)], [], [N("tokens")], new RunBackward(true, S), S);
             var unit = new CompilationUnit(new SourceFileId(0),
-                [new DirectiveStmt(TokenKind.KdPragma, 1, 2, new TextSpan(10, 11))],
+                [new DirectiveStmt(TokenKind.KdPragma, new DirectiveWord(TokenKind.KdEnd, new TextSpan(18, 3)), false, [], 1, 2, new TextSpan(10, 11))],
                 [new IncludeDecl(new TextSpan(1, 7), S)],
                 [], run, S);
 

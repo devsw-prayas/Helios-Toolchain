@@ -80,17 +80,67 @@ namespace Helios.Compiler.Parser
                                        new TextSpan(0, _src.Length));
         }
 
-        /// <summary>A <c>#compiler</c>/<c>#pragma</c> line, kept as its token range.</summary>
+        /// <summary>
+        /// <c>('#compiler' | '#pragma') WORD ('(' (arg (',' arg)*)? ')')? NEWLINE</c>, where an arg is one token or
+        /// <c>INT ':' INT</c>. Only this shape is checked here; the resolver validates words and arguments.
+        /// </summary>
         private DirectiveStmt ParseDirective()
         {
             int first = _pos;
             var kind = Kind;
-            int start = Current.Start;
-            while (!At(TokenKind.KdNewLine) && !At(TokenKind.KdEoF) && !At(TokenKind.KdDedent) && !At(TokenKind.KdIndent)) Advance();
-            var d = new DirectiveStmt(kind, first, _pos - first, SpanFrom(start));
+            int start = Advance().Start;
+
+            var word = new DirectiveWord(TokenKind.KdName, new TextSpan(Current.Start, 0));
+            bool hasArgs = false;
+            var args = ImmutableArray.CreateBuilder<DirectiveArg>();
+            if (AtWord)
+            {
+                var w = Advance();
+                word = new DirectiveWord(w.Kind, w.Span);
+                if (Accept(TokenKind.KdLParen))
+                {
+                    hasArgs = true;
+                    if (!Accept(TokenKind.KdRParen))
+                    {
+                        do
+                        {
+                            if (!AtDirectiveArg)
+                            {
+                                ErrorAtCurrent("H-0200-0006", $"expected a directive argument, got {Describe(Current)}");
+                                break;
+                            }
+                            var a = Advance();
+                            TextSpan? second = null;
+                            if (Accept(TokenKind.KdColon))
+                            {
+                                if (At(TokenKind.KdIntegerLiteral)) second = Advance().Span;
+                                else ErrorAtCurrent("H-0200-0006", $"expected an integer after ':', got {Describe(Current)}");
+                            }
+                            args.Add(new DirectiveArg(a.Kind, a.Span, second));
+                        } while (Accept(TokenKind.KdComma));
+                        Expect(TokenKind.KdRParen, "')' or ','");
+                    }
+                }
+            }
+            else ErrorAtCurrent("H-0200-0006", $"expected a directive name, got {Describe(Current)}");
+
+            if (!AtLineEnd)
+            {
+                ErrorAtCurrent("H-0200-0016", $"unexpected {Describe(Current)} in directive");
+                SkipToLineEnd();
+            }
+            var d = new DirectiveStmt(kind, word, hasArgs, args.ToImmutable(), first, _pos - first, SpanFrom(start));
             EndOfLine();
             return d;
         }
+
+        private bool AtDirectiveArg => At(TokenKind.KdIntegerLiteral) || At(TokenKind.KdFloatingLiteral) || AtWord;
+
+        private bool AtLineEnd => Kind is TokenKind.KdNewLine or TokenKind.KdEoF or TokenKind.KdDedent or TokenKind.KdIndent;
+
+        /// <summary>True when the current token is a plain name spelled <paramref name="word"/> (a contextual keyword).</summary>
+        private bool AtContextual(string word) =>
+            At(TokenKind.KdName) && _src.AsSpan(Current.Start, Current.Length).SequenceEqual(word);
 
         /// <summary><c>include STRING NEWLINE</c>. The path's shape (<c>.hds</c>, characters) is checked when the project is loaded.</summary>
         private IncludeDecl? ParseInclude()
@@ -227,7 +277,10 @@ namespace Helios.Compiler.Parser
             return new ForwardBlock(ps.ToImmutable(), stmts, SpanFrom(start));
         }
 
-        /// <summary><c>backward '(' ')' '=' 'default' NEWLINE</c> or <c>backward '(' ')' ':' block</c>.</summary>
+        /// <summary>
+        /// <c>backward '(' ')' '=' 'default' NEWLINE</c>, <c>backward '(' ')' '=' 'optimize_default' '(' INT ')' NEWLINE</c>
+        /// or <c>backward '(' ')' ':' block</c>. <c>optimize_default</c> is a contextual keyword.
+        /// </summary>
         private BackwardBlock ParseBackward()
         {
             int start = Advance().Start;
@@ -235,13 +288,26 @@ namespace Helios.Compiler.Parser
             Expect(TokenKind.KdRParen, "')' — backward takes no parameters");
             if (Accept(TokenKind.KdEquals))
             {
-                Expect(TokenKind.KdDefault, "'default'");
+                var mode = BackwardMode.Default;
+                TextSpan? level = null;
+                if (AtContextual("optimize_default"))
+                {
+                    Advance();
+                    mode = BackwardMode.OptimizeDefault;
+                    if (Expect(TokenKind.KdLParen, "'(' after optimize_default"))
+                    {
+                        if (At(TokenKind.KdIntegerLiteral)) level = Advance().Span;
+                        else ErrorAtCurrent("H-0200-0006", $"expected an optimization level, got {Describe(Current)}");
+                        Expect(TokenKind.KdRParen, "')'");
+                    }
+                }
+                else Expect(TokenKind.KdDefault, "'default' or 'optimize_default(N)'");
                 var span = SpanFrom(start);
                 EndOfLine();
-                return new BackwardBlock(true, [], span);
+                return new BackwardBlock(mode, level, [], span);
             }
             var stmts = OpenBlock() ? ParseBody(isInit: false) : [];
-            return new BackwardBlock(false, stmts, SpanFrom(start));
+            return new BackwardBlock(BackwardMode.Custom, null, stmts, SpanFrom(start));
         }
 
         /// <summary><c>'tensor' '[' DTYPE ',' '(' dim (',' dim)* ')' ']'</c>.</summary>
@@ -264,6 +330,13 @@ namespace Helios.Compiler.Parser
                     {
                         if (At(TokenKind.KdIntegerLiteral)) dims.Add(new IntDim(Advance().Span));
                         else if (AtName) dims.Add(new NameDim(TakeIdentifier()));
+                        else if (At(TokenKind.KdSelf))
+                        {
+                            int dStart = Advance().Start;
+                            if (!Expect(TokenKind.KdDot, "'.' after self", "H-0200-0013")) break;
+                            if (!AtWord) { ErrorAtCurrent("H-0200-0013", $"expected a scalar name after 'self.', got {Describe(Current)}"); break; }
+                            dims.Add(new SelfDim(TakeIdentifier(), SpanFrom(dStart)));
+                        }
                         else { ErrorAtCurrent("H-0200-0013", $"expected a dimension name or size, got {Describe(Current)}"); break; }
                     } while (Accept(TokenKind.KdComma));
                     Expect(TokenKind.KdRParen, "')' to end the shape", "H-0200-0013");
@@ -342,7 +415,7 @@ namespace Helios.Compiler.Parser
             return stmts.ToImmutable();
         }
 
-        /// <summary><c>'self' '.' NAME '=' expr NEWLINE</c>.</summary>
+        /// <summary><c>'self' '.' NAME (':' type_hint)? '=' expr NEWLINE</c>.</summary>
         private InitStmt? ParseInitStmt()
         {
             int start = Advance().Start;
@@ -354,9 +427,15 @@ namespace Helios.Compiler.Parser
                 return null;
             }
             var target = TakeIdentifier();
+            TypeHint? annotation = null;
+            if (Accept(TokenKind.KdColon))
+            {
+                annotation = ParseTypeHint();
+                if (annotation is null) { SkipLine(); return null; }
+            }
             if (!Expect(TokenKind.KdEquals, "'='", "H-0200-0009")) { SkipLine(); return null; }
             var value = ParseExpr();
-            var s = new InitStmt(target, value, SpanFrom(start));
+            var s = new InitStmt(target, annotation, value, SpanFrom(start));
             EndOfLine();
             return s;
         }
@@ -385,10 +464,12 @@ namespace Helios.Compiler.Parser
 
         // ── Run ───────────────────────────────────────────────────────
         //
-        //   run_stmt := 'run' NAME '(' args? ')' ':' NEWLINE INDENT
+        //   run_stmt := 'run' NAME '(' args? ')' ('where' NAME '=' (INT | '?') (',' ...)*)? ':' NEWLINE INDENT
         //                   'forward' '(' expr (',' expr)* ')' NEWLINE
         //                   ('backward' '(' ')' ('=' 'default')? NEWLINE)?
         //               DEDENT
+        //
+        // 'where' is a contextual keyword.
 
         private RunDecl? ParseRun()
         {
@@ -399,6 +480,25 @@ namespace Helios.Compiler.Parser
             var args = ImmutableArray<Arg>.Empty;
             if (At(TokenKind.KdLParen)) args = ParseArgs();
             else ErrorAtCurrent("H-0200-0014", $"expected '(' after the run model name, got {Describe(Current)}");
+
+            var where = ImmutableArray.CreateBuilder<DimBinding>();
+            if (AtContextual("where"))
+            {
+                Advance();
+                do
+                {
+                    int bStart = Current.Start;
+                    var name = ExpectName("a dimension name after where");
+                    if (name.IsMissing) break;
+                    if (!Expect(TokenKind.KdEquals, "'=' after the dimension name", "H-0200-0014")) break;
+                    TextSpan? value = null;
+                    bool symbolic = false;
+                    if (At(TokenKind.KdIntegerLiteral)) value = Advance().Span;
+                    else if (Accept(TokenKind.KdQuestion)) symbolic = true;
+                    else ErrorAtCurrent("H-0200-0014", $"expected a dimension size, got {Describe(Current)}");
+                    where.Add(new DimBinding(name, value, symbolic, SpanFrom(bStart)));
+                } while (Accept(TokenKind.KdComma));
+            }
 
             ImmutableArray<Expr>? forwardArgs = null;
             RunBackward? backward = null;
@@ -413,10 +513,33 @@ namespace Helios.Compiler.Parser
                     {
                         Advance();
                         var values = ImmutableArray.CreateBuilder<Expr>();
-                        foreach (var a in ParseArgs())
+                        Advance(); // '('
+                        if (!Accept(TokenKind.KdRParen))
                         {
-                            if (a.Name is not null) Error("H-0200-0014", a.Span, "run forward(...) takes positional arguments only");
-                            values.Add(a.Value);
+                            do
+                            {
+                                if (AtName && PeekKind(1) == TokenKind.KdEquals)
+                                {
+                                    ErrorAtCurrent("H-0200-0014", "run forward(...) takes input names only, not keyword arguments");
+                                    TakeIdentifier();
+                                    Advance();
+                                }
+                                values.Add(ParseExpr());
+                                if (At(TokenKind.KdColon))
+                                {
+                                    ErrorAtCurrent("H-0200-0014",
+                                        "run forward(...) arguments are input names; their types come from the model's forward() signature");
+                                    // skip the hint; its own brackets may hold commas
+                                    int depth = 0;
+                                    while (!AtLineEnd && !(depth == 0 && (At(TokenKind.KdComma) || At(TokenKind.KdRParen))))
+                                    {
+                                        if (Kind is TokenKind.KdLParen or TokenKind.KdLBracket) depth++;
+                                        else if (Kind is TokenKind.KdRParen or TokenKind.KdRBracket) depth--;
+                                        Advance();
+                                    }
+                                }
+                            } while (Accept(TokenKind.KdComma));
+                            Expect(TokenKind.KdRParen, "')' or ','");
                         }
                         if (forwardArgs is not null) Structural("H-0200-0014", keyword, "duplicate forward(...) in run");
                         else if (backward is not null) Structural("H-0200-0014", keyword, "forward(...) must come before backward() in run");
@@ -450,7 +573,7 @@ namespace Helios.Compiler.Parser
             }
 
             if (forwardArgs is null) Structural("H-0200-0014", model.Span, "run needs a forward(...) line");
-            return new RunDecl(model, args, forwardArgs ?? [], backward, SpanFrom(start));
+            return new RunDecl(model, args, where.ToImmutable(), forwardArgs ?? [], backward, SpanFrom(start));
         }
 
         // ── Not yet specified ─────────────────────────────────────────
