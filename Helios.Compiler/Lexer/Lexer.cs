@@ -102,12 +102,16 @@ namespace Helios.Compiler.Lexer
                     case '=': Emit(TokenKind.KdEquals, _pos, 1); break;
                     case '+': Emit(TokenKind.KdPlus, _pos, 1); break;
                     case '-': Emit(TokenKind.KdMinus, _pos, 1); break;
-                    case '/': Emit(TokenKind.KdSlash, _pos, 1); break;
+                    case '/':
+                        if (_pos + 1 < _src.Length && _src[_pos + 1] == '/') Emit(TokenKind.KdSlashSlash, _pos, 2);
+                        else Emit(TokenKind.KdSlash, _pos, 1);
+                        break;
                     case '@': Emit(TokenKind.KdMatmul, _pos, 1); break;
                     case '.': Emit(TokenKind.KdDot, _pos, 1); break;
                     case ',': Emit(TokenKind.KdComma, _pos, 1); break;
                     case ':': Emit(TokenKind.KdColon, _pos, 1); break;
                     case '|': Emit(TokenKind.KdPipe, _pos, 1); break;
+                    case '?': Emit(TokenKind.KdQuestion, _pos, 1); break;
                     default:
                         if (IsNameStart(c)) ScanName();
                         else BadCharacter();

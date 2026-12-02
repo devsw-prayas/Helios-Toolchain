@@ -1,4 +1,4 @@
-﻿namespace Helios.Compiler.Registry
+namespace Helios.Compiler.Registry
 {
     public enum TokenKind : byte
     {
@@ -132,5 +132,7 @@
         KdUInt8,            // uint8
         KdFloat8E4M3,       // float8_e4m3
         KdFloat8E5M2,       // float8_e5m2
+        KdSlashSlash,       // //  (scalar floor division)
+        KdQuestion,         // ?   (reserved: symbolic dim in a where binding)
     }
 }
