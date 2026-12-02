@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Helios.Compiler.Diagnostics;
+using Helios.Compiler.Fir;
 using Helios.Compiler.Lexer;
 using Helios.Compiler.Project;
 using Helios.Compiler.Syntax;
@@ -10,8 +11,8 @@ using Helios.Compiler.Text;
 namespace Helios.Cli
 {
     /// <summary>
-    /// The helios-c command line. Runs the frontend stages that exist (lex, parse, project loading) over one
-    /// <c>.hds</c> file or a <c>.hdxproj</c> project and prints what was asked for. Diagnostics go to stderr with
+    /// The helios-c command line. Runs the frontend stages that exist (lex, parse, project loading, and name resolution
+    /// with --dump-fir) over one <c>.hds</c> file or a <c>.hdxproj</c> project and prints what was asked for. Diagnostics go to stderr with
     /// caret rendering. Exit codes: 0 no errors, 1 the input has errors, 2 bad usage or an unreadable input.
     /// </summary>
     public static class Driver
@@ -27,12 +28,13 @@ namespace Helios.Cli
             "  --dump-tokens   print the token stream, one token per line\n" +
             "  --dump-ast      print the syntax tree as an indented S-expression\n" +
             "  --format        print the canonical HDS source\n" +
+            "  --dump-fir      resolve names and print the FIR (a .hds file is loaded with its includes)\n" +
             "  -h, --help      show this help\n" +
             "\n" +
             "With no dump option the input is only checked. Diagnostics are written to stderr.\n";
 
         [Flags]
-        private enum Dumps { None = 0, Tokens = 1, Ast = 2, Format = 4 }
+        private enum Dumps { None = 0, Tokens = 1, Ast = 2, Format = 4, Fir = 8 }
 
         public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
         {
@@ -45,6 +47,7 @@ namespace Helios.Cli
                     case "--dump-tokens": dumps |= Dumps.Tokens; break;
                     case "--dump-ast": dumps |= Dumps.Ast; break;
                     case "--format": dumps |= Dumps.Format; break;
+                    case "--dump-fir": dumps |= Dumps.Fir; break;
                     case "-h" or "--help": stdout.Write(Usage); return ExitOk;
                     default:
                         if (arg.StartsWith('-'))
@@ -68,9 +71,9 @@ namespace Helios.Cli
                 return ExitUsage;
             }
 
-            return input.EndsWith(".hdxproj", StringComparison.OrdinalIgnoreCase)
-                ? RunProject(input, dumps, stdout, stderr)
-                : RunFile(input, dumps, stdout, stderr);
+            bool isProject = input.EndsWith(".hdxproj", StringComparison.OrdinalIgnoreCase);
+            if ((dumps & Dumps.Fir) != 0) return RunResolved(input, isProject, dumps, stdout, stderr);
+            return isProject ? RunProject(input, dumps, stdout, stderr) : RunFile(input, dumps, stdout, stderr);
         }
 
         private static int RunFile(string path, Dumps dumps, TextWriter stdout, TextWriter stderr)
@@ -111,6 +114,30 @@ namespace Helios.Cli
                 var f = project[id];
                 Write(stdout, dumps, f.Text, f.Tokens, f.Unit, project.Names, header: f.DisplayPath);
             }
+            return Report(project.Diagnostics, project.Sources, stderr);
+        }
+
+        /// <summary>Loads a project, or one file with its includes, and resolves it.</summary>
+        private static int RunResolved(string path, bool isProject, Dumps dumps, TextWriter stdout, TextWriter stderr)
+        {
+            if (!File.Exists(path))
+            {
+                stderr.Write($"helios-c: cannot read '{path}': file not found\n");
+                return ExitUsage;
+            }
+
+            var full = Path.GetFullPath(path);
+            var project = isProject ? ProjectLoader.Load(full) : ProjectLoader.LoadFiles(Path.GetDirectoryName(full)!, [Path.GetFileName(full)]);
+            if ((dumps & ~Dumps.Fir) != 0)
+            {
+                foreach (var id in project.CompileOrder)
+                {
+                    var f = project[id];
+                    Write(stdout, dumps & ~Dumps.Fir, f.Text, f.Tokens, f.Unit, project.Names, header: f.DisplayPath);
+                }
+            }
+            var program = Resolver.Resolve(project);
+            stdout.Write(EndLine(FirPrinter.Print(program)));
             return Report(project.Diagnostics, project.Sources, stderr);
         }
 

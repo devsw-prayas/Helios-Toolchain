@@ -108,5 +108,26 @@ namespace Helios.Compiler.Tests.Cli
             Assert.Equal(4, headers.Length);
             Assert.EndsWith("transformer.hds ==", headers[^1]);
         }
+
+        [Fact]
+        public void DumpFirResolvesTheFileWithItsIncludes()
+        {
+            WriteHds("model L:\n    init():\n        self.k = 2\n    forward(y):\n        return relu(y)\n    backward() = default\n", "lib.hds");
+            var main = WriteHds("#compiler optimize(1)\ninclude \"lib.hds\"\nmodel M:\n    init():\n        self.l = L()\n" +
+                                "    forward(x):\n        return self.l.forward(x)\n    backward() = default\nrun M():\n    forward(x)\n");
+            var r = Run("--dump-fir", main);
+            Assert.Equal((0, ""), (r.Exit, r.Err));
+            Assert.StartsWith("(options optimize=1)\n(model L (init)\n", r.Out);
+            Assert.Contains("(return (self.l.forward x)))", r.Out);
+        }
+
+        [Fact]
+        public void DumpFirReportsResolverErrors()
+        {
+            var r = Run("--dump-fir", WriteHds(Valid));
+            Assert.Equal(Driver.ExitErrors, r.Exit);
+            Assert.Contains("H-0300-0047", r.Err); // param without annotation
+            Assert.Contains("H-0300-0043", r.Err); // no run
+        }
     }
 }

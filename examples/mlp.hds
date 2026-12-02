@@ -2,11 +2,11 @@
 
 model Linear:
     init(d_in: int, d_out: int):
-        self.w = param()
-        self.b = param()
+        self.w: tensor[float32, (d_in, d_out)] = param(init=xavier_uniform)
+        self.b: tensor[float32, (d_out)] = param(init=zeros)
         self.scale = 1.0 / sqrt(d_in)
 
-    forward(x: tensor[float32, (batch, 784)]):
+    forward(x: tensor[float32, (batch, d_in)]):
         y = matmul(x, self.w) * self.scale + self.b
         return y
 
@@ -18,7 +18,7 @@ model MLP:
         self.fc1 = Linear(d_in=d_in, d_out=d_hidden)
         self.fc2 = Linear(d_in=d_hidden, d_out=d_out)
 
-    forward(x: tensor[float32, (batch, 784)]):
+    forward(x: tensor[float32, (batch, d_in)]):
         h = gelu(self.fc1.forward(x))
         logits = self.fc2.forward(h)
         return softmax(logits)
@@ -26,6 +26,6 @@ model MLP:
     backward() = default
 
 
-run MLP(d_in=784, d_hidden=256, d_out=10):
+run MLP(d_in=784, d_hidden=256, d_out=10) where batch=32:
     forward(images)
     backward()

@@ -42,23 +42,27 @@ dotnet test Helios.sln
 ## HDS
 
 ```
+#compiler optimize(2)
+
 model Linear:
     init(d_in: int, d_out: int):
-        self.w = param()
-        self.b = param()
+        self.w: tensor[float32, (d_in, d_out)] = param(init=xavier_uniform)
+        self.b: tensor[float32, (d_out)] = param(init=zeros)
 
-    forward(x: tensor[float32, (batch, 784)]):
+    forward(x: tensor[float32, (batch, d_in)]):
         return matmul(x, self.w) + self.b
 
     backward() = default
 
 
-run Linear(d_in=784, d_out=10):
+run Linear(d_in=784, d_out=10) where batch=32:
     forward(images)
     backward()
 ```
 
-Every model defines `init`, `forward` and `backward`. A project has exactly one `run`, its entry point. A larger example is in [`examples/mlp.hds`](examples/mlp.hds).
+Every model defines `init`, `forward` and `backward`. Params declare their dtype and shape. Init arguments bind model
+sizes such as `d_in`, and `where` binds execution sizes such as `batch`. A project has exactly one `run`, its entry
+point, and its file starts with `#compiler optimize(N)`. A larger example is in [`examples/mlp.hds`](examples/mlp.hds).
 
 ## helios-c
 
@@ -72,6 +76,7 @@ dotnet run --project tools/HeliosC -- [options] <file.hds | project.hdxproj>
 | `--dump-tokens` | Print the token stream |
 | `--dump-ast` | Print the syntax tree |
 | `--format` | Print the canonical source |
+| `--dump-fir` | Resolve names and print the resolved tree (FIR); a `.hds` file is loaded with its includes |
 
 Exit codes: `0` clean, `1` errors in the input, `2` bad usage or unreadable input.
 
