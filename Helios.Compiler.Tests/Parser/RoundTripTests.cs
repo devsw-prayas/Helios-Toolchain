@@ -65,6 +65,24 @@ namespace Helios.Compiler.Tests.Parser
             "    forward(tokens, mask)\n" +
             "    backward()\n");
 
+        [Fact]
+        public void AnnotationsBindingsAndBackwardModes() => RoundTrips(
+            "#compiler optimize(2)\n" +
+            "#compiler seed(7, replicate)\n" +
+            "model M:\n" +
+            "    init(d: int, h: int):\n" +
+            "        self.k = d // h\n" +
+            "        self.w: tensor[float32, (d, self.k)] = param(init=zeros)\n" +
+            "    forward(x: tensor[float32, (batch, d)]):\n" +
+            "        #pragma optimize(3)\n" +
+            "        y = x @ self.w\n" +
+            "        #pragma end\n" +
+            "        return y\n" +
+            "    backward() = optimize_default(3)\n" +
+            "run M(d=8, h=2) where batch=4, seq=?:\n" +
+            "    forward(tokens)\n" +
+            "    backward() = default\n");
+
         [Theory]
         [InlineData("a - (b - c)", "a - (b - c)")]
         [InlineData("(a - b) - c", "a - b - c")]
@@ -119,7 +137,7 @@ namespace Helios.Compiler.Tests.Parser
         }
 
         private static readonly string[] Leaves = ["a", "b", "x", "self.w", "1", "2.5", "1e-5", "0x1p3"];
-        private static readonly string[] Ops = ["+", "-", "*", "/", "@", "**"];
+        private static readonly string[] Ops = ["+", "-", "*", "/", "//", "@", "**"];
 
         private static string RandomExpr(Random rng, int depth)
         {
