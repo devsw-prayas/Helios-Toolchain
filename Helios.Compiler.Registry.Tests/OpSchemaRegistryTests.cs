@@ -56,6 +56,20 @@ namespace Helios.Compiler.Registry.Tests
         }
 
         [Fact]
+        public void EveryOpHasAShapeRule()
+        {
+            foreach (var s in OpSchemaRegistry.Schemas.Values)
+                Assert.True(s.Shape != ShapeRule.Unspecified, $"{s.Name}: no shape rule");
+        }
+
+        [Fact]
+        public void ShapeRuleNoneMatchesOpsWithoutOutputs()
+        {
+            foreach (var s in OpSchemaRegistry.Schemas.Values)
+                Assert.True((s.Shape == ShapeRule.None) == (s.Outputs.Length == 0), $"{s.Name}: None vs {s.Outputs.Length} outputs");
+        }
+
+        [Fact]
         public void DefaultsMatchAttrType()
         {
             foreach (var s in OpSchemaRegistry.Schemas.Values)
