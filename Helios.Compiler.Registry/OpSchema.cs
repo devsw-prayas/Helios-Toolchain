@@ -121,6 +121,8 @@ namespace Helios.Compiler.Registry
         InputSquared,
         /// <summary>Like <see cref="InputSquared"/>, but input 0 must be rank 0.</summary>
         Hessian,
+        /// <summary>Input 0 broadcast to <c>shape</c>: new dims are prepended, -1 keeps a dim, and an existing dim must be 1 or equal.</summary>
+        Expand,
     }
 
     public sealed record AttrValue(AttrType Type, long[] Ints, double[] Floats, string? Str)

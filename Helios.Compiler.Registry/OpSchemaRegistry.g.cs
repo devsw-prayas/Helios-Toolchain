@@ -81,7 +81,7 @@ namespace Helios.Compiler.Registry
                     [
                         new(1, "shape", AttrType.Ints, true, null),
                     ],
-                    ShapeRule.Reshape, false),
+                    ShapeRule.Expand, true),
                 new("expand_as", Op("expand_as"),
                     ["src", "ref"], 2, 2,
                     ["dst"], 1, 1,

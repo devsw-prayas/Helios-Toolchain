@@ -19,7 +19,7 @@ namespace Helios.Tools.SchemaGen
             "Pad", "Slice", "Narrow", "Tile", "ShapeVector", "Scalar", "ReduceAxis", "Dot", "Outer", "Diag",
             "Trace", "GlobalPool", "Gather", "IndexSelect", "Select", "TopK", "DataDependent",
             "Bilinear", "ConvPool", "GatedLinear", "LossElementwise", "LossClass", "AppendDim", "Embedding",
-            "TokPosEmbed", "Jacobian", "InputSquared", "Hessian",
+            "TokPosEmbed", "Jacobian", "InputSquared", "Hessian", "Expand",
         ];
 
         private static readonly Dictionary<string, string> AttrTypes = new(StringComparer.Ordinal)

@@ -100,9 +100,9 @@
       "attrs": [
         { "key": 1, "name": "shape", "type": "ints", "required": true }
       ],
-      "shape_rule": "Reshape",
-      "review": false,
-      "notes": "shape is an attr, not an operand, as with reshape."
+      "shape_rule": "Expand",
+      "review": true,
+      "notes": "shape is an attr, not an operand. New dims are prepended, -1 keeps a dim, and an existing dim must be 1 or equal."
     },
     {
       "name": "expand_as",
