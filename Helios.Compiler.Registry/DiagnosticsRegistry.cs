@@ -48,6 +48,9 @@ namespace Helios.Compiler.Registry
                 ["H-0400-0006"] = "use // for floor division",
 
                 // ── H-0600 — Type Checker ─────────────────────────────────────
+                ["H-0600-0021"] = "shapes are static, so a data-dependent length is not supported yet; masked_fill or where give a fixed-size result",
+
+                // ── H-0600 — Type Checker ─────────────────────────────────────
                 ["H-0600-0013"] = "declare #pragma grow(tensor, delta:axis) before the enclosing loop if growth is intended",
                 ["H-0600-0016"] = "only axes declared in #pragma grow may change shape at loop_out",
                 ["H-0600-0017"] = "axis index must be less than the tensor rank",
@@ -221,6 +224,9 @@ namespace Helios.Compiler.Registry
                 ["H-0600-0016"] = "#pragma grow axis mismatch — non-grow axis shape changed at loop_out",
                 ["H-0600-0017"] = "#pragma grow axis out of bounds for tensor rank",
                 ["H-0600-0018"] = "tuple carry element type mismatch at loop_out",
+                ["H-0600-0019"] = "axis out of range for tensor rank",
+                ["H-0600-0020"] = "invalid attribute value for op",
+                ["H-0600-0021"] = "output shape depends on runtime data",
 
                 // ── H-0700 — HLX Verifier ─────────────────────────────────────
                 // structure
