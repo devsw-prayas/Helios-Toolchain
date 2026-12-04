@@ -6,7 +6,7 @@
       "inputs": [],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "Declared",
       "review": false
     },
     {
@@ -16,7 +16,7 @@
       "attrs": [
         { "key": 1, "name": "param_kind", "type": "int", "default": 0 }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "Declared",
       "review": true,
       "notes": "param_kind encoding: 0 weight, 1 gradient, 2 momentum, 3 variance, 4 auxiliary."
     },
@@ -25,7 +25,7 @@
       "inputs": [],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "Declared",
       "review": true,
       "notes": "There is no const_id operand. The data lives in the CONSTS pool via the tensor entry's const_off."
     },
@@ -90,8 +90,8 @@
         { "key": 1, "name": "start_dim", "type": "int", "default": 0 },
         { "key": 2, "name": "end_dim", "type": "int", "default": -1 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Flatten",
+      "review": true
     },
     {
       "name": "expand",
@@ -119,8 +119,8 @@
       "attrs": [
         { "key": 1, "name": "axes", "type": "ints", "default": [] }
       ],
-      "shape_rule": "Unspecified",
-      "review": false,
+      "shape_rule": "Squeeze",
+      "review": true,
       "notes": "Empty axes squeezes every size-1 dim."
     },
     {
@@ -130,8 +130,8 @@
       "attrs": [
         { "key": 1, "name": "axis", "type": "int", "required": true }
       ],
-      "shape_rule": "Unspecified",
-      "review": false,
+      "shape_rule": "Unsqueeze",
+      "review": true,
       "notes": "axis is an attr, not an operand."
     },
     {
@@ -153,8 +153,8 @@
       "attrs": [
         { "key": 1, "name": "perm", "type": "ints", "required": true }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Permute",
+      "review": true
     },
     {
       "name": "concat",
@@ -163,7 +163,7 @@
       "attrs": [
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "Concat",
       "review": true,
       "notes": "Variadic: at least 2 inputs."
     },
@@ -175,7 +175,7 @@
         { "key": 1, "name": "sizes", "type": "ints", "required": true },
         { "key": 2, "name": "axis", "type": "int", "default": 0 }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "Split",
       "review": true,
       "notes": "Variadic outputs, one per entry in sizes."
     },
@@ -187,9 +187,9 @@
         { "key": 1, "name": "chunks", "type": "int", "required": true },
         { "key": 2, "name": "axis", "type": "int", "default": 0 }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "Chunk",
       "review": true,
-      "notes": "Variadic outputs, one per chunk."
+      "notes": "Variadic outputs, one per chunk. The axis dim must divide evenly by chunks."
     },
     {
       "name": "pad",
@@ -200,9 +200,9 @@
         { "key": 2, "name": "mode", "type": "int", "default": 0 },
         { "key": 3, "name": "value", "type": "float", "default": 0.0 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false,
-      "notes": "pads holds [before, after] pairs per dim. mode: 0 constant, 1 reflect, 2 replicate."
+      "shape_rule": "Pad",
+      "review": true,
+      "notes": "pads holds [before, after] pairs per dim: 2*rank entries, dim 0 first. mode: 0 constant, 1 reflect, 2 replicate. Reflect pads must be smaller than the dim."
     },
     {
       "name": "slice",
@@ -214,8 +214,9 @@
         { "key": 3, "name": "axes", "type": "ints", "default": [] },
         { "key": 4, "name": "steps", "type": "ints", "default": [] }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Slice",
+      "review": true,
+      "notes": "Empty axes means 0..len(starts)-1; empty steps means all 1. Negative indices count from the end, bounds clamp, and a step must not be 0."
     },
     {
       "name": "narrow",
@@ -226,8 +227,8 @@
         { "key": 2, "name": "start", "type": "int", "required": true },
         { "key": 3, "name": "length", "type": "int", "required": true }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Narrow",
+      "review": true
     },
     {
       "name": "roll",
@@ -247,8 +248,9 @@
       "attrs": [
         { "key": 1, "name": "repeats", "type": "ints", "required": true }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Tile",
+      "review": true,
+      "notes": "numpy tile semantics: shape and repeats are left-padded with 1s to equal rank, then multiplied."
     },
     {
       "name": "tile",
@@ -257,8 +259,9 @@
       "attrs": [
         { "key": 1, "name": "reps", "type": "ints", "required": true }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Tile",
+      "review": true,
+      "notes": "numpy tile semantics: shape and reps are left-padded with 1s to equal rank, then multiplied."
     },
     {
       "name": "stack",
@@ -267,7 +270,7 @@
       "attrs": [
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "Stack",
       "review": true,
       "notes": "Variadic, at least 2 inputs."
     },
@@ -278,7 +281,7 @@
       "attrs": [
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "Unstack",
       "review": true,
       "notes": "Variadic outputs, one per slice along axis."
     },
@@ -287,8 +290,8 @@
       "inputs": ["src"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false,
+      "shape_rule": "ShapeVector",
+      "review": true,
       "notes": "Output is an int64 rank-1 tensor."
     },
     {
@@ -298,7 +301,7 @@
       "attrs": [
         { "key": 1, "name": "axis", "type": "int", "required": true }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "Scalar",
       "review": true,
       "notes": "Size of one dim (int64 rank-0). The whole shape comes from the shape op."
     },
@@ -307,24 +310,24 @@
       "inputs": ["src"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Scalar",
+      "review": true
     },
     {
       "name": "stride",
       "inputs": ["src"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "ShapeVector",
+      "review": true
     },
     {
       "name": "numel",
       "inputs": ["src"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Scalar",
+      "review": true
     },
     {
       "name": "add",
@@ -830,8 +833,8 @@
         { "key": 1, "name": "axis", "type": "int", "default": -1 },
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "ReduceAxis",
+      "review": true
     },
     {
       "name": "argmin",
@@ -841,16 +844,17 @@
         { "key": 1, "name": "axis", "type": "int", "default": -1 },
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "ReduceAxis",
+      "review": true
     },
     {
       "name": "dot",
       "inputs": ["a", "b"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Dot",
+      "review": true,
+      "notes": "Both inputs are rank 1 with equal length. The output is rank 0."
     },
     {
       "name": "matmul",
@@ -881,8 +885,8 @@
       "inputs": ["a", "b"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Outer",
+      "review": true
     },
     {
       "name": "diag",
@@ -891,16 +895,17 @@
       "attrs": [
         { "key": 1, "name": "offset", "type": "int", "default": 0 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Diag",
+      "review": true,
+      "notes": "[n] gives an [n+|offset|, n+|offset|] matrix; [m, n] gives diagonal offset as a rank-1 tensor."
     },
     {
       "name": "trace",
       "inputs": ["a"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Trace",
+      "review": true
     },
     {
       "name": "conv1d",
@@ -1068,8 +1073,8 @@
       "inputs": ["input"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false,
+      "shape_rule": "GlobalPool",
+      "review": true,
       "notes": "Global pool: spatial dims become 1."
     },
     {
@@ -1077,8 +1082,8 @@
       "inputs": ["input"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false,
+      "shape_rule": "GlobalPool",
+      "review": true,
       "notes": "Global pool: spatial dims become 1."
     },
     {
@@ -1148,8 +1153,9 @@
       "attrs": [
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Gather",
+      "review": true,
+      "notes": "Elementwise gather along axis. The output has the index's shape; index rank equals input rank."
     },
     {
       "name": "scatter",
@@ -1169,16 +1175,17 @@
       "attrs": [
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "IndexSelect",
+      "review": true,
+      "notes": "index is rank 1 of length k; the axis dim becomes k."
     },
     {
       "name": "take",
       "inputs": ["input", "index"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false,
+      "shape_rule": "SameAsInput1",
+      "review": true,
       "notes": "Indexes the flattened input. The output has the index's shape."
     },
     {
@@ -1208,7 +1215,7 @@
         { "key": 3, "name": "largest", "type": "bool", "default": true },
         { "key": 4, "name": "sorted", "type": "bool", "default": true }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "TopK",
       "review": true,
       "notes": "topk returns both values and indices."
     },
@@ -1242,7 +1249,7 @@
       "attrs": [
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "Select",
       "review": true,
       "notes": "Selects along axis by a rank-0 index tensor, removing that dim."
     },
@@ -1280,9 +1287,9 @@
       "inputs": ["input", "mask"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "DataDependent",
       "review": true,
-      "notes": "The output size depends on the data, which conflicts with static shapes. It may need an upper-bound attr."
+      "notes": "The output length depends on the mask's data, so the output is rank 1 with a runtime length. Static shapes reject it; masked_fill or where give a fixed-size result."
     },
     {
       "name": "random_uniform",
@@ -1328,7 +1335,7 @@
       "inputs": [],
       "outputs": [],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "None",
       "review": false
     },
     {
@@ -1338,7 +1345,7 @@
       "attrs": [
         { "key": 1, "name": "message", "type": "string", "default": "" }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "None",
       "review": false
     },
     {
@@ -1348,7 +1355,7 @@
       "attrs": [
         { "key": 1, "name": "label", "type": "string", "default": "" }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "None",
       "review": false
     },
     {
@@ -1358,7 +1365,7 @@
       "attrs": [
         { "key": 1, "name": "pattern_id", "type": "int", "required": true }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "None",
       "review": false,
       "notes": "pattern_id is an attr, not an operand."
     },
@@ -1367,7 +1374,7 @@
       "inputs": [],
       "outputs": [],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "None",
       "review": false
     }
   ]

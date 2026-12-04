@@ -347,7 +347,7 @@
       "inputs": ["input1", "input2", "weight"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "Bilinear",
       "review": true,
       "notes": "Computes x1^T W x2. The output is [..., out]."
     },
@@ -833,7 +833,7 @@
         { "key": 5, "name": "pool_kernel", "type": "ints", "required": true },
         { "key": 6, "name": "pool_stride", "type": "ints", "default": [] }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "ConvPool",
       "review": true,
       "notes": "Pool params are prefixed pool_ to keep them apart from the conv's."
     },
@@ -849,7 +849,7 @@
         { "key": 5, "name": "pool_kernel", "type": "ints", "required": true },
         { "key": 6, "name": "pool_stride", "type": "ints", "default": [] }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "ConvPool",
       "review": true,
       "notes": "Pool params are prefixed pool_ to keep them apart from the conv's."
     },
@@ -866,7 +866,7 @@
         { "key": 6, "name": "pool_kernel", "type": "ints", "required": true },
         { "key": 7, "name": "pool_stride", "type": "ints", "default": [] }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "ConvPool",
       "review": true,
       "notes": "Pool params are prefixed pool_. Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -883,7 +883,7 @@
         { "key": 6, "name": "pool_kernel", "type": "ints", "required": true },
         { "key": 7, "name": "pool_stride", "type": "ints", "default": [] }
       ],
-      "shape_rule": "Unspecified",
+      "shape_rule": "ConvPool",
       "review": true,
       "notes": "Pool params are prefixed pool_. Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -977,7 +977,7 @@
       "inputs": ["input", "weight"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "GatedLinear",
       "review": true,
       "notes": "weight is [2*hidden, in]. The output is act(x W_a^T) * (x W_b^T) with shape [..., hidden]."
     },
@@ -986,7 +986,7 @@
       "inputs": ["input", "weight"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "GatedLinear",
       "review": true,
       "notes": "weight is [2*hidden, in]. The output is act(x W_a^T) * (x W_b^T) with shape [..., hidden]."
     },
@@ -995,7 +995,7 @@
       "inputs": ["input", "weight"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "GatedLinear",
       "review": true,
       "notes": "weight is [2*hidden, in]. The output is act(x W_a^T) * (x W_b^T) with shape [..., hidden]."
     },
@@ -1004,27 +1004,27 @@
       "inputs": ["input", "weight", "bias"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "GatedLinear",
       "review": true,
-      "notes": "Like the plain gated op with a bias. It is unclear whether 'linear' means a down-projection after the gate."
+      "notes": "weight is [2*hidden, in] and bias is [2*hidden]. The output is act(x W_a^T + b_a) * (x W_b^T + b_b) with shape [..., hidden]. There is no down-projection: that would need a second weight."
     },
     {
       "name": "hfx2.swiglu_linear",
       "inputs": ["input", "weight", "bias"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "GatedLinear",
       "review": true,
-      "notes": "Like the plain gated op with a bias. It is unclear whether 'linear' means a down-projection after the gate."
+      "notes": "weight is [2*hidden, in] and bias is [2*hidden]. The output is act(x W_a^T + b_a) * (x W_b^T + b_b) with shape [..., hidden]. There is no down-projection: that would need a second weight."
     },
     {
       "name": "hfx2.reglu_linear",
       "inputs": ["input", "weight", "bias"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "GatedLinear",
       "review": true,
-      "notes": "Like the plain gated op with a bias. It is unclear whether 'linear' means a down-projection after the gate."
+      "notes": "weight is [2*hidden, in] and bias is [2*hidden]. The output is act(x W_a^T + b_a) * (x W_b^T + b_b) with shape [..., hidden]. There is no down-projection: that would need a second weight."
     },
     {
       "name": "hfx2.softmax_cross_entropy",
@@ -1033,9 +1033,9 @@
       "attrs": [
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false,
-      "notes": "reduction: 0 none, 1 mean, 2 sum."
+      "shape_rule": "LossClass",
+      "review": true,
+      "notes": "Logits are [N, C, ...] and targets are class indices [N, ...]. reduction: 0 none, 1 mean, 2 sum."
     },
     {
       "name": "hfx2.log_softmax_nll",
@@ -1044,8 +1044,9 @@
       "attrs": [
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "LossClass",
+      "review": true,
+      "notes": "Logits are [N, C, ...] and targets are class indices [N, ...]. reduction: 0 none, 1 mean, 2 sum."
     },
     {
       "name": "hfx2.cross_entropy",
@@ -1054,8 +1055,9 @@
       "attrs": [
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "LossClass",
+      "review": true,
+      "notes": "Logits are [N, C, ...] and targets are class indices [N, ...]. reduction: 0 none, 1 mean, 2 sum."
     },
     {
       "name": "hfx2.binary_cross_entropy",
@@ -1064,8 +1066,8 @@
       "attrs": [
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "LossElementwise",
+      "review": true
     },
     {
       "name": "hfx2.mse_loss",
@@ -1074,8 +1076,8 @@
       "attrs": [
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "LossElementwise",
+      "review": true
     },
     {
       "name": "hfx2.mae_loss",
@@ -1084,8 +1086,8 @@
       "attrs": [
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "LossElementwise",
+      "review": true
     },
     {
       "name": "hfx2.huber_loss",
@@ -1095,8 +1097,8 @@
         { "key": 1, "name": "reduction", "type": "int", "default": 1 },
         { "key": 2, "name": "delta", "type": "float", "default": 1.0 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "LossElementwise",
+      "review": true
     },
     {
       "name": "hfx2.kl_divergence",
@@ -1106,8 +1108,8 @@
         { "key": 1, "name": "reduction", "type": "int", "default": 1 },
         { "key": 2, "name": "log_target", "type": "bool", "default": false }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "LossElementwise",
+      "review": true
     },
     {
       "name": "hfx2.focal_loss",
@@ -1118,8 +1120,9 @@
         { "key": 2, "name": "gamma", "type": "float", "default": 2.0 },
         { "key": 3, "name": "alpha", "type": "float", "default": 0.25 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "LossElementwise",
+      "review": true,
+      "notes": "Sigmoid focal loss: logits and targets share one shape. reduction: 0 none, 1 mean, 2 sum."
     },
     {
       "name": "hfx2.quantize_linear",
@@ -1343,8 +1346,8 @@
         { "key": 1, "name": "dim", "type": "int", "required": true },
         { "key": 2, "name": "base", "type": "float", "default": 10000.0 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false,
+      "shape_rule": "AppendDim",
+      "review": true,
       "notes": "input holds positions [..., seq]. The output is [..., seq, dim]."
     },
     {
@@ -1352,8 +1355,8 @@
       "inputs": ["input", "weight"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false,
+      "shape_rule": "Embedding",
+      "review": true,
       "notes": "Embedding lookup: ids [...] with weight [vocab, d] give [..., d]."
     },
     {
@@ -1370,8 +1373,9 @@
       "inputs": ["tokens", "positions", "w_tok", "w_pos"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "TokPosEmbed",
+      "review": true,
+      "notes": "tokens and positions share one shape [...]. w_tok is [vocab, d] and w_pos is [positions, d]. The output is [..., d]."
     },
     {
       "name": "hfx3.embed_add_layernorm",
@@ -1380,8 +1384,9 @@
       "attrs": [
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "TokPosEmbed",
+      "review": true,
+      "notes": "Like tok_pos_embed, then layernorm over d with norm_w [d]."
     },
     {
       "name": "hfx3.embed_dropout",
@@ -1391,8 +1396,8 @@
         { "key": 1, "name": "p", "type": "float", "default": 0.5 },
         { "key": 2, "name": "seed", "type": "int", "default": 0 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Embedding",
+      "review": true
     },
     {
       "name": "hfx3.embed_layernorm",
@@ -1401,8 +1406,8 @@
       "attrs": [
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Embedding",
+      "review": true
     },
     {
       "name": "hfx3.ffn_relu",

@@ -14,6 +14,12 @@ namespace Helios.Tools.SchemaGen
             "Unspecified", "SameAsInput", "Broadcast", "MatMul", "Transpose",
             "Reshape", "Conv", "Linear", "Attention", "MatchInputs",
             "SameAsInput1", "Reduce", "Pool",
+            "None", "Declared",
+            "Flatten", "Squeeze", "Unsqueeze", "Permute", "Concat", "Stack", "Split", "Chunk", "Unstack",
+            "Pad", "Slice", "Narrow", "Tile", "ShapeVector", "Scalar", "ReduceAxis", "Dot", "Outer", "Diag",
+            "Trace", "GlobalPool", "Gather", "IndexSelect", "Select", "TopK", "DataDependent",
+            "Bilinear", "ConvPool", "GatedLinear", "LossElementwise", "LossClass", "AppendDim", "Embedding",
+            "TokPosEmbed", "Jacobian", "InputSquared", "Hessian",
         ];
 
         private static readonly Dictionary<string, string> AttrTypes = new(StringComparer.Ordinal)
@@ -118,6 +124,8 @@ namespace Helios.Tools.SchemaGen
 
             var shape = Str(op, "shape_rule", name);
             if (!ShapeRules.Contains(shape)) throw new SchemaException($"{name}: unknown shape_rule '{shape}'");
+            if ((shape == "None") != (outputs.Length == 0))
+                throw new SchemaException($"{name}: shape_rule None is for ops with no outputs, and only for them");
 
             var review = op.TryGetProperty("review", out var rv) && rv.GetBoolean();
 

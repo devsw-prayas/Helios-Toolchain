@@ -56,7 +56,7 @@
       "inputs": [],
       "outputs": [],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "None",
       "review": false
     },
     {
@@ -104,16 +104,17 @@
       "inputs": ["output", "input"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "Hessian",
+      "review": true,
+      "notes": "output must be rank 0. The result is [*input.shape, *input.shape]."
     },
     {
       "name": "hadx.jacobian",
       "inputs": ["output", "input"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false,
+      "shape_rule": "Jacobian",
+      "review": true,
       "notes": "The output is [*output.shape, *input.shape]."
     },
     {
@@ -137,8 +138,9 @@
       "inputs": ["output", "input"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false
+      "shape_rule": "InputSquared",
+      "review": true,
+      "notes": "The result is [*input.shape, *input.shape]."
     },
     {
       "name": "hadx.clip_by_value",
@@ -224,8 +226,8 @@
       "inputs": ["grad"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
-      "review": false,
+      "shape_rule": "Scalar",
+      "review": true,
       "notes": "The output is a bool rank-0 tensor."
     },
     {
@@ -246,7 +248,7 @@
       "inputs": ["loss"],
       "outputs": ["dst"],
       "attrs": [],
-      "shape_rule": "Unspecified",
+      "shape_rule": "SameAsInput",
       "review": true,
       "notes": "Semantics are unclear. Assumed to return the scaled loss."
     },
