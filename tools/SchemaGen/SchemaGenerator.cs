@@ -22,6 +22,36 @@ namespace Helios.Tools.SchemaGen
             "TokPosEmbed", "Jacobian", "InputSquared", "Hessian", "Expand",
         ];
 
+        private static readonly string[] DtypeClasses =
+        [
+            "None", "Declared", "Mma", "Reduce", "ReduceFloat", "Loss", "Elementwise", "ElementwiseFloat", "Compare",
+            "Logical", "Index", "Gather", "ShapeOnly", "FromAttr", "TopK", "Quantize", "Dequantize",
+        ];
+
+        private static readonly string[] DtypeRoles = ["Data", "Result", "Index", "Bool", "Mask", "Float", "Int", "Any"];
+
+        /// <summary>
+        /// Input names that carry the same dtype role in every op. A schema's <c>dtype_roles</c> overrides this; any
+        /// other input is Data, or Any in classes that do not read input dtypes.
+        /// </summary>
+        private static readonly Dictionary<string, string> RoleByInputName = new(StringComparer.Ordinal)
+        {
+            ["index"] = "Index", ["tokens"] = "Index", ["positions"] = "Index",
+            ["cond"] = "Bool", ["overflow"] = "Bool",
+            ["mask"] = "Mask",
+            ["bias"] = "Result", ["bias1"] = "Result", ["bias2"] = "Result", ["bias3"] = "Result",
+            ["bn_w"] = "Result", ["bn_b"] = "Result", ["gn_w"] = "Result", ["gn_b"] = "Result",
+            ["norm_w"] = "Result", ["norm_w1"] = "Result", ["norm_w2"] = "Result",
+            ["gamma"] = "Result", ["beta"] = "Result", ["residual"] = "Result",
+            ["running_mean"] = "Result", ["running_var"] = "Result",
+            ["lr"] = "Float", ["scale"] = "Float", ["scale_a"] = "Float", ["scale_b"] = "Float",
+            ["global_norm"] = "Float", ["slopes"] = "Float", ["output"] = "Float",
+            ["zero_point"] = "Int",
+            ["step"] = "Any", ["ref"] = "Any",
+        };
+
+        private static readonly HashSet<string> ClassesIgnoringInputs = new(StringComparer.Ordinal) { "None", "Declared", "FromAttr", "Index" };
+
         private static readonly Dictionary<string, string> AttrTypes = new(StringComparer.Ordinal)
         {
             ["int"] = "Int", ["float"] = "Float", ["ints"] = "Ints", ["floats"] = "Floats",
@@ -129,6 +159,29 @@ namespace Helios.Tools.SchemaGen
 
             var review = op.TryGetProperty("review", out var rv) && rv.GetBoolean();
 
+            var dtypeClass = Str(op, "dtype_class", name);
+            if (!DtypeClasses.Contains(dtypeClass)) throw new SchemaException($"{name}: unknown dtype_class '{dtypeClass}'");
+            if ((dtypeClass == "None") != (outputs.Length == 0))
+                throw new SchemaException($"{name}: dtype_class None is for ops with no outputs, and only for them");
+            var roles = new string[inputs.Count];
+            for (int i = 0; i < roles.Length; i++)
+                roles[i] = RoleByInputName.TryGetValue(inputs[i], out var byName) ? byName
+                    : ClassesIgnoringInputs.Contains(dtypeClass) ? "Any" : "Data";
+            if (op.TryGetProperty("dtype_roles", out var overrides))
+                foreach (var o in overrides.EnumerateObject())
+                {
+                    int i = inputs.IndexOf(o.Name);
+                    if (i < 0) throw new SchemaException($"{name}: dtype_roles names unknown input '{o.Name}'");
+                    var role = o.Value.GetString() ?? "";
+                    if (role.Length > 0) role = char.ToUpperInvariant(role[0]) + role[1..];
+                    if (!DtypeRoles.Contains(role)) throw new SchemaException($"{name}: unknown dtype role '{o.Value}'");
+                    roles[i] = role;
+                }
+            int dataInputs = roles.Count(r => r == "Data");
+            int needed = dtypeClass == "Mma" ? 2 : ClassesIgnoringInputs.Contains(dtypeClass) ? 0 : 1;
+            if (dataInputs < needed)
+                throw new SchemaException($"{name}: dtype_class {dtypeClass} needs {needed} data inputs, has {dataInputs}");
+
             var keys = new HashSet<int>();
             var attrNames = new HashSet<string>(StringComparer.Ordinal);
             var attrs = new List<string>();
@@ -160,7 +213,8 @@ namespace Helios.Tools.SchemaGen
             sb.Append(attrs.Count == 0
                 ? "                    [],\n"
                 : $"                    [\n{string.Join(",\n", attrs.Select(x => "                        " + x))},\n                    ],\n");
-            sb.Append($"                    ShapeRule.{shape}, {(review ? "true" : "false")}),\n");
+            sb.Append($"                    ShapeRule.{shape}, DtypeClass.{dtypeClass},\n");
+            sb.Append($"                    [{string.Join(", ", roles.Select(r => "DtypeRole." + r))}], {(review ? "true" : "false")}),\n");
             return sb.ToString();
         }
 

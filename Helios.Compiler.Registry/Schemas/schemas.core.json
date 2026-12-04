@@ -7,6 +7,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Declared",
+      "dtype_class": "Declared",
       "review": false
     },
     {
@@ -17,6 +18,7 @@
         { "key": 1, "name": "param_kind", "type": "int", "default": 0 }
       ],
       "shape_rule": "Declared",
+      "dtype_class": "Declared",
       "review": true,
       "notes": "param_kind encoding: 0 weight, 1 gradient, 2 momentum, 3 variance, 4 auxiliary."
     },
@@ -26,6 +28,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Declared",
+      "dtype_class": "Declared",
       "review": true,
       "notes": "There is no const_id operand. The data lives in the CONSTS pool via the tensor entry's const_off."
     },
@@ -35,6 +38,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ShapeOnly",
       "review": false
     },
     {
@@ -43,6 +47,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ShapeOnly",
       "review": false
     },
     {
@@ -51,6 +56,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ShapeOnly",
       "review": false
     },
     {
@@ -61,6 +67,7 @@
         { "key": 1, "name": "dtype", "type": "dtype", "required": true }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "FromAttr",
       "review": false
     },
     {
@@ -69,6 +76,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ShapeOnly",
       "review": false
     },
     {
@@ -79,6 +87,7 @@
         { "key": 1, "name": "shape", "type": "ints", "required": true }
       ],
       "shape_rule": "Reshape",
+      "dtype_class": "ShapeOnly",
       "review": false,
       "notes": "shape is an attribute, not an operand: shapes are static config."
     },
@@ -91,6 +100,7 @@
         { "key": 2, "name": "end_dim", "type": "int", "default": -1 }
       ],
       "shape_rule": "Flatten",
+      "dtype_class": "ShapeOnly",
       "review": true
     },
     {
@@ -101,6 +111,7 @@
         { "key": 1, "name": "shape", "type": "ints", "required": true }
       ],
       "shape_rule": "Expand",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "shape is an attr, not an operand. New dims are prepended, -1 keeps a dim, and an existing dim must be 1 or equal."
     },
@@ -110,6 +121,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput1",
+      "dtype_class": "ShapeOnly",
       "review": false
     },
     {
@@ -120,6 +132,7 @@
         { "key": 1, "name": "axes", "type": "ints", "default": [] }
       ],
       "shape_rule": "Squeeze",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "Empty axes squeezes every size-1 dim."
     },
@@ -131,6 +144,7 @@
         { "key": 1, "name": "axis", "type": "int", "required": true }
       ],
       "shape_rule": "Unsqueeze",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "axis is an attr, not an operand."
     },
@@ -143,6 +157,7 @@
         { "key": 2, "name": "dim1", "type": "int", "default": -1 }
       ],
       "shape_rule": "Transpose",
+      "dtype_class": "ShapeOnly",
       "review": false,
       "notes": "Swaps two dims, by default the last two. Arbitrary reorders use permute."
     },
@@ -154,6 +169,7 @@
         { "key": 1, "name": "perm", "type": "ints", "required": true }
       ],
       "shape_rule": "Permute",
+      "dtype_class": "ShapeOnly",
       "review": true
     },
     {
@@ -164,6 +180,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
       "shape_rule": "Concat",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "Variadic: at least 2 inputs."
     },
@@ -176,6 +193,7 @@
         { "key": 2, "name": "axis", "type": "int", "default": 0 }
       ],
       "shape_rule": "Split",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "Variadic outputs, one per entry in sizes."
     },
@@ -188,6 +206,7 @@
         { "key": 2, "name": "axis", "type": "int", "default": 0 }
       ],
       "shape_rule": "Chunk",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "Variadic outputs, one per chunk. The axis dim must divide evenly by chunks."
     },
@@ -201,6 +220,7 @@
         { "key": 3, "name": "value", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Pad",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "pads holds [before, after] pairs per dim: 2*rank entries, dim 0 first. mode: 0 constant, 1 reflect, 2 replicate. Reflect pads must be smaller than the dim."
     },
@@ -215,6 +235,7 @@
         { "key": 4, "name": "steps", "type": "ints", "default": [] }
       ],
       "shape_rule": "Slice",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "Empty axes means 0..len(starts)-1; empty steps means all 1. Negative indices count from the end, bounds clamp, and a step must not be 0."
     },
@@ -228,6 +249,7 @@
         { "key": 3, "name": "length", "type": "int", "required": true }
       ],
       "shape_rule": "Narrow",
+      "dtype_class": "ShapeOnly",
       "review": true
     },
     {
@@ -239,6 +261,7 @@
         { "key": 2, "name": "axes", "type": "ints", "default": [] }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ShapeOnly",
       "review": false
     },
     {
@@ -249,6 +272,7 @@
         { "key": 1, "name": "repeats", "type": "ints", "required": true }
       ],
       "shape_rule": "Tile",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "numpy tile semantics: shape and repeats are left-padded with 1s to equal rank, then multiplied."
     },
@@ -260,6 +284,7 @@
         { "key": 1, "name": "reps", "type": "ints", "required": true }
       ],
       "shape_rule": "Tile",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "numpy tile semantics: shape and reps are left-padded with 1s to equal rank, then multiplied."
     },
@@ -271,6 +296,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
       "shape_rule": "Stack",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "Variadic, at least 2 inputs."
     },
@@ -282,6 +308,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
       "shape_rule": "Unstack",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "Variadic outputs, one per slice along axis."
     },
@@ -291,6 +318,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "ShapeVector",
+      "dtype_class": "Index",
       "review": true,
       "notes": "Output is an int64 rank-1 tensor."
     },
@@ -302,6 +330,7 @@
         { "key": 1, "name": "axis", "type": "int", "required": true }
       ],
       "shape_rule": "Scalar",
+      "dtype_class": "Index",
       "review": true,
       "notes": "Size of one dim (int64 rank-0). The whole shape comes from the shape op."
     },
@@ -311,6 +340,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Scalar",
+      "dtype_class": "Index",
       "review": true
     },
     {
@@ -319,6 +349,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "ShapeVector",
+      "dtype_class": "Index",
       "review": true
     },
     {
@@ -327,6 +358,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Scalar",
+      "dtype_class": "Index",
       "review": true
     },
     {
@@ -335,6 +367,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -343,6 +376,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -351,6 +385,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -359,6 +394,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -367,6 +403,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -375,6 +412,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -383,6 +421,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -391,6 +430,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -399,6 +439,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -407,6 +448,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -415,6 +457,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -423,6 +466,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Elementwise",
       "review": false,
       "notes": "min and max are data operands (rank-0 or broadcastable tensors)."
     },
@@ -432,6 +476,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -440,6 +485,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -448,6 +494,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -456,6 +503,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -464,6 +512,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -472,6 +521,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -480,6 +530,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -488,6 +539,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -496,6 +548,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -504,6 +557,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -512,6 +566,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -520,6 +575,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -528,6 +584,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -536,6 +593,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -544,6 +602,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -552,6 +611,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -560,6 +620,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -568,6 +629,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -576,6 +638,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -586,6 +649,7 @@
         { "key": 1, "name": "negative_slope", "type": "float", "default": 0.01 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -596,6 +660,7 @@
         { "key": 1, "name": "alpha", "type": "float", "default": 1.0 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -604,6 +669,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -612,6 +678,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -622,6 +689,7 @@
         { "key": 1, "name": "approximate", "type": "int", "default": 0 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -630,6 +698,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -641,6 +710,7 @@
         { "key": 2, "name": "threshold", "type": "float", "default": 20.0 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -649,6 +719,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -657,6 +728,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -665,6 +737,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -673,6 +746,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Compare",
       "review": false
     },
     {
@@ -681,6 +755,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Compare",
       "review": false
     },
     {
@@ -689,6 +764,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Compare",
       "review": false
     },
     {
@@ -697,6 +773,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Compare",
       "review": false
     },
     {
@@ -705,6 +782,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Compare",
       "review": false
     },
     {
@@ -713,6 +791,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Compare",
       "review": false
     },
     {
@@ -721,6 +800,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Logical",
       "review": false
     },
     {
@@ -729,6 +809,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Logical",
       "review": false
     },
     {
@@ -737,6 +818,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Logical",
       "review": false
     },
     {
@@ -745,6 +827,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Logical",
       "review": false
     },
     {
@@ -756,6 +839,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "Reduce",
       "review": false,
       "notes": "Empty axes reduces every dim."
     },
@@ -768,6 +852,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -779,6 +864,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "ShapeOnly",
       "review": false
     },
     {
@@ -790,6 +876,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "ShapeOnly",
       "review": false
     },
     {
@@ -801,6 +888,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "Reduce",
       "review": false
     },
     {
@@ -812,6 +900,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "Reduce",
       "review": false
     },
     {
@@ -823,6 +912,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -834,6 +924,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "ReduceAxis",
+      "dtype_class": "Index",
       "review": true
     },
     {
@@ -845,6 +936,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "ReduceAxis",
+      "dtype_class": "Index",
       "review": true
     },
     {
@@ -853,6 +945,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Dot",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Both inputs are rank 1 with equal length. The output is rank 0."
     },
@@ -865,6 +958,7 @@
         { "key": 2, "name": "transpose_b", "type": "bool", "default": false }
       ],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false,
       "notes": "transpose_a/b fold a transpose of either operand into the matmul. Standalone transposes still use the transpose op."
     },
@@ -877,6 +971,7 @@
         { "key": 2, "name": "transpose_b", "type": "bool", "default": false }
       ],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false,
       "notes": "Same transpose flags as matmul."
     },
@@ -886,6 +981,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Outer",
+      "dtype_class": "Elementwise",
       "review": true
     },
     {
@@ -896,6 +992,7 @@
         { "key": 1, "name": "offset", "type": "int", "default": 0 }
       ],
       "shape_rule": "Diag",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "[n] gives an [n+|offset|, n+|offset|] matrix; [m, n] gives diagonal offset as a rank-1 tensor."
     },
@@ -905,6 +1002,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Trace",
+      "dtype_class": "Reduce",
       "review": true
     },
     {
@@ -918,6 +1016,7 @@
         { "key": 4, "name": "groups", "type": "int", "default": 1 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -931,6 +1030,7 @@
         { "key": 4, "name": "groups", "type": "int", "default": 1 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false,
       "notes": "NCHW input and OIHW weight. Optional bias, as hfx2.conv2d_bias implies. Padding is symmetric [h, w]."
     },
@@ -945,6 +1045,7 @@
         { "key": 4, "name": "groups", "type": "int", "default": 1 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -959,6 +1060,7 @@
         { "key": 5, "name": "output_padding", "type": "ints", "default": [0] }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -973,6 +1075,7 @@
         { "key": 5, "name": "output_padding", "type": "ints", "default": [0, 0] }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -987,6 +1090,7 @@
         { "key": 5, "name": "output_padding", "type": "ints", "default": [0, 0, 0] }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1000,6 +1104,7 @@
         { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
       ],
       "shape_rule": "Pool",
+      "dtype_class": "ShapeOnly",
       "review": false,
       "notes": "Empty stride means stride = kernel_size."
     },
@@ -1014,6 +1119,7 @@
         { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
       ],
       "shape_rule": "Pool",
+      "dtype_class": "ShapeOnly",
       "review": false
     },
     {
@@ -1027,6 +1133,7 @@
         { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
       ],
       "shape_rule": "Pool",
+      "dtype_class": "ShapeOnly",
       "review": false
     },
     {
@@ -1040,6 +1147,7 @@
         { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
       ],
       "shape_rule": "Pool",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -1053,6 +1161,7 @@
         { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
       ],
       "shape_rule": "Pool",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -1066,6 +1175,7 @@
         { "key": 4, "name": "ceil_mode", "type": "bool", "default": false }
       ],
       "shape_rule": "Pool",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -1074,6 +1184,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "GlobalPool",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "Global pool: spatial dims become 1."
     },
@@ -1083,6 +1194,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "GlobalPool",
+      "dtype_class": "ReduceFloat",
       "review": true,
       "notes": "Global pool: spatial dims become 1."
     },
@@ -1096,6 +1208,7 @@
         { "key": 3, "name": "training", "type": "bool", "default": false }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": true,
       "notes": "Takes running stats and affine params besides the input, as with layernorm."
     },
@@ -1108,6 +1221,7 @@
         { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": false,
       "notes": "Optional gamma/beta give the affine form without a separate mul/add. Normalizes dims [axis, rank)."
     },
@@ -1120,6 +1234,7 @@
         { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": true,
       "notes": "Optional affine params, as with layernorm."
     },
@@ -1131,6 +1246,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": true,
       "notes": "Optional affine params, as with layernorm."
     },
@@ -1143,6 +1259,7 @@
         { "key": 2, "name": "eps", "type": "float", "default": 1e-06 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": true,
       "notes": "Optional scale, with no shift."
     },
@@ -1154,6 +1271,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
       "shape_rule": "Gather",
+      "dtype_class": "Gather",
       "review": true,
       "notes": "Elementwise gather along axis. The output has the index's shape; index rank equals input rank."
     },
@@ -1165,6 +1283,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "The source values are input 3."
     },
@@ -1176,6 +1295,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
       "shape_rule": "IndexSelect",
+      "dtype_class": "Gather",
       "review": true,
       "notes": "index is rank 1 of length k; the axis dim becomes k."
     },
@@ -1185,6 +1305,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput1",
+      "dtype_class": "Gather",
       "review": true,
       "notes": "Indexes the flattened input. The output has the index's shape."
     },
@@ -1194,6 +1315,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ShapeOnly",
       "review": true,
       "notes": "The values are input 3."
     },
@@ -1203,6 +1325,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ShapeOnly",
       "review": false
     },
     {
@@ -1216,6 +1339,7 @@
         { "key": 4, "name": "sorted", "type": "bool", "default": true }
       ],
       "shape_rule": "TopK",
+      "dtype_class": "TopK",
       "review": true,
       "notes": "topk returns both values and indices."
     },
@@ -1228,6 +1352,7 @@
         { "key": 2, "name": "descending", "type": "bool", "default": false }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ShapeOnly",
       "review": false,
       "notes": "Values only. argsort gives the indices."
     },
@@ -1240,6 +1365,7 @@
         { "key": 2, "name": "descending", "type": "bool", "default": false }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Index",
       "review": false
     },
     {
@@ -1250,6 +1376,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": 0 }
       ],
       "shape_rule": "Select",
+      "dtype_class": "Gather",
       "review": true,
       "notes": "Selects along axis by a rank-0 index tensor, removing that dim."
     },
@@ -1261,6 +1388,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": -1 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -1271,6 +1399,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": -1 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -1279,7 +1408,8 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
-      "review": false,
+      "dtype_class": "ShapeOnly",
+      "review": true,
       "notes": "value is a rank-0 tensor."
     },
     {
@@ -1288,6 +1418,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "DataDependent",
+      "dtype_class": "Gather",
       "review": true,
       "notes": "The output length depends on the mask's data, so the output is rank 1 with a runtime length. Static shapes reject it; masked_fill or where give a fixed-size result."
     },
@@ -1302,6 +1433,7 @@
         { "key": 4, "name": "seed", "type": "int", "default": 0 }
       ],
       "shape_rule": "Reshape",
+      "dtype_class": "FromAttr",
       "review": true,
       "notes": "seed 0 means take it from the runtime RNG."
     },
@@ -1316,6 +1448,7 @@
         { "key": 4, "name": "seed", "type": "int", "default": 0 }
       ],
       "shape_rule": "Reshape",
+      "dtype_class": "FromAttr",
       "review": true,
       "notes": "seed 0 means take it from the runtime RNG."
     },
@@ -1328,6 +1461,7 @@
         { "key": 2, "name": "seed", "type": "int", "default": 0 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -1336,6 +1470,7 @@
       "outputs": [],
       "attrs": [],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": false
     },
     {
@@ -1346,6 +1481,7 @@
         { "key": 1, "name": "message", "type": "string", "default": "" }
       ],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": false
     },
     {
@@ -1356,6 +1492,7 @@
         { "key": 1, "name": "label", "type": "string", "default": "" }
       ],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": false
     },
     {
@@ -1366,6 +1503,7 @@
         { "key": 1, "name": "pattern_id", "type": "int", "required": true }
       ],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": false,
       "notes": "pattern_id is an attr, not an operand."
     },
@@ -1375,6 +1513,7 @@
       "outputs": [],
       "attrs": [],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": false
     }
   ]

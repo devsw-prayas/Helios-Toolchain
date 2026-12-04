@@ -7,6 +7,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -17,6 +18,7 @@
         { "key": 1, "name": "approximate", "type": "int", "default": 0 }
       ],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -25,6 +27,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -33,6 +36,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -41,6 +45,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -49,6 +54,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -57,6 +63,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -65,6 +72,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -73,6 +81,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -83,6 +92,7 @@
         { "key": 1, "name": "approximate", "type": "int", "default": 0 }
       ],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -91,6 +101,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -99,6 +110,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -107,6 +119,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -117,6 +130,7 @@
         { "key": 1, "name": "approximate", "type": "int", "default": 0 }
       ],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -125,6 +139,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -133,6 +148,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -141,6 +157,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -149,6 +166,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -157,6 +175,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -167,6 +186,7 @@
         { "key": 1, "name": "approximate", "type": "int", "default": 0 }
       ],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -175,6 +195,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -183,6 +204,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -191,6 +213,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -199,6 +222,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": true,
       "notes": "Inputs are a, min and max with no addend. What gets added is unclear."
     },
@@ -208,6 +232,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -216,6 +241,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -224,6 +250,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -232,6 +259,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "Elementwise",
       "review": false
     },
     {
@@ -240,6 +268,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -248,7 +277,8 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
-      "review": false
+      "dtype_class": "ElementwiseFloat",
+      "review": true
     },
     {
       "name": "hfx1.exp_add",
@@ -256,6 +286,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -264,6 +295,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -272,6 +304,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -282,6 +315,7 @@
         { "key": 1, "name": "approximate", "type": "int", "default": 0 }
       ],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": false,
       "notes": "weight is [out, in], so this computes gelu(input @ weight^T + bias). approximate: 0 = exact erf, 1 = tanh."
     },
@@ -291,6 +325,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -299,6 +334,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -307,6 +343,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -318,6 +355,7 @@
         { "key": 2, "name": "seed", "type": "int", "default": 0 }
       ],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -328,6 +366,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "There are no norm scale or shift inputs, so the norm is unscaled."
     },
@@ -339,6 +378,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "There are no norm scale or shift inputs, so the norm is unscaled."
     },
@@ -348,6 +388,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Bilinear",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Computes x1^T W x2. The output is [..., out]."
     },
@@ -357,6 +398,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -365,6 +407,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -375,6 +418,7 @@
         { "key": 1, "name": "approximate", "type": "int", "default": 0 }
       ],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -383,6 +427,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -391,6 +436,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -399,6 +445,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -407,6 +454,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -417,6 +465,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": -1 }
       ],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -427,6 +476,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": -1 }
       ],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -435,6 +485,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -445,6 +496,7 @@
         { "key": 1, "name": "axis", "type": "int", "default": -1 }
       ],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -458,6 +510,7 @@
         { "key": 4, "name": "groups", "type": "int", "default": 1 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -471,6 +524,7 @@
         { "key": 4, "name": "groups", "type": "int", "default": 1 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -485,6 +539,7 @@
         { "key": 5, "name": "approximate", "type": "int", "default": 0 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -498,6 +553,7 @@
         { "key": 4, "name": "groups", "type": "int", "default": 1 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -511,6 +567,7 @@
         { "key": 4, "name": "groups", "type": "int", "default": 1 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -525,6 +582,7 @@
         { "key": 5, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -540,6 +598,7 @@
         { "key": 5, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -556,6 +615,7 @@
         { "key": 6, "name": "negative_slope", "type": "float", "default": 0.01 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -571,6 +631,7 @@
         { "key": 5, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -585,6 +646,7 @@
         { "key": 4, "name": "groups", "type": "int", "default": 1 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -598,6 +660,7 @@
         { "key": 4, "name": "groups", "type": "int", "default": 1 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -611,6 +674,7 @@
         { "key": 4, "name": "groups", "type": "int", "default": 1 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -625,6 +689,7 @@
         { "key": 5, "name": "approximate", "type": "int", "default": 0 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -639,6 +704,7 @@
         { "key": 5, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -654,6 +720,7 @@
         { "key": 5, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -668,6 +735,7 @@
         { "key": 4, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "groups is implied (= channels). Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -682,6 +750,7 @@
         { "key": 4, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "groups is implied (= channels). Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -695,6 +764,7 @@
         { "key": 3, "name": "dilation", "type": "ints", "default": [1, 1] }
       ],
       "shape_rule": "Conv",
+      "dtype_class": "Mma",
       "review": false,
       "notes": "Depthwise conv, then a 1x1 pointwise conv. stride/padding/dilation apply to the depthwise step."
     },
@@ -706,6 +776,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -716,6 +787,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -726,6 +798,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-06 }
       ],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -736,6 +809,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-06 }
       ],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -746,6 +820,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": true,
       "notes": "Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -758,6 +833,7 @@
         { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -768,6 +844,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Broadcast",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -778,6 +855,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-06 }
       ],
       "shape_rule": "Broadcast",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -786,6 +864,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -797,6 +876,7 @@
         { "key": 2, "name": "seed", "type": "int", "default": 0 }
       ],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -807,6 +887,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": true,
       "notes": "Which norm (layer or rms) is unspecified. Assumed to be layernorm."
     },
@@ -818,6 +899,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Which norm (layer or rms) is unspecified. Assumed to be layernorm."
     },
@@ -834,6 +916,7 @@
         { "key": 6, "name": "pool_stride", "type": "ints", "default": [] }
       ],
       "shape_rule": "ConvPool",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Pool params are prefixed pool_ to keep them apart from the conv's."
     },
@@ -850,6 +933,7 @@
         { "key": 6, "name": "pool_stride", "type": "ints", "default": [] }
       ],
       "shape_rule": "ConvPool",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Pool params are prefixed pool_ to keep them apart from the conv's."
     },
@@ -867,6 +951,7 @@
         { "key": 7, "name": "pool_stride", "type": "ints", "default": [] }
       ],
       "shape_rule": "ConvPool",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Pool params are prefixed pool_. Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -884,6 +969,7 @@
         { "key": 7, "name": "pool_stride", "type": "ints", "default": [] }
       ],
       "shape_rule": "ConvPool",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Pool params are prefixed pool_. Only bn_w and bn_b are inputs. Inference also needs running mean and var, unless they are folded into bn_w/bn_b beforehand."
     },
@@ -896,6 +982,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -907,6 +994,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -918,6 +1006,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "Reduce",
       "review": false
     },
     {
@@ -929,6 +1018,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -940,6 +1030,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -951,6 +1042,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -962,6 +1054,7 @@
         { "key": 2, "name": "keepdims", "type": "bool", "default": false }
       ],
       "shape_rule": "Reduce",
+      "dtype_class": "Reduce",
       "review": false
     },
     {
@@ -970,6 +1063,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Broadcast",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -978,6 +1072,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "GatedLinear",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "weight is [2*hidden, in]. The output is act(x W_a^T) * (x W_b^T) with shape [..., hidden]."
     },
@@ -987,6 +1082,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "GatedLinear",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "weight is [2*hidden, in]. The output is act(x W_a^T) * (x W_b^T) with shape [..., hidden]."
     },
@@ -996,6 +1092,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "GatedLinear",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "weight is [2*hidden, in]. The output is act(x W_a^T) * (x W_b^T) with shape [..., hidden]."
     },
@@ -1005,6 +1102,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "GatedLinear",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "weight is [2*hidden, in] and bias is [2*hidden]. The output is act(x W_a^T + b_a) * (x W_b^T + b_b) with shape [..., hidden]. There is no down-projection: that would need a second weight."
     },
@@ -1014,6 +1112,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "GatedLinear",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "weight is [2*hidden, in] and bias is [2*hidden]. The output is act(x W_a^T + b_a) * (x W_b^T + b_b) with shape [..., hidden]. There is no down-projection: that would need a second weight."
     },
@@ -1023,6 +1122,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "GatedLinear",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "weight is [2*hidden, in] and bias is [2*hidden]. The output is act(x W_a^T + b_a) * (x W_b^T + b_b) with shape [..., hidden]. There is no down-projection: that would need a second weight."
     },
@@ -1034,6 +1134,8 @@
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
       "shape_rule": "LossClass",
+      "dtype_class": "Loss",
+      "dtype_roles": {"targets": "index"},
       "review": true,
       "notes": "Logits are [N, C, ...] and targets are class indices [N, ...]. reduction: 0 none, 1 mean, 2 sum."
     },
@@ -1045,6 +1147,8 @@
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
       "shape_rule": "LossClass",
+      "dtype_class": "Loss",
+      "dtype_roles": {"targets": "index"},
       "review": true,
       "notes": "Logits are [N, C, ...] and targets are class indices [N, ...]. reduction: 0 none, 1 mean, 2 sum."
     },
@@ -1056,6 +1160,8 @@
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
       "shape_rule": "LossClass",
+      "dtype_class": "Loss",
+      "dtype_roles": {"targets": "index"},
       "review": true,
       "notes": "Logits are [N, C, ...] and targets are class indices [N, ...]. reduction: 0 none, 1 mean, 2 sum."
     },
@@ -1067,6 +1173,7 @@
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
       "shape_rule": "LossElementwise",
+      "dtype_class": "Loss",
       "review": true
     },
     {
@@ -1077,6 +1184,7 @@
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
       "shape_rule": "LossElementwise",
+      "dtype_class": "Loss",
       "review": true
     },
     {
@@ -1087,6 +1195,7 @@
         { "key": 1, "name": "reduction", "type": "int", "default": 1 }
       ],
       "shape_rule": "LossElementwise",
+      "dtype_class": "Loss",
       "review": true
     },
     {
@@ -1098,6 +1207,7 @@
         { "key": 2, "name": "delta", "type": "float", "default": 1.0 }
       ],
       "shape_rule": "LossElementwise",
+      "dtype_class": "Loss",
       "review": true
     },
     {
@@ -1109,6 +1219,7 @@
         { "key": 2, "name": "log_target", "type": "bool", "default": false }
       ],
       "shape_rule": "LossElementwise",
+      "dtype_class": "Loss",
       "review": true
     },
     {
@@ -1121,6 +1232,7 @@
         { "key": 3, "name": "alpha", "type": "float", "default": 0.25 }
       ],
       "shape_rule": "LossElementwise",
+      "dtype_class": "Loss",
       "review": true,
       "notes": "Sigmoid focal loss: logits and targets share one shape. reduction: 0 none, 1 mean, 2 sum."
     },
@@ -1132,7 +1244,8 @@
         { "key": 1, "name": "axis", "type": "int", "default": 1 }
       ],
       "shape_rule": "SameAsInput",
-      "review": false,
+      "dtype_class": "Quantize",
+      "review": true,
       "notes": "A rank-0 scale means per-tensor. Otherwise it is per-channel along axis."
     },
     {
@@ -1143,7 +1256,8 @@
         { "key": 1, "name": "axis", "type": "int", "default": 1 }
       ],
       "shape_rule": "SameAsInput",
-      "review": false
+      "dtype_class": "Dequantize",
+      "review": true
     },
     {
       "name": "hfx2.quantized_matmul",
@@ -1151,6 +1265,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "MatMul",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Symmetric (no zero points)."
     },
@@ -1165,7 +1280,8 @@
         { "key": 4, "name": "groups", "type": "int", "default": 1 }
       ],
       "shape_rule": "Conv",
-      "review": false
+      "dtype_class": "Mma",
+      "review": true
     },
     {
       "name": "hfx2.int8_linear",
@@ -1173,7 +1289,8 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Linear",
-      "review": false
+      "dtype_class": "Mma",
+      "review": true
     },
     {
       "name": "hfx2.int4_linear",
@@ -1183,6 +1300,7 @@
         { "key": 1, "name": "group_size", "type": "int", "default": 128 }
       ],
       "shape_rule": "Linear",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Grouped int4 weights. The default group_size of 128 is a guess."
     },
@@ -1194,6 +1312,7 @@
         { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1204,6 +1323,7 @@
         { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1214,6 +1334,7 @@
         { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1224,6 +1345,7 @@
         { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": false,
       "notes": "scale 0.0 means 1/sqrt(d_head). There is no causal or mask attr because flash_attn_causal and flash_attn_masked are separate opcodes. Layout is [batch, heads, seq, d_head]."
     },
@@ -1235,6 +1357,7 @@
         { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1245,6 +1368,7 @@
         { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1255,6 +1379,7 @@
         { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "kv is k and v packed into one tensor. The packing axis is unspecified."
     },
@@ -1267,6 +1392,7 @@
         { "key": 2, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Takes unprojected q/k/v with the projection weights. The output has q's shape."
     },
@@ -1278,6 +1404,7 @@
         { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": false,
       "notes": "The KV head count comes from k's shape."
     },
@@ -1289,6 +1416,7 @@
         { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1299,6 +1427,7 @@
         { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1309,6 +1438,7 @@
         { "key": 1, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1320,6 +1450,7 @@
         { "key": 2, "name": "scale", "type": "float", "default": 0.0 }
       ],
       "shape_rule": "Attention",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1328,6 +1459,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -1336,6 +1468,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ElementwiseFloat",
       "review": false
     },
     {
@@ -1347,6 +1480,7 @@
         { "key": 2, "name": "base", "type": "float", "default": 10000.0 }
       ],
       "shape_rule": "AppendDim",
+      "dtype_class": "FromAttr",
       "review": true,
       "notes": "input holds positions [..., seq]. The output is [..., seq, dim]."
     },
@@ -1356,6 +1490,8 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "Embedding",
+      "dtype_class": "Gather",
+      "dtype_roles": {"input": "index"},
       "review": true,
       "notes": "Embedding lookup: ids [...] with weight [vocab, d] give [..., d]."
     },
@@ -1365,6 +1501,7 @@
       "outputs": ["q_out", "k_out"],
       "attrs": [],
       "shape_rule": "MatchInputs",
+      "dtype_class": "ElementwiseFloat",
       "review": true,
       "notes": "rope rotates both q and k, so there are 2 outputs."
     },
@@ -1374,6 +1511,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "TokPosEmbed",
+      "dtype_class": "Gather",
       "review": true,
       "notes": "tokens and positions share one shape [...]. w_tok is [vocab, d] and w_pos is [positions, d]. The output is [..., d]."
     },
@@ -1385,6 +1523,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "TokPosEmbed",
+      "dtype_class": "Gather",
       "review": true,
       "notes": "Like tok_pos_embed, then layernorm over d with norm_w [d]."
     },
@@ -1397,6 +1536,8 @@
         { "key": 2, "name": "seed", "type": "int", "default": 0 }
       ],
       "shape_rule": "Embedding",
+      "dtype_class": "Gather",
+      "dtype_roles": {"input": "index"},
       "review": true
     },
     {
@@ -1407,6 +1548,8 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "Embedding",
+      "dtype_class": "Gather",
+      "dtype_roles": {"input": "index"},
       "review": true
     },
     {
@@ -1415,6 +1558,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1425,6 +1569,7 @@
         { "key": 1, "name": "approximate", "type": "int", "default": 0 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1433,6 +1578,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1441,6 +1587,7 @@
       "outputs": ["dst"],
       "attrs": [],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1451,6 +1598,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1461,6 +1609,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1472,6 +1621,7 @@
         { "key": 2, "name": "seed", "type": "int", "default": 0 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1483,6 +1633,7 @@
         { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is not defined yet."
     },
@@ -1495,6 +1646,7 @@
         { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "q, k and v here are projection weights, not activations."
     },
@@ -1507,6 +1659,7 @@
         { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "q, k and v here are projection weights, not activations."
     },
@@ -1519,6 +1672,7 @@
         { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is not defined yet."
     },
@@ -1531,6 +1685,7 @@
         { "key": 2, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": true,
       "notes": "Packed weight tensors (attn_w, ffn_w). Their packing layout is not defined yet. There is no encoder-memory input for the cross-attention yet."
     },
@@ -1542,6 +1697,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "Mma",
       "review": false
     },
     {
@@ -1552,6 +1708,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": false
     },
     {
@@ -1562,6 +1719,7 @@
         { "key": 1, "name": "eps", "type": "float", "default": 1e-05 }
       ],
       "shape_rule": "SameAsInput",
+      "dtype_class": "ReduceFloat",
       "review": false
     }
   ]

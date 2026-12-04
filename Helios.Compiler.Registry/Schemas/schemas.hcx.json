@@ -9,6 +9,7 @@
         { "key": 1, "name": "trip_count", "type": "int", "required": true }
       ],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": true,
       "notes": "A minimal structured-region marker draft. Loop indexing is not defined yet."
     },
@@ -18,6 +19,7 @@
       "outputs": [],
       "attrs": [],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": true,
       "notes": "A minimal structured-region marker draft. Loop indexing is not defined yet."
     },
@@ -27,6 +29,7 @@
       "outputs": [],
       "attrs": [],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": true,
       "notes": "A minimal structured-region marker draft. Loop indexing is not defined yet. Bounded by #pragma loop_depth (H-0300-0024)."
     },
@@ -36,6 +39,7 @@
       "outputs": [],
       "attrs": [],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": true,
       "notes": "A minimal structured-region marker draft. Loop indexing is not defined yet."
     },
@@ -45,6 +49,7 @@
       "outputs": [],
       "attrs": [],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": true,
       "notes": "A minimal structured-region marker draft. Loop indexing is not defined yet."
     },
@@ -54,6 +59,7 @@
       "outputs": [],
       "attrs": [],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": true,
       "notes": "A minimal structured-region marker draft. Loop indexing is not defined yet."
     },
@@ -63,6 +69,7 @@
       "outputs": [],
       "attrs": [],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": true,
       "notes": "A minimal structured-region marker draft. Loop indexing is not defined yet."
     },
@@ -72,6 +79,7 @@
       "outputs": [],
       "attrs": [],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": true,
       "notes": "A minimal structured-region marker draft. Loop indexing is not defined yet. At most 512 cases (H-0300-0028)."
     },
@@ -83,6 +91,7 @@
         { "key": 1, "name": "case", "type": "int", "required": true }
       ],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": true,
       "notes": "A minimal structured-region marker draft. Loop indexing is not defined yet."
     },
@@ -92,6 +101,7 @@
       "outputs": [],
       "attrs": [],
       "shape_rule": "None",
+      "dtype_class": "None",
       "review": true,
       "notes": "A minimal structured-region marker draft. Loop indexing is not defined yet."
     }

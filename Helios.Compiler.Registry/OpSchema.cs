@@ -147,6 +147,8 @@ namespace Helios.Compiler.Registry
     /// <param name="MaxInputs"><see cref="Variadic"/> when the last input repeats.</param>
     /// <param name="Outputs">Output names in operand order. Outputs come first in the OPERANDS pool. Empty for markers.</param>
     /// <param name="MaxOutputs"><see cref="Variadic"/> when the last output repeats (split, chunk, unstack).</param>
+    /// <param name="Dtype">How output dtypes follow from input dtypes.</param>
+    /// <param name="InputRoles">The dtype role of each input, aligned with <paramref name="Inputs"/>.</param>
     /// <param name="Review">True when the schema is a draft awaiting human review.</param>
     public sealed record OpSchema(
         string Name,
@@ -159,6 +161,8 @@ namespace Helios.Compiler.Registry
         int MaxOutputs,
         AttrSpec[] Attrs,
         ShapeRule Shape,
+        DtypeClass Dtype,
+        DtypeRole[] InputRoles,
         bool Review)
     {
         public const int Variadic = ushort.MaxValue;
