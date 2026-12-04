@@ -2,6 +2,24 @@
 
 namespace Helios.Compiler.Registry
 {
+    /// <summary>Tensor element types. The byte value is the dtype id written to the .hlx image.</summary>
+    public enum Dtype : byte
+    {
+        Float32 = 0x00,
+        Float16 = 0x01,
+        BFloat16 = 0x02,
+        Float64 = 0x03,
+        Int8 = 0x04,
+        Int16 = 0x05,
+        Int32 = 0x06,
+        Int64 = 0x07,
+        Tf32 = 0x08,
+        Bool = 0x09,
+        UInt8 = 0x0a,
+        Float8E4M3 = 0x0b,
+        Float8E5M2 = 0x0c,
+    }
+
     public static class DtypeRegistry
     {
         public static readonly FrozenDictionary<string, byte> DTypeRegistry;
