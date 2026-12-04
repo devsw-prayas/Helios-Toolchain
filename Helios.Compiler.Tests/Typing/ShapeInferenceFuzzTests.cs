@@ -1,8 +1,8 @@
 using System.Collections.Immutable;
 using Helios.Compiler.Registry;
-using Helios.Compiler.Shapes;
+using Helios.Compiler.Typing;
 
-namespace Helios.Compiler.Tests.Shapes
+namespace Helios.Compiler.Tests.Typing
 {
     /// <summary>
     /// Every op, random shapes and random attribute values: inference returns outputs or an error, never throws, and

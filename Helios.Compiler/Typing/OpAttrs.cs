@@ -1,6 +1,6 @@
 using Helios.Compiler.Registry;
 
-namespace Helios.Compiler.Shapes
+namespace Helios.Compiler.Typing
 {
     /// <summary>
     /// The folded attribute values of one op use. <c>values</c> is aligned with <see cref="OpSchema.Attrs"/>; a null

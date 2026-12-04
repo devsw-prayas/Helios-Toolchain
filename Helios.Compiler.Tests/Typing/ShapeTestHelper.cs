@@ -1,8 +1,8 @@
 using System.Collections.Immutable;
 using Helios.Compiler.Registry;
-using Helios.Compiler.Shapes;
+using Helios.Compiler.Typing;
 
-namespace Helios.Compiler.Tests.Shapes
+namespace Helios.Compiler.Tests.Typing
 {
     /// <summary>Runs shape inference on a registry op with shapes given as arrays and attributes given by name.</summary>
     internal static class ShapeTestHelper
@@ -19,7 +19,7 @@ namespace Helios.Compiler.Tests.Shapes
             return new OpAttrs(op, values);
         }
 
-        public static ShapeError? Run(string opName, long[][] inputs, out List<ImmutableArray<long>> outputs, params (string, AttrValue)[] attrs)
+        public static TypeCheckError? Run(string opName, long[][] inputs, out List<ImmutableArray<long>> outputs, params (string, AttrValue)[] attrs)
         {
             var op = OpSchemaRegistry.Schemas[opName];
             var shapes = inputs.Select(ImmutableArray.Create).ToArray();
@@ -45,7 +45,7 @@ namespace Helios.Compiler.Tests.Shapes
         }
 
         /// <summary>Asserts the inference fails with <paramref name="code"/> and returns the error.</summary>
-        public static ShapeError Fails(string code, string opName, long[][] inputs, params (string, AttrValue)[] attrs)
+        public static TypeCheckError Fails(string code, string opName, long[][] inputs, params (string, AttrValue)[] attrs)
         {
             var e = Run(opName, inputs, out var outs, attrs);
             Assert.NotNull(e);

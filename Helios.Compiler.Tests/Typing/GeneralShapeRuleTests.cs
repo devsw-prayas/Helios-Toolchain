@@ -1,8 +1,8 @@
 using Helios.Compiler.Registry;
-using Helios.Compiler.Shapes;
-using static Helios.Compiler.Tests.Shapes.ShapeTestHelper;
+using Helios.Compiler.Typing;
+using static Helios.Compiler.Tests.Typing.ShapeTestHelper;
 
-namespace Helios.Compiler.Tests.Shapes
+namespace Helios.Compiler.Tests.Typing
 {
     public class GeneralShapeRuleTests
     {

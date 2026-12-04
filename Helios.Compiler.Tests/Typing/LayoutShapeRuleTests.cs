@@ -1,6 +1,6 @@
-using static Helios.Compiler.Tests.Shapes.ShapeTestHelper;
+using static Helios.Compiler.Tests.Typing.ShapeTestHelper;
 
-namespace Helios.Compiler.Tests.Shapes
+namespace Helios.Compiler.Tests.Typing
 {
     public class LayoutShapeRuleTests
     {

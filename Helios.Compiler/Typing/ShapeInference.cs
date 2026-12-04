@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using Helios.Compiler.Registry;
 using Shape = System.Collections.Immutable.ImmutableArray<long>;
 
-namespace Helios.Compiler.Shapes
+namespace Helios.Compiler.Typing
 {
     /// <summary>
     /// Derives an op's output shapes from its input shapes and folded attributes, following the op's
@@ -20,17 +20,17 @@ namespace Helios.Compiler.Shapes
         /// </summary>
         /// <exception cref="InvalidOperationException">The rule is <see cref="ShapeRule.Declared"/> or
         /// <see cref="ShapeRule.Unspecified"/>, which have no inference.</exception>
-        public static ShapeError? Infer(OpSchema op, ReadOnlySpan<Shape> inputs, OpAttrs attrs, List<Shape> outputs)
+        public static TypeCheckError? Infer(OpSchema op, ReadOnlySpan<Shape> inputs, OpAttrs attrs, List<Shape> outputs)
         {
             outputs.Clear();
-            ShapeError? error;
+            TypeCheckError? error;
             try
             {
                 error = Dispatch(op, inputs, attrs, outputs);
             }
             catch (OverflowException)
             {
-                error = ShapeError.Invalid(-1, "the output size does not fit in 64 bits");
+                error = TypeCheckError.Invalid(-1, "the output size does not fit in 64 bits");
             }
             if (error is not null)
             {
@@ -43,12 +43,12 @@ namespace Helios.Compiler.Shapes
                     if (d < 1)
                     {
                         outputs.Clear();
-                        return ShapeError.Invalid(-1, $"the output shape {ShapeText.Format(s)} has a dim that is not positive");
+                        return TypeCheckError.Invalid(-1, $"the output shape {ShapeText.Format(s)} has a dim that is not positive");
                     }
             return null;
         }
 
-        private static ShapeError? Dispatch(OpSchema op, ReadOnlySpan<Shape> x, OpAttrs a, List<Shape> o)
+        private static TypeCheckError? Dispatch(OpSchema op, ReadOnlySpan<Shape> x, OpAttrs a, List<Shape> o)
         {
             switch (op.Shape)
             {
@@ -96,7 +96,7 @@ namespace Helios.Compiler.Shapes
                 case ShapeRule.Select: return Select(x, a, o);
                 case ShapeRule.TopK: return TopK(x[0], a, o);
                 case ShapeRule.DataDependent:
-                    return new ShapeError(ShapeError.DataDependent, -1, null,
+                    return new TypeCheckError(TypeCheckError.DataDependent, -1, null,
                         $"the length of {op.Name}'s output depends on the input data");
 
                 case ShapeRule.Bilinear: return Bilinear(x, o);
@@ -110,7 +110,7 @@ namespace Helios.Compiler.Shapes
                 case ShapeRule.Jacobian: o.Add(Join(x[0].AsSpan(), x[1].AsSpan())); return null;
                 case ShapeRule.InputSquared: o.Add(Join(x[1].AsSpan(), x[1].AsSpan())); return null;
                 case ShapeRule.Hessian:
-                    if (x[0].Length != 0) return ShapeError.Rank(0, $"hessian needs a rank-0 output, got {ShapeText.Format(x[0])}");
+                    if (x[0].Length != 0) return TypeCheckError.Rank(0, $"hessian needs a rank-0 output, got {ShapeText.Format(x[0])}");
                     o.Add(Join(x[1].AsSpan(), x[1].AsSpan()));
                     return null;
 
@@ -189,40 +189,40 @@ namespace Helios.Compiler.Shapes
 
         // ── General rules ─────────────────────────────────────────────
 
-        private static ShapeError? Broadcast(ReadOnlySpan<Shape> x, List<Shape> o)
+        private static TypeCheckError? Broadcast(ReadOnlySpan<Shape> x, List<Shape> o)
         {
             var acc = x[0];
             for (int i = 1; i < x.Length; i++)
             {
                 if (!TryBroadcast(acc.AsSpan(), x[i].AsSpan(), out var next))
-                    return ShapeError.Mismatch(i, $"{F(x[i])} does not broadcast with {F(acc)}");
+                    return TypeCheckError.Mismatch(i, $"{F(x[i])} does not broadcast with {F(acc)}");
                 acc = next;
             }
             o.Add(acc);
             return null;
         }
 
-        private static ShapeError? MatMul(ReadOnlySpan<Shape> x, OpAttrs a, List<Shape> o)
+        private static TypeCheckError? MatMul(ReadOnlySpan<Shape> x, OpAttrs a, List<Shape> o)
         {
             Shape l = x[0], r = x[1];
-            if (l.Length < 2) return ShapeError.Rank(0, $"matmul needs rank 2 or more, got {F(l)}");
-            if (r.Length < 2) return ShapeError.Rank(1, $"matmul needs rank 2 or more, got {F(r)}");
+            if (l.Length < 2) return TypeCheckError.Rank(0, $"matmul needs rank 2 or more, got {F(l)}");
+            if (r.Length < 2) return TypeCheckError.Rank(1, $"matmul needs rank 2 or more, got {F(r)}");
             bool ta = a.Has("transpose_a") && a.Bool("transpose_a");
             bool tb = a.Has("transpose_b") && a.Bool("transpose_b");
             long m = ta ? l[^1] : l[^2], k1 = ta ? l[^2] : l[^1];
             long k2 = tb ? r[^1] : r[^2], n = tb ? r[^2] : r[^1];
-            if (k1 != k2) return ShapeError.Mismatch(1, $"inner dims differ: {F(l)} has {k1}, {F(r)} has {k2}");
+            if (k1 != k2) return TypeCheckError.Mismatch(1, $"inner dims differ: {F(l)} has {k1}, {F(r)} has {k2}");
             if (!TryBroadcast(l.AsSpan()[..^2], r.AsSpan()[..^2], out var batch))
-                return ShapeError.Mismatch(1, $"batch dims of {F(l)} and {F(r)} do not broadcast");
+                return TypeCheckError.Mismatch(1, $"batch dims of {F(l)} and {F(r)} do not broadcast");
             o.Add(Join(batch.AsSpan(), [m, n]));
             return null;
         }
 
-        private static ShapeError? Transpose(Shape s, OpAttrs a, List<Shape> o)
+        private static TypeCheckError? Transpose(Shape s, OpAttrs a, List<Shape> o)
         {
             long d0 = a.Int("dim0"), d1 = a.Int("dim1");
-            if (!Axis(d0, s.Length, out int i)) return ShapeError.Axis("dim0", d0, s.Length);
-            if (!Axis(d1, s.Length, out int j)) return ShapeError.Axis("dim1", d1, s.Length);
+            if (!Axis(d0, s.Length, out int i)) return TypeCheckError.Axis("dim0", d0, s.Length);
+            if (!Axis(d1, s.Length, out int j)) return TypeCheckError.Axis("dim1", d1, s.Length);
             var r = s.ToArray();
             (r[i], r[j]) = (r[j], r[i]);
             o.Add(ImmutableArray.Create(r));
@@ -230,13 +230,13 @@ namespace Helios.Compiler.Shapes
         }
 
         /// <summary>Reshape keeps numel and allows one -1. With no input (random_*), <c>shape</c> is the shape.</summary>
-        private static ShapeError? Reshape(ReadOnlySpan<Shape> x, OpAttrs a, List<Shape> o)
+        private static TypeCheckError? Reshape(ReadOnlySpan<Shape> x, OpAttrs a, List<Shape> o)
         {
             var target = a.Ints("shape");
             if (x.Length == 0)
             {
                 foreach (var d in target)
-                    if (d < 1) return ShapeError.Attribute("shape", $"shape {ShapeText.Format(target)} must have positive dims");
+                    if (d < 1) return TypeCheckError.Attribute("shape", $"shape {ShapeText.Format(target)} must have positive dims");
                 o.Add(ImmutableArray.Create(target.ToArray()));
                 return null;
             }
@@ -250,30 +250,30 @@ namespace Helios.Compiler.Shapes
             {
                 if (target[i] == -1)
                 {
-                    if (infer >= 0) return ShapeError.Attribute("shape", "shape has more than one -1");
+                    if (infer >= 0) return TypeCheckError.Attribute("shape", "shape has more than one -1");
                     infer = i;
                 }
-                else if (target[i] < 1) return ShapeError.Attribute("shape", $"shape {ShapeText.Format(target)} has a dim that is not positive");
+                else if (target[i] < 1) return TypeCheckError.Attribute("shape", $"shape {ShapeText.Format(target)} has a dim that is not positive");
                 else known = checked(known * target[i]);
             }
             var r = target.ToArray();
             if (infer >= 0)
             {
                 if (numel % known != 0)
-                    return ShapeError.Invalid(0, $"{F(s)} has {numel} elements, which do not fit shape {ShapeText.Format(target)}");
+                    return TypeCheckError.Invalid(0, $"{F(s)} has {numel} elements, which do not fit shape {ShapeText.Format(target)}");
                 r[infer] = numel / known;
             }
             else if (known != numel)
-                return ShapeError.Invalid(0, $"{F(s)} has {numel} elements but shape {ShapeText.Format(target)} has {known}");
+                return TypeCheckError.Invalid(0, $"{F(s)} has {numel} elements but shape {ShapeText.Format(target)} has {known}");
             o.Add(ImmutableArray.Create(r));
             return null;
         }
 
-        private static ShapeError? Expand(Shape s, OpAttrs a, List<Shape> o)
+        private static TypeCheckError? Expand(Shape s, OpAttrs a, List<Shape> o)
         {
             var target = a.Ints("shape");
             if (target.Length < s.Length)
-                return ShapeError.Attribute("shape", $"shape {ShapeText.Format(target)} has fewer dims than {F(s)}");
+                return TypeCheckError.Attribute("shape", $"shape {ShapeText.Format(target)} has fewer dims than {F(s)}");
             int lead = target.Length - s.Length;
             var r = new long[target.Length];
             for (int i = 0; i < target.Length; i++)
@@ -281,21 +281,21 @@ namespace Helios.Compiler.Shapes
                 long t = target[i];
                 if (i < lead)
                 {
-                    if (t < 1) return ShapeError.Attribute("shape", $"new leading dim {t} must be positive");
+                    if (t < 1) return TypeCheckError.Attribute("shape", $"new leading dim {t} must be positive");
                     r[i] = t;
                     continue;
                 }
                 long d = s[i - lead];
                 if (t == -1 || t == d) r[i] = d;
                 else if (d == 1 && t >= 1) r[i] = t;
-                else return ShapeError.Invalid(0, $"{F(s)} cannot expand to {ShapeText.Format(target)}: dim {d} is neither 1 nor {t}");
+                else return TypeCheckError.Invalid(0, $"{F(s)} cannot expand to {ShapeText.Format(target)}: dim {d} is neither 1 nor {t}");
             }
             o.Add(ImmutableArray.Create(r));
             return null;
         }
 
         /// <summary>Empty <c>axes</c> reduces every dim.</summary>
-        private static ShapeError? Reduce(Shape s, OpAttrs a, List<Shape> o)
+        private static TypeCheckError? Reduce(Shape s, OpAttrs a, List<Shape> o)
         {
             var axes = a.Ints("axes");
             bool keep = a.Bool("keepdims");
@@ -303,8 +303,8 @@ namespace Helios.Compiler.Shapes
             if (axes.IsEmpty) Array.Fill(reduced, true);
             foreach (var ax in axes)
             {
-                if (!Axis(ax, s.Length, out int i)) return ShapeError.Axis("axes", ax, s.Length);
-                if (reduced[i]) return ShapeError.Attribute("axes", $"axis {ax} is listed twice");
+                if (!Axis(ax, s.Length, out int i)) return TypeCheckError.Axis("axes", ax, s.Length);
+                if (reduced[i]) return TypeCheckError.Attribute("axes", $"axis {ax} is listed twice");
                 reduced[i] = true;
             }
             var r = new List<long>(s.Length);
