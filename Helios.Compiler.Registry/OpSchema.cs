@@ -40,6 +40,87 @@ namespace Helios.Compiler.Registry
         Reduce,
         /// <summary>Pooling window over the spatial dims from kernel_size, stride and padding.</summary>
         Pool,
+
+        /// <summary>The op has no outputs (markers, assertions, region delimiters).</summary>
+        None,
+        /// <summary>Shape and dtype come from the source declaration (entry inputs, params, consts), not from operands.</summary>
+        Declared,
+
+        /// <summary>Dims <c>start_dim..end_dim</c> (inclusive) merged into one dim holding their product.</summary>
+        Flatten,
+        /// <summary>Size-1 dims at <c>axes</c> removed; empty <c>axes</c> removes every size-1 dim. A listed dim must be 1.</summary>
+        Squeeze,
+        /// <summary>A size-1 dim inserted at <c>axis</c>, which ranges over [-rank-1, rank].</summary>
+        Unsqueeze,
+        /// <summary>Dims reordered by <c>perm</c>, which must be a permutation of 0..rank-1.</summary>
+        Permute,
+        /// <summary>Inputs agree on every dim except <c>axis</c>; the output's <c>axis</c> dim is their sum.</summary>
+        Concat,
+        /// <summary>Inputs share one shape; a new dim of size input-count is inserted at <c>axis</c>.</summary>
+        Stack,
+        /// <summary>One output per entry in <c>sizes</c>, each taking that many elements of <c>axis</c>. The sizes sum to the dim.</summary>
+        Split,
+        /// <summary><c>chunks</c> equal outputs along <c>axis</c>. The dim must divide evenly by <c>chunks</c>.</summary>
+        Chunk,
+        /// <summary>One output per element of <c>axis</c>, each with that dim removed.</summary>
+        Unstack,
+        /// <summary>Each dim grows by its <c>[before, after]</c> pair in <c>pads</c> (2*rank entries, dim 0 first).</summary>
+        Pad,
+        /// <summary>Strided slice over <c>axes</c> with <c>starts</c>, <c>ends</c>, <c>steps</c>; negative indices count from the end and bounds clamp.</summary>
+        Slice,
+        /// <summary>The <c>axis</c> dim becomes <c>length</c>; <c>start + length</c> must not exceed it.</summary>
+        Narrow,
+        /// <summary>Shape and <c>reps</c>/<c>repeats</c> are left-padded with 1s to equal rank, then multiplied dim by dim.</summary>
+        Tile,
+        /// <summary>Rank-1 output of length rank(input 0).</summary>
+        ShapeVector,
+        /// <summary>Rank-0 output.</summary>
+        Scalar,
+        /// <summary>Input 0 with the single <c>axis</c> removed, or kept as size 1 when <c>keepdims</c>.</summary>
+        ReduceAxis,
+        /// <summary>Two rank-1 inputs of equal length give a rank-0 output.</summary>
+        Dot,
+        /// <summary>[n] and [m] give [n, m].</summary>
+        Outer,
+        /// <summary>[n] gives [n+|offset|, n+|offset|]; [m, n] gives the length of diagonal <c>offset</c>.</summary>
+        Diag,
+        /// <summary>A rank-2 input gives a rank-0 output.</summary>
+        Trace,
+        /// <summary>[N, C, *spatial] gives [N, C, 1, ..., 1].</summary>
+        GlobalPool,
+        /// <summary>Output has the index's shape. Index rank equals input rank and each index dim fits the input, except along <c>axis</c>.</summary>
+        Gather,
+        /// <summary>A rank-1 index of length k replaces the <c>axis</c> dim with k.</summary>
+        IndexSelect,
+        /// <summary>A rank-0 index removes the <c>axis</c> dim.</summary>
+        Select,
+        /// <summary>Every output is input 0 with the <c>axis</c> dim set to <c>k</c>, which must not exceed it.</summary>
+        TopK,
+        /// <summary>Rank-1 output whose length depends on runtime data. Rejected while shapes are static.</summary>
+        DataDependent,
+
+        /// <summary>[..., in1] and [..., in2] with weight [out, in1, in2] give [..., out].</summary>
+        Bilinear,
+        /// <summary>The <see cref="Conv"/> output, then pooled by <c>pool_kernel</c> and <c>pool_stride</c> (empty means the kernel).</summary>
+        ConvPool,
+        /// <summary>[..., in] with weight [2*hidden, in] (and optional bias [2*hidden]) give [..., hidden].</summary>
+        GatedLinear,
+        /// <summary>Inputs share one shape. <c>reduction</c> 0 keeps it; 1 or 2 gives rank 0.</summary>
+        LossElementwise,
+        /// <summary>Logits [N, C, ...] with class-index targets [N, ...]. <c>reduction</c> 0 gives the targets' shape; 1 or 2 gives rank 0.</summary>
+        LossClass,
+        /// <summary>Input 0 with a trailing dim of size <c>dim</c> appended.</summary>
+        AppendDim,
+        /// <summary>Ids [...] with table input 1 [vocab, d] give [..., d].</summary>
+        Embedding,
+        /// <summary>Token ids [...] with tables <c>w_tok</c> [vocab, d] and <c>w_pos</c> [positions, d] give [..., d].</summary>
+        TokPosEmbed,
+        /// <summary>[*shape(input 0), *shape(input 1)].</summary>
+        Jacobian,
+        /// <summary>[*shape(input 1), *shape(input 1)].</summary>
+        InputSquared,
+        /// <summary>Like <see cref="InputSquared"/>, but input 0 must be rank 0.</summary>
+        Hessian,
     }
 
     public sealed record AttrValue(AttrType Type, long[] Ints, double[] Floats, string? Str)
