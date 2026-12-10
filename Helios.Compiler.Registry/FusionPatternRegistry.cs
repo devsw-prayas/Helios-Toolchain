@@ -822,25 +822,16 @@ namespace Helios.Compiler.Registry
 
                 ["hfx3.flash_attn"] = new(Op("hfx3.flash_attn"), FusionTier.Hfx3,
                 [
-                    new(Op("matmul"),  ["q",   "input", "w_q"          ]),
-                    new(Op("matmul"),  ["k",   "input", "w_k"          ]),
-                    new(Op("matmul"),  ["v",   "input", "w_v"          ]),
                     new(Op("hfx3.scaled_dot_product_attn"), ["dst", "q", "k", "v"]),
                 ]),
 
                 ["hfx3.flash_attn_causal"] = new(Op("hfx3.flash_attn_causal"), FusionTier.Hfx3,
                 [
-                    new(Op("matmul"),              ["q",   "input", "w_q"        ]),
-                    new(Op("matmul"),              ["k",   "input", "w_k"        ]),
-                    new(Op("matmul"),              ["v",   "input", "w_v"        ]),
-                    new(Op("hfx3.causal_self_attn"), ["dst", "q", "k", "v"      ]),
+                    new(Op("hfx3.causal_self_attn"), ["dst", "q", "k", "v"]),
                 ]),
 
                 ["hfx3.flash_attn_masked"] = new(Op("hfx3.flash_attn_masked"), FusionTier.Hfx3,
                 [
-                    new(Op("matmul"),                    ["q",   "input", "w_q"         ]),
-                    new(Op("matmul"),                    ["k",   "input", "w_k"         ]),
-                    new(Op("matmul"),                    ["v",   "input", "w_v"         ]),
                     new(Op("hfx3.masked_scaled_dot_attn"), ["dst", "q", "k", "v", "mask"]),
                 ]),
 
@@ -1002,7 +993,9 @@ namespace Helios.Compiler.Registry
                 ["hfx3.transformer_block"] = new(Op("hfx3.transformer_block"), FusionTier.Hfx3,
                 [
                     new(Op("hfx2.add_layernorm"),  ["t0",  "input", "input",  "norm_w1"           ]),
-                    new(Op("hfx3.flash_attn"),     ["t1",  "t0",    "attn_w", "attn_w", "attn_w"  ]),
+                    new(Op("matmul"),              ["qkv", "t0",    "attn_w"                       ]),
+                    new(Op("chunk"),               ["q",   "k",     "v",      "qkv"                ]),  // split packed projection
+                    new(Op("hfx3.flash_attn"),     ["t1",  "q",     "k",      "v"                  ]),
                     new(Op("add"),                 ["t2",  "input", "t1"                           ]),
                     new(Op("hfx2.add_layernorm"),  ["t3",  "t2",    "t2",     "norm_w2"            ]),
                     new(Op("hfx3.ffn_gelu"),       ["t4",  "t3",    "ffn_w1", "ffn_w2"            ]),
@@ -1012,13 +1005,19 @@ namespace Helios.Compiler.Registry
                 ["hfx3.pre_norm_attn_block"] = new(Op("hfx3.pre_norm_attn_block"), FusionTier.Hfx3,
                 [
                     new(Op("layernorm"),       ["t0",  "input", "norm_w"          ]),
-                    new(Op("hfx3.flash_attn"), ["t1",  "t0",    "q",    "k",  "v" ]),
+                    new(Op("matmul"),          ["qp",  "t0",    "q"               ]),
+                    new(Op("matmul"),          ["kp",  "t0",    "k"               ]),
+                    new(Op("matmul"),          ["vp",  "t0",    "v"               ]),
+                    new(Op("hfx3.flash_attn"), ["t1",  "qp",    "kp",   "vp"      ]),
                     new(Op("add"),             ["dst", "input", "t1"              ]),
                 ]),
 
                 ["hfx3.post_norm_attn_block"] = new(Op("hfx3.post_norm_attn_block"), FusionTier.Hfx3,
                 [
-                    new(Op("hfx3.flash_attn"), ["t0",  "input", "q",     "k",  "v"]),
+                    new(Op("matmul"),          ["qp",  "input", "q"             ]),
+                    new(Op("matmul"),          ["kp",  "input", "k"             ]),
+                    new(Op("matmul"),          ["vp",  "input", "v"             ]),
+                    new(Op("hfx3.flash_attn"), ["t0",  "qp",    "kp",    "vp"   ]),
                     new(Op("add"),             ["t1",  "input", "t0"            ]),
                     new(Op("layernorm"),        ["dst", "t1",    "norm_w"       ]),
                 ]),
