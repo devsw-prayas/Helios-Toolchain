@@ -29,7 +29,7 @@ namespace Helios.Compiler.Tests.Fir
 
         // ── The full example ───────────────────────────────────────
 
-        private const string Norm = """
+        internal const string Norm = """
             model LayerNorm:
                 init(d_model: int):
                     self.gamma: tensor[float32, (d_model)] = param(init=ones)
@@ -40,7 +40,7 @@ namespace Helios.Compiler.Tests.Fir
 
             """;
 
-        private const string Transformer = """
+        internal const string Transformer = """
             #compiler optimize(2)
             #compiler seed(42)
 
