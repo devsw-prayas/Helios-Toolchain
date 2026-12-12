@@ -9,7 +9,7 @@ namespace Helios.Compiler.Kir
     /// <summary>
     /// The scalar values of one model instance: its init arguments, and its scalar members evaluated on demand and
     /// cached. A path such as <c>self.sub.x</c> is followed into the environment of the submodel instance, which is
-    /// made once per submodel member from the submodel's init arguments.
+    /// made once per submodel member from the submodel's init arguments (and shared through the <see cref="KirCache"/>, if any).
     /// </summary>
     /// <remarks>
     /// Every failure is reported once, at the expression that failed, in the file of the model that owns it. A value
@@ -25,15 +25,19 @@ namespace Helios.Compiler.Kir
         private readonly State[] _state;
         private readonly ScalarValue?[] _members;
         private readonly ScalarEnv?[] _children;
+        private readonly KirCache? _cache;
 
         /// <param name="args">One value per init parameter of <paramref name="model"/>, already of the parameter's
         /// type; null where the argument could not be evaluated (already reported).</param>
-        public ScalarEnv(FirProgram program, FirModel model, ImmutableArray<ScalarValue?> args, DiagnosticBag diags)
+        /// <param name="cache">Where submodel environments come from, so equal ones are shared; without one each
+        /// submodel member gets its own.</param>
+        public ScalarEnv(FirProgram program, FirModel model, ImmutableArray<ScalarValue?> args, DiagnosticBag diags, KirCache? cache = null)
         {
             if (args.Length != model.InitParams.Length)
                 throw new ArgumentException($"model has {model.InitParams.Length} init parameters, got {args.Length} arguments", nameof(args));
             _program = program;
             _diags = diags;
+            _cache = cache;
             _args = args;
             Model = model;
             _state = new State[model.Members.Length];
@@ -131,7 +135,8 @@ namespace Helios.Compiler.Kir
                 var v = Eval(sub.Args[i]);
                 args.Add(v is null ? null : ToParamType(model.InitParams[i], v.Value, sub.Args[i].Span));
             }
-            var child = new ScalarEnv(_program, model, args.MoveToImmutable(), _diags);
+            var a = args.MoveToImmutable();
+            var child = _cache?.Scalars(sub.Model, a) ?? new ScalarEnv(_program, model, a, _diags);
             _children[index] = child;
             return child;
         }
