@@ -522,5 +522,45 @@ namespace Helios.Compiler.Tests.Fir
             var r = _h.Resolve(M("d: int", W, fwdBody: "        return x @ self.w\n", run: run));
             Assert.Equal(code, r.Codes);
         }
+
+        [Fact]
+        public void ForwardParameterNeedsATypeHint()
+        {
+            var r = _h.Resolve(M("", "", forward: "x"));
+            Assert.Equal("H-0300-0067", r.Codes);
+        }
+
+        [Fact]
+        public void NamedDimCannotSizeAParam()
+        {
+            var r = _h.Resolve(M("d: int", "        self.w: tensor[float32, (batch, d)] = param()\n",
+                fwdBody: "        return x * self.w\n", run: "run M(d=8):\n    forward(x)\n"));
+            Assert.Equal("H-0300-0068", r.Codes);
+        }
+
+        private const string Batched = "x: tensor[float32, (batch, d)]";
+
+        [Fact]
+        public void WhereBindsEntryDims()
+        {
+            var r = Clean(M("d: int", "", forward: Batched, run: "run M(d=8) where batch=4:\n    forward(x)\n"));
+            Assert.Contains("(where batch=4)", r.Printed);
+            Assert.Equal(4, r.Program.Run!.Where[0].Value);
+        }
+
+        [Theory]
+        [InlineData("run M(d=8):\n    forward(x)\n", "H-0300-0069")]
+        [InlineData("run M(d=8) where batch=2, batch=3:\n    forward(x)\n", "H-0300-0070")]
+        [InlineData("run M(d=8) where batch=2, d=8:\n    forward(x)\n", "H-0300-0070")]
+        [InlineData("run M(d=8) where batch=2, seq=3:\n    forward(x)\n", "H-0300-0071")]
+        [InlineData("run M(d=8) where batch=?:\n    forward(x)\n", "H-0300-0072")]
+        [InlineData("run M(d=8) where batch=0:\n    forward(x)\n", "H-0400-0008")]
+        [InlineData("run M(d=8) where batch=2:\n    forward(x, y)\n", "H-0300-0073")]
+        [InlineData("run M(d=8) where batch=2:\n    forward()\n", "H-0300-0073")]
+        public void WhereAndInputErrors(string run, string code)
+        {
+            var r = _h.Resolve(M("d: int", "", forward: Batched, run: run));
+            Assert.Equal(code, r.Codes);
+        }
     }
 }
