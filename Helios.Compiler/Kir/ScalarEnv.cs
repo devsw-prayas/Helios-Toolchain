@@ -47,6 +47,9 @@ namespace Helios.Compiler.Kir
 
         public FirModel Model { get; }
 
+        /// <summary>The init arguments, one per init parameter; null where one failed.</summary>
+        public ImmutableArray<ScalarValue?> Args => _args;
+
         /// <summary>The value of init parameter <paramref name="index"/>, or null if it failed.</summary>
         public ScalarValue? Arg(int index) => _args[index];
 

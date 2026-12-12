@@ -91,6 +91,20 @@ namespace Helios.Compiler.Kir
             return env;
         }
 
+        /// <summary>The type of the param held by member <paramref name="member"/> of <paramref name="env"/>'s model,
+        /// or null when it cannot be worked out (reported).</summary>
+        public TensorType? ParamType(ScalarEnv env, int member) =>
+            env.Model.Members[member] is FirParamMember p ? Resolve(p.Type, env, []) : null;
+
+        /// <summary>The size of a dim given by an init parameter or scalar member in <paramref name="env"/>, or null
+        /// when it is not a positive integer (reported once).</summary>
+        public long? DimSize(ScalarEnv env, FirDim d) => d switch
+        {
+            FirConstDim c => c.Value > 0 ? c.Value : null,
+            FirInitParamDim or FirMemberDim => Size(env, d),
+            _ => throw new ArgumentException($"{d.GetType().Name} has no size of its own", nameof(d)),
+        };
+
         /// <summary>
         /// A declared type with every dim made concrete, or null when the dtype is missing or a dim cannot be worked
         /// out. Only a dim that depends on init arguments is reported here; the resolver reported the rest.
