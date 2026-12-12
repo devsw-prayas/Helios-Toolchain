@@ -199,17 +199,7 @@ namespace Helios.Compiler.Fir
                 }
             }
 
-            var where = ImmutableArray.CreateBuilder<FirDimBinding>(decl.Where.Length);
-            foreach (var w in decl.Where)
-            {
-                long? value = null;
-                if (w.Value is { } v)
-                {
-                    if (Literals.TryInt(Slice(v), out long n)) value = n;
-                    else Report("H-0400-0002", v, "dimension size does not fit in 64 bits");
-                }
-                where.Add(new FirDimBinding(w.Name.Name, w.Span, value, w.IsSymbolic));
-            }
+            var where = ResolveWhere(target, decl);
 
             var inputs = ImmutableArray.CreateBuilder<FirInputLabel>(decl.ForwardArgs.Length);
             var seen = new HashSet<NameId>();
@@ -228,10 +218,102 @@ namespace Helios.Compiler.Fir
                 inputs.Add(new FirInputLabel(n.Name.Name, n.Span));
             }
 
+            var fir = target.Fir!;
+            // Counted as written, so a duplicate forward parameter (already reported) does not also cause a mismatch.
+            int declared = target.Decl.Forward?.Params.Length ?? 0;
+            if (inputs.Count == decl.ForwardArgs.Length && inputs.Count != declared)
+                Report("H-0300-0073", decl.Model.Span,
+                    $"{Text(decl.Model)}.forward() takes {Count(declared, "input")}, but run passes {inputs.Count}");
+            CheckUnboundDims(fir, where, decl);
+
             var backward = decl.Backward is null ? RunBackwardMode.None
                          : decl.Backward.IsDefault ? RunBackwardMode.Default : RunBackwardMode.Custom;
-            return new FirRun(modelId, entry.File, decl, args.MoveToImmutable(), where.MoveToImmutable(), inputs.ToImmutable(), backward);
+            return new FirRun(modelId, entry.File, decl, args.MoveToImmutable(), where, inputs.ToImmutable(), backward);
         }
+
+        /// <summary>
+        /// The <c>where</c> clause: positive integer sizes for named dims of the entry <c>forward()</c> signature. A dim
+        /// bound twice, one that is an init parameter, one the signature never uses, and the reserved <c>name=?</c>
+        /// are errors. Bindings in error are left out.
+        /// </summary>
+        private ImmutableArray<FirDimBinding> ResolveWhere(ModelInfo target, RunDecl decl)
+        {
+            var used = new HashSet<NameId>();
+            foreach (var p in target.Fir!.Inputs)
+                if (p.Type is { } t)
+                    foreach (var d in t.Dims)
+                        if (d is FirNamedDim nd) used.Add(nd.Name);
+
+            var where = ImmutableArray.CreateBuilder<FirDimBinding>(decl.Where.Length);
+            var seen = new HashSet<NameId>();
+            foreach (var w in decl.Where)
+            {
+                if (w.Name.IsMissing) continue;
+                var name = w.Name.Name;
+                if (!seen.Add(name))
+                {
+                    Report("H-0300-0070", w.Name.Span, $"dim '{Text(w.Name)}' is bound twice");
+                    continue;
+                }
+                if (IsInitParam(target.InitParams, name))
+                {
+                    Report("H-0300-0070", w.Name.Span,
+                        $"'{Text(w.Name)}' is an init parameter of {Text(decl.Model)}; pass it with the init arguments, not where");
+                    continue;
+                }
+                if (!used.Contains(name))
+                {
+                    Report("H-0300-0071", w.Name.Span, $"where binds '{Text(w.Name)}', but {Text(decl.Model)}.forward() has no dim with that name");
+                    continue;
+                }
+                if (w.IsSymbolic)
+                {
+                    Report("H-0300-0072", w.Span, $"'{Text(w.Name)}=?' is reserved for symbolic dims");
+                    continue;
+                }
+                if (w.Value is not { } v) continue; // parse error, reported
+                if (!Literals.TryInt(Slice(v), out long n))
+                {
+                    Report("H-0400-0002", v, "dimension size does not fit in 64 bits");
+                    continue;
+                }
+                if (n <= 0)
+                {
+                    Report("H-0400-0008", v, $"dimension {n} is not positive");
+                    continue;
+                }
+                where.Add(new FirDimBinding(name, w.Span, n, false));
+            }
+            return where.ToImmutable();
+        }
+
+        /// <summary>Every named dim of the entry <c>forward()</c> signature needs a <c>where</c> binding; reported once per name, at the run.</summary>
+        private void CheckUnboundDims(FirModel fir, ImmutableArray<FirDimBinding> where, RunDecl decl)
+        {
+            var bound = new HashSet<NameId>();
+            foreach (var w in where) bound.Add(w.Name);
+            // Names written in where but rejected there were reported already; don't report them again as unbound.
+            foreach (var w in decl.Where)
+                if (!w.Name.IsMissing) bound.Add(w.Name.Name);
+
+            foreach (var p in fir.Inputs)
+            {
+                if (p.Type is not { } t) continue;
+                foreach (var d in t.Dims)
+                    if (d is FirNamedDim nd && bound.Add(nd.Name))
+                        Report("H-0300-0069", decl.Model.Span,
+                            $"{Text(decl.Model)}.forward() uses dim '{_names[nd.Name]}', which the run statement does not bind");
+            }
+        }
+
+        private static bool IsInitParam(ImmutableArray<FirInitParam> ps, NameId name)
+        {
+            foreach (var p in ps)
+                if (p.Name == name) return true;
+            return false;
+        }
+
+        private static string Count(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
 
         /// <summary>
         /// An <c>int</c> init parameter takes only an int; a <c>float</c> one takes either and stores a float. Returns

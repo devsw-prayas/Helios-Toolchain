@@ -25,7 +25,7 @@ namespace Helios.Compiler.Tests.Cli
         }
 
         private const string Valid =
-            "model M:\n    init():\n        self.w = param()\n    forward(x):\n        return x\n    backward() = default\n";
+            "model M:\n    init():\n        self.w = param()\n    forward(x: tensor[float32, (4, 8)]):\n        return x\n    backward() = default\n";
 
         [Fact]
         public void HelpAndUsage()
@@ -91,7 +91,7 @@ namespace Helios.Compiler.Tests.Cli
         [Fact]
         public void ErrorsAreRenderedToStderrWithExitOne()
         {
-            var r = Run("--dump-ast", WriteHds("model M:\n    init():\n        self.w = param()\n    forward(x):\n        y = = x\n        return y\n    backward() = default\n"));
+            var r = Run("--dump-ast", WriteHds("model M:\n    init():\n        self.w = param()\n    forward(x: tensor[float32, (4, 8)]):\n        y = = x\n        return y\n    backward() = default\n"));
             Assert.Equal(Driver.ExitErrors, r.Exit);
             Assert.Contains("(assign y <error>)", r.Out);
             Assert.Contains("error[H-0200-0010]: expected expression, got '='\n", r.Err);
@@ -112,9 +112,9 @@ namespace Helios.Compiler.Tests.Cli
         [Fact]
         public void DumpFirResolvesTheFileWithItsIncludes()
         {
-            WriteHds("model L:\n    init():\n        self.k = 2\n    forward(y):\n        return relu(y)\n    backward() = default\n", "lib.hds");
+            WriteHds("model L:\n    init():\n        self.k = 2\n    forward(y: tensor[float32, (4, 8)]):\n        return relu(y)\n    backward() = default\n", "lib.hds");
             var main = WriteHds("#compiler optimize(1)\ninclude \"lib.hds\"\nmodel M:\n    init():\n        self.l = L()\n" +
-                                "    forward(x):\n        return self.l.forward(x)\n    backward() = default\nrun M():\n    forward(x)\n");
+                                "    forward(x: tensor[float32, (4, 8)]):\n        return self.l.forward(x)\n    backward() = default\nrun M():\n    forward(x)\n");
             var r = Run("--dump-fir", main);
             Assert.Equal((0, ""), (r.Exit, r.Err));
             Assert.StartsWith("(options optimize=1)\n(model L (init)\n", r.Out);

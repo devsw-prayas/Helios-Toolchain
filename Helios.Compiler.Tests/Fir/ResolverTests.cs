@@ -222,9 +222,9 @@ namespace Helios.Compiler.Tests.Fir
         [Fact]
         public void ParamShapesFoldMemberDims()
         {
-            var r = Clean(M("d: int", "        self.h = 4 * 2\n        self.w: tensor[float16, (d, self.h, batch)] = param(init=kaiming_normal)\n",
+            var r = Clean(M("d: int", "        self.h = 4 * 2\n        self.w: tensor[float16, (d, self.h, 5)] = param(init=kaiming_normal)\n",
                 fwdBody: "        return x * self.w\n", run: "run M(d=3):\n    forward(x)\n"));
-            Assert.Contains("(param w float16 (d 8 $batch) init=kaiming_normal)", r.Printed);
+            Assert.Contains("(param w float16 (d 8 5) init=kaiming_normal)", r.Printed);
         }
 
         [Fact]
@@ -269,14 +269,14 @@ namespace Helios.Compiler.Tests.Fir
         [InlineData("self.a: tensor[float32, (8)] = Sub()")]
         public void AnnotationOnNonParam(string line)
         {
-            var sub = "model Sub:\n    init():\n        self.k = 1\n    forward(y):\n        return y\n    backward() = default\n";
+            var sub = "model Sub:\n    init():\n        self.k = 1\n    forward(y: tensor[float32, (4, 8)]):\n        return y\n    backward() = default\n";
             var r = _h.Resolve(M("", $"        {line}\n", fwdBody: "        return x\n", extra: sub));
             Assert.Contains("H-0300-0048", r.Codes);
         }
 
         // ── Submodels ──────────────────────────────────────────────
 
-        private const string Sub = "model Sub:\n    init(n: int, s: float):\n        self.k = n\n    forward(y):\n        return y\n    backward() = default\n";
+        private const string Sub = "model Sub:\n    init(n: int, s: float):\n        self.k = n\n    forward(y: tensor[float32, (4, 8)]):\n        return y\n    backward() = default\n";
 
         [Fact]
         public void SubmodelArgsMatchByPositionAndName()
@@ -310,8 +310,8 @@ namespace Helios.Compiler.Tests.Fir
         public void SubmodelCycleReportsThePath()
         {
             var src = Header +
-                "model A:\n    init():\n        self.b = B()\n    forward(x):\n        return self.b.forward(x)\n    backward() = default\n" +
-                "model B:\n    init():\n        self.a = A()\n    forward(x):\n        return self.a.forward(x)\n    backward() = default\n" +
+                "model A:\n    init():\n        self.b = B()\n    forward(x: tensor[float32, (4, 8)]):\n        return self.b.forward(x)\n    backward() = default\n" +
+                "model B:\n    init():\n        self.a = A()\n    forward(x: tensor[float32, (4, 8)]):\n        return self.a.forward(x)\n    backward() = default\n" +
                 "run A():\n    forward(x)\n";
             var r = _h.Resolve(src);
             Assert.Equal("H-0300-0058 main.hds:10:14 submodel cycle: A -> B -> A\n", r.Messages);
@@ -320,15 +320,15 @@ namespace Helios.Compiler.Tests.Fir
         [Fact]
         public void SelfContainingModel()
         {
-            var r = _h.Resolve(Header + "model A:\n    init():\n        self.me = A()\n    forward(x):\n        return x\n    backward() = default\n");
+            var r = _h.Resolve(Header + "model A:\n    init():\n        self.me = A()\n    forward(x: tensor[float32, (4, 8)]):\n        return x\n    backward() = default\n");
             Assert.Contains("submodel cycle: A -> A", r.Messages);
         }
 
         [Fact]
         public void NestedSubmodelCallAndParam()
         {
-            var inner = "model In:\n    init():\n        self.w: tensor[float32, (8)] = param()\n    forward(y):\n        return y\n    backward() = default\n";
-            var outer = "model Out:\n    init():\n        self.i = In()\n    forward(y):\n        return y\n    backward() = default\n";
+            var inner = "model In:\n    init():\n        self.w: tensor[float32, (8)] = param()\n    forward(y: tensor[float32, (4, 8)]):\n        return y\n    backward() = default\n";
+            var outer = "model Out:\n    init():\n        self.i = In()\n    forward(y: tensor[float32, (4, 8)]):\n        return y\n    backward() = default\n";
             var r = Clean(M("", "        self.o = Out()\n", fwdBody: "        return self.o.i.forward(x) * self.o.i.w\n", extra: inner + outer));
             Assert.Contains("(return (op mul (self.o.i.forward x) self.o.i.w))", r.Printed);
         }
@@ -444,7 +444,7 @@ namespace Helios.Compiler.Tests.Fir
         [Fact]
         public void DuplicateNames()
         {
-            var r = _h.Resolve(Header + "model M:\n    init(a, a):\n        self.k = 1\n        self.k = 2\n    forward(x, x):\n        return x\n    backward() = default\n"
+            var r = _h.Resolve(Header + "model M:\n    init(a, a):\n        self.k = 1\n        self.k = 2\n    forward(x: tensor[float32, (4)], x: tensor[float32, (4)]):\n        return x\n    backward() = default\n"
                                + "run M(a=1):\n    forward(x, y)\n");
             Assert.Equal("H-0300-0005 H-0300-0005 H-0300-0005", r.Codes);
         }
@@ -466,17 +466,17 @@ namespace Helios.Compiler.Tests.Fir
         [Fact]
         public void CustomBackwardAllowsOnlyAutodiffOps()
         {
-            var ok = _h.Resolve(Header + "model M:\n    init():\n" + W + "    forward(x):\n        return x @ self.w\n    backward():\n        g = grad(x, x)\n        return hadx.stop_grad(g)\n" + Run);
+            var ok = _h.Resolve(Header + "model M:\n    init():\n" + W + "    forward(x: tensor[float32, (4, 8)]):\n        return x @ self.w\n    backward():\n        g = grad(x, x)\n        return hadx.stop_grad(g)\n" + Run);
             Assert.Equal("", ok.Messages);
 
-            var bad = _h.Resolve(Header + "model M:\n    init():\n" + W + "    forward(x):\n        return x @ self.w\n    backward():\n        g = relu(x)\n        h = hfx1.add_relu(g, g)\n        return g + g\n" + Run);
+            var bad = _h.Resolve(Header + "model M:\n    init():\n" + W + "    forward(x: tensor[float32, (4, 8)]):\n        return x @ self.w\n    backward():\n        g = relu(x)\n        h = hfx1.add_relu(g, g)\n        return g + g\n" + Run);
             Assert.Equal("H-0300-0012 H-0300-0012 H-0300-0012", bad.Codes);
         }
 
         [Fact]
         public void ForwardLocalsAreNotVisibleInBackward()
         {
-            var r = _h.Resolve(Header + "model M:\n    init():\n" + W + "    forward(x):\n        y = x @ self.w\n        return y\n    backward():\n        return grad(y, x)\n" + Run);
+            var r = _h.Resolve(Header + "model M:\n    init():\n" + W + "    forward(x: tensor[float32, (4, 8)]):\n        y = x @ self.w\n        return y\n    backward():\n        return grad(y, x)\n" + Run);
             Assert.Equal("H-0300-0001", r.Codes);
         }
 

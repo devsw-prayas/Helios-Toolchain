@@ -8,7 +8,7 @@ namespace Helios.Compiler.Tests.Fir
         public void Dispose() => _h.Dispose();
 
         private const string Body =
-            "model M:\n    init():\n        self.z = 0\n    forward(x):\n        return x\n    backward() = default\n" +
+            "model M:\n    init():\n        self.z = 0\n    forward(x: tensor[float32, (4, 8)]):\n        return x\n    backward() = default\n" +
             "run M():\n    forward(x)\n    backward() = default\n";
 
         private FirHelper.Result Top(string directives) => _h.Resolve(directives + Body);
@@ -80,7 +80,7 @@ namespace Helios.Compiler.Tests.Fir
         [Fact]
         public void CompilerDirectivesBelongInTheEntryFile()
         {
-            var lib = "#compiler optimize(1)\nmodel L:\n    init():\n        self.z = 0\n    forward(x):\n        return x\n    backward() = default\n";
+            var lib = "#compiler optimize(1)\nmodel L:\n    init():\n        self.z = 0\n    forward(x: tensor[float32, (4, 8)]):\n        return x\n    backward() = default\n";
             var r = _h.Resolve(("main.hds", "#compiler optimize(2)\ninclude \"lib.hds\"\n" + Body), ("lib.hds", lib));
             Assert.Equal("H-0200-0043 lib.hds:1:1 #compiler directives belong in the file with the run statement\n", r.Messages);
         }
@@ -88,7 +88,7 @@ namespace Helios.Compiler.Tests.Fir
         // ── #pragma optimize regions ───────────────────────────────
 
         private FirHelper.Result Forward(string body, string backward = "backward() = optimize_default(3)") =>
-            _h.Resolve("#compiler optimize(2)\nmodel M:\n    init():\n        self.z = 0\n    forward(x):\n" + body +
+            _h.Resolve("#compiler optimize(2)\nmodel M:\n    init():\n        self.z = 0\n    forward(x: tensor[float32, (4, 8)]):\n" + body +
                        $"    {backward}\nrun M():\n    forward(x)\n");
 
         [Fact]
@@ -128,7 +128,7 @@ namespace Helios.Compiler.Tests.Fir
         [Fact]
         public void DirectiveInInit()
         {
-            var r = _h.Resolve("#compiler optimize(2)\nmodel M:\n    init():\n        #pragma optimize(3)\n        self.z = 0\n    forward(x):\n        return x\n    backward() = default\nrun M():\n    forward(x)\n");
+            var r = _h.Resolve("#compiler optimize(2)\nmodel M:\n    init():\n        #pragma optimize(3)\n        self.z = 0\n    forward(x: tensor[float32, (4, 8)]):\n        return x\n    backward() = default\nrun M():\n    forward(x)\n");
             Assert.Equal("H-0200-0043", r.Codes);
         }
     }

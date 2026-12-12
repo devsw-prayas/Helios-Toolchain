@@ -82,7 +82,8 @@ namespace Helios.Compiler.Fir
                     continue;
                 }
                 _inputs[p.Name.Name] = inputs.Count;
-                inputs.Add(new FirTensorParam(p.Name.Name, p.Name.Span, p.Hint is null ? null : ResolveType(p.Hint)));
+                if (p.Hint is null) Report("H-0300-0067", p.Name.Span, $"forward parameter '{Text(p.Name)}' has no type hint");
+                inputs.Add(new FirTensorParam(p.Name.Name, p.Name.Span, p.Hint is null ? null : ResolveType(p.Hint, forParam: false)));
             }
 
             _block = BlockKind.Forward;
@@ -139,7 +140,7 @@ namespace Helios.Compiler.Fir
                         Report("H-0300-0047", s.Target.Span, $"param 'self.{Text(s.Target)}' has no type annotation");
                         return new FirParamMember(name, s.Target.Span, new FirTensorType(null, [], s.Target.Span), init);
                     }
-                    return new FirParamMember(name, s.Target.Span, ResolveType(s.Annotation), init);
+                    return new FirParamMember(name, s.Target.Span, ResolveType(s.Annotation, forParam: true), init);
                 }
 
                 case MemberKind.Submodel:
@@ -223,8 +224,9 @@ namespace Helios.Compiler.Fir
         /// <summary>
         /// A <c>tensor[dtype, (dims)]</c>. A NAME dim is an init parameter when one has that name, else a named
         /// execution dim. A <c>self.x</c> dim is a scalar member declared earlier. Constant dims must be positive integers.
+        /// A param's shape may not use named execution dims (<paramref name="forParam"/>): weights never depend on them.
         /// </summary>
-        private FirTensorType ResolveType(TypeHint h)
+        private FirTensorType ResolveType(TypeHint h, bool forParam)
         {
             var dims = ImmutableArray.CreateBuilder<FirDim>(h.Dims.Length);
             foreach (var d in h.Dims)
@@ -239,6 +241,8 @@ namespace Helios.Compiler.Fir
                     case NameDim n:
                     {
                         int p = InitParamIndex(n.Name.Name);
+                        if (p < 0 && forParam)
+                            Report("H-0300-0068", n.Span, $"'{Text(n.Name)}' is not an init parameter, so it cannot size a param");
                         dims.Add(p >= 0 ? new FirInitParamDim(n.Span, p) : new FirNamedDim(n.Span, n.Name.Name));
                         break;
                     }
