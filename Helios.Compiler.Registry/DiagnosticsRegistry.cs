@@ -53,6 +53,8 @@ namespace Helios.Compiler.Registry
 
                 // ── H-0600 — Type Checker ─────────────────────────────────────
                 ["H-0600-0021"] = "shapes are static, so a data-dependent length is not supported yet; masked_fill or where give a fixed-size result",
+                ["H-0600-0023"] = "an op with several outputs can only be returned; there is no syntax to pick one output yet",
+                ["H-0600-0024"] = "make one operand a tensor, or compute the value as an init scalar",
 
                 // ── H-0600 — Type Checker ─────────────────────────────────────
                 ["H-0600-0013"] = "declare #pragma grow(tensor, delta:axis) before the enclosing loop if growth is intended",
@@ -238,6 +240,9 @@ namespace Helios.Compiler.Registry
                 ["H-0600-0019"] = "axis out of range for tensor rank",
                 ["H-0600-0020"] = "invalid attribute value for op",
                 ["H-0600-0021"] = "output shape depends on runtime data",
+                ["H-0600-0022"] = "scalar does not fit the tensor dtype",
+                ["H-0600-0023"] = "value does not have exactly one output",
+                ["H-0600-0024"] = "scalar operand has no tensor to take a dtype from",
 
                 // ── H-0700 — HLX Verifier ─────────────────────────────────────
                 // structure
