@@ -45,6 +45,10 @@ namespace Helios.Compiler.Registry
                 ["H-0300-0058"] = "a model cannot contain itself, directly or through its submodels",
                 ["H-0300-0059"] = "remove the directive; it changes numerics or memory behaviour, so it is never ignored",
                 ["H-0300-0064"] = "qualify the op with its namespace, e.g. hfx1.add_relu or hfx2.add_relu",
+                ["H-0300-0067"] = "declare the dtype and shape: x: tensor[float32, (batch, d_model)]",
+                ["H-0300-0068"] = "parameters cannot depend on execution dims; make the size an init parameter",
+                ["H-0300-0069"] = "bind it in the run statement: run Model(...) where batch=4:",
+                ["H-0300-0072"] = "give the dim a positive integer size; symbolic dims are not supported yet",
                 ["H-0400-0006"] = "use // for floor division",
 
                 // ── H-0600 — Type Checker ─────────────────────────────────────
@@ -185,6 +189,13 @@ namespace Helios.Compiler.Registry
                 ["H-0300-0064"] = "ambiguous op name",
                 ["H-0300-0065"] = "submodel or param() outside an init member declaration",
                 ["H-0300-0066"] = "run forward argument is not an input name",
+                ["H-0300-0067"] = "forward parameter has no type hint",
+                ["H-0300-0068"] = "named dim in a param shape",
+                ["H-0300-0069"] = "entry input dim is not bound",
+                ["H-0300-0070"] = "dim bound twice",
+                ["H-0300-0071"] = "where binding not used by forward()",
+                ["H-0300-0072"] = "symbolic dim binding is reserved",
+                ["H-0300-0073"] = "run forward arguments do not match forward() parameters",
 
                 // ── H-0400 — Scalar Folder ────────────────────────────────────
                 ["H-0400-0001"] = "division by zero in scalar expression",
