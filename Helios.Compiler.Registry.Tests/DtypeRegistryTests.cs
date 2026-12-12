@@ -30,5 +30,43 @@ namespace Helios.Compiler.Registry.Tests
         {
             Assert.False(DtypeRegistry.DTypeRegistry.ContainsKey("float6"));
         }
+
+        [Fact]
+        public void EveryDtypeKeywordMapsToItsNamedDtype()
+        {
+            foreach (var (name, id) in DtypeRegistry.DTypeRegistry)
+            {
+                var kind = KeywordRegistry.TokenRegistry[name];
+                Assert.True(DtypeRegistry.TryFromToken(kind, out var d), $"{name} ({kind}) has no dtype");
+                Assert.Equal(id, (byte)d);
+            }
+        }
+
+        [Fact]
+        public void NameRoundTripsEveryDtype()
+        {
+            foreach (var d in Enum.GetValues<Dtype>())
+                Assert.Equal((byte)d, DtypeRegistry.DTypeRegistry[DtypeRegistry.Name(d)]);
+            Assert.Equal(DtypeRegistry.DTypeRegistry.Count, Enum.GetValues<Dtype>().Length);
+        }
+
+        [Theory]
+        [InlineData(TokenKind.KdF16, Dtype.Float16)]
+        [InlineData(TokenKind.KdBf16, Dtype.BFloat16)]
+        [InlineData(TokenKind.KdF32, Dtype.Float32)]
+        [InlineData(TokenKind.KdF64, Dtype.Float64)]
+        public void ShortPrecisionSpellingsMap(TokenKind kind, Dtype expected)
+        {
+            Assert.True(DtypeRegistry.TryFromToken(kind, out var d));
+            Assert.Equal(expected, d);
+        }
+
+        [Theory]
+        [InlineData(TokenKind.KdInt4Arg)]
+        [InlineData(TokenKind.KdInt8Arg)]
+        [InlineData(TokenKind.KdTensor)]
+        [InlineData(TokenKind.KdIntType)]
+        [InlineData(TokenKind.KdError)]
+        public void NonDtypeKindsDoNotMap(TokenKind kind) => Assert.False(DtypeRegistry.TryFromToken(kind, out _));
     }
 }
