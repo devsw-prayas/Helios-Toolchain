@@ -1,4 +1,5 @@
 using System.Text;
+using Helios.Compiler.Registry;
 using Helios.Compiler.Syntax.Ast;
 
 namespace Helios.Compiler.Fir
@@ -134,7 +135,7 @@ namespace Helios.Compiler.Fir
 
         private void Type(FirTensorType t)
         {
-            _sb.Append(Syntax.Ast.AstPrinter.DtypeText(t.Dtype)).Append(" (");
+            _sb.Append(t.Dtype is { } d ? DtypeRegistry.Name(d) : "<error>").Append(" (");
             for (int i = 0; i < t.Dims.Length; i++)
             {
                 if (i > 0) _sb.Append(' ');

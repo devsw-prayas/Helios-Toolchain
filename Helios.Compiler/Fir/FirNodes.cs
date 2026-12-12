@@ -209,6 +209,6 @@ namespace Helios.Compiler.Fir
         public NameId Name { get; } = name;
     }
 
-    /// <summary>A declared dtype and shape. <see cref="Dtype"/> is the dtype keyword's token kind.</summary>
-    public sealed record FirTensorType(TokenKind Dtype, ImmutableArray<FirDim> Dims, TextSpan Span);
+    /// <summary>A declared dtype and shape. <see cref="Dtype"/> is null when the hint had no valid dtype (already reported).</summary>
+    public sealed record FirTensorType(Dtype? Dtype, ImmutableArray<FirDim> Dims, TextSpan Span);
 }

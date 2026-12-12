@@ -137,7 +137,7 @@ namespace Helios.Compiler.Fir
                     if (s.Annotation is null)
                     {
                         Report("H-0300-0047", s.Target.Span, $"param 'self.{Text(s.Target)}' has no type annotation");
-                        return new FirParamMember(name, s.Target.Span, new FirTensorType(TokenKind.KdError, [], s.Target.Span), init);
+                        return new FirParamMember(name, s.Target.Span, new FirTensorType(null, [], s.Target.Span), init);
                     }
                     return new FirParamMember(name, s.Target.Span, ResolveType(s.Annotation), init);
                 }
@@ -247,7 +247,8 @@ namespace Helios.Compiler.Fir
                         break;
                 }
             }
-            return new FirTensorType(h.Dtype, dims.MoveToImmutable(), h.Span);
+            Dtype? dtype = DtypeRegistry.TryFromToken(h.Dtype, out var dt) ? dt : null;
+            return new FirTensorType(dtype, dims.MoveToImmutable(), h.Span);
         }
 
         private FirDim SelfDim(SelfDim s)
