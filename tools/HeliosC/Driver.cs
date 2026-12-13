@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Helios.Compiler.Diagnostics;
 using Helios.Compiler.Fir;
+using Helios.Compiler.Hir;
 using Helios.Compiler.Lexer;
 using Helios.Compiler.Project;
 using Helios.Compiler.Syntax;
@@ -12,7 +13,7 @@ namespace Helios.Cli
 {
     /// <summary>
     /// The helios-c command line. Runs the frontend stages that exist (lex, parse, project loading, and name resolution
-    /// with --dump-fir) over one <c>.hds</c> file or a <c>.hdxproj</c> project and prints what was asked for. Diagnostics go to stderr with
+    /// with --dump-fir, typing and HIR lowering with --dump-hir) over one <c>.hds</c> file or a <c>.hdxproj</c> project and prints what was asked for. Diagnostics go to stderr with
     /// caret rendering. Exit codes: 0 no errors, 1 the input has errors, 2 bad usage or an unreadable input.
     /// </summary>
     public static class Driver
@@ -29,12 +30,15 @@ namespace Helios.Cli
             "  --dump-ast      print the syntax tree as an indented S-expression\n" +
             "  --format        print the canonical HDS source\n" +
             "  --dump-fir      resolve names and print the FIR (a .hds file is loaded with its includes)\n" +
+            "  --dump-hir      type-check, lower to the flat HIR (submodels inlined) and print it\n" +
             "  -h, --help      show this help\n" +
             "\n" +
             "With no dump option the input is only checked. Diagnostics are written to stderr.\n";
 
         [Flags]
-        private enum Dumps { None = 0, Tokens = 1, Ast = 2, Format = 4, Fir = 8 }
+        private enum Dumps { None = 0, Tokens = 1, Ast = 2, Format = 4, Fir = 8, Hir = 16 }
+
+        private const Dumps Resolved = Dumps.Fir | Dumps.Hir;
 
         public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
         {
@@ -48,6 +52,7 @@ namespace Helios.Cli
                     case "--dump-ast": dumps |= Dumps.Ast; break;
                     case "--format": dumps |= Dumps.Format; break;
                     case "--dump-fir": dumps |= Dumps.Fir; break;
+                    case "--dump-hir": dumps |= Dumps.Hir; break;
                     case "-h" or "--help": stdout.Write(Usage); return ExitOk;
                     default:
                         if (arg.StartsWith('-'))
@@ -72,7 +77,7 @@ namespace Helios.Cli
             }
 
             bool isProject = input.EndsWith(".hdxproj", StringComparison.OrdinalIgnoreCase);
-            if ((dumps & Dumps.Fir) != 0) return RunResolved(input, isProject, dumps, stdout, stderr);
+            if ((dumps & Resolved) != 0) return RunResolved(input, isProject, dumps, stdout, stderr);
             return isProject ? RunProject(input, dumps, stdout, stderr) : RunFile(input, dumps, stdout, stderr);
         }
 
@@ -128,16 +133,28 @@ namespace Helios.Cli
 
             var full = Path.GetFullPath(path);
             var project = isProject ? ProjectLoader.Load(full) : ProjectLoader.LoadFiles(Path.GetDirectoryName(full)!, [Path.GetFileName(full)]);
-            if ((dumps & ~Dumps.Fir) != 0)
+            if ((dumps & ~Resolved) != 0)
             {
                 foreach (var id in project.CompileOrder)
                 {
                     var f = project[id];
-                    Write(stdout, dumps & ~Dumps.Fir, f.Text, f.Tokens, f.Unit, project.Names, header: f.DisplayPath);
+                    Write(stdout, dumps & ~Resolved, f.Text, f.Tokens, f.Unit, project.Names, header: f.DisplayPath);
                 }
             }
             var program = Resolver.Resolve(project);
-            stdout.Write(EndLine(FirPrinter.Print(program)));
+            if ((dumps & Dumps.Fir) != 0) stdout.Write(EndLine(FirPrinter.Print(program)));
+            if ((dumps & Dumps.Hir) != 0 && HirLowering.Lower(program, project.Diagnostics) is { } hir)
+            {
+                stdout.Write(HirPrinter.Print(hir));
+                var problems = HirVerifier.Verify(hir, compacted: true);
+                if (problems.Count > 0)
+                {
+                    stderr.Write("helios-c: internal error: the lowered HIR is malformed:\n");
+                    foreach (var p in problems) stderr.Write($"  {p}\n");
+                    Report(project.Diagnostics, project.Sources, stderr);
+                    return ExitErrors;
+                }
+            }
             return Report(project.Diagnostics, project.Sources, stderr);
         }
 
