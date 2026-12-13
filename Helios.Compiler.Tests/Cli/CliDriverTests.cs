@@ -129,5 +129,44 @@ namespace Helios.Compiler.Tests.Cli
             Assert.Contains("H-0300-0047", r.Err); // param without annotation
             Assert.Contains("H-0300-0043", r.Err); // no run
         }
+
+        [Fact]
+        public void DumpHirInlinesSubmodels()
+        {
+            WriteHds("model L:\n    init():\n        self.w: tensor[float32, (8, 8)] = param()\n    forward(y: tensor[float32, (4, 8)]):\n" +
+                     "        return relu(y @ self.w)\n    backward() = default\n", "lib.hds");
+            var main = WriteHds("#compiler optimize(1)\ninclude \"lib.hds\"\nmodel M:\n    init():\n        self.l = L()\n" +
+                                "    forward(x: tensor[float32, (4, 8)]):\n        return self.l.forward(x)\n    backward() = default\nrun M():\n    forward(x)\n");
+            var r = Run("--dump-hir", main);
+            Assert.Equal((0, ""), (r.Exit, r.Err));
+            Assert.Equal(
+                "(hir\n" +
+                "  %0 = input \"x\" : float32[4, 8]\n" +
+                "  %1 = param \"l.w\" : float32[8, 8]  ; l\n" +
+                "  %2 = matmul %0, %1 : float32[4, 8]  ; l\n" +
+                "  %3 = relu %2 : float32[4, 8]  ; l\n" +
+                "  return %3)\n", r.Out);
+        }
+
+        [Fact]
+        public void DumpHirAndFirTogether()
+        {
+            var main = WriteHds("#compiler optimize(1)\nmodel M:\n    init():\n        self.k = 1\n" +
+                                "    forward(x: tensor[float32, (4)]):\n        return -x\n    backward() = default\nrun M():\n    forward(x)\n");
+            var r = Run("--dump-fir", "--dump-hir", main);
+            Assert.Equal(0, r.Exit);
+            Assert.StartsWith("(options optimize=1)\n", r.Out);
+            Assert.EndsWith("  %1 = neg %0 : float32[4]\n  return %1)\n", r.Out);
+        }
+
+        [Fact]
+        public void DumpHirPrintsNothingWhenTypingFails()
+        {
+            var main = WriteHds("#compiler optimize(1)\nmodel M:\n    init():\n        self.k = 1\n" +
+                                "    forward(x: tensor[float32, (4, 8)]):\n        return x @ x\n    backward() = default\nrun M():\n    forward(x)\n");
+            var r = Run("--dump-hir", main);
+            Assert.Equal((Driver.ExitErrors, ""), (r.Exit, r.Out));
+            Assert.Contains("H-0600-", r.Err);
+        }
     }
 }
