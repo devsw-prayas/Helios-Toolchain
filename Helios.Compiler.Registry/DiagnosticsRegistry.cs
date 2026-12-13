@@ -123,6 +123,7 @@ namespace Helios.Compiler.Registry
                 ["H-0200-0041"] = "malformed directive arguments",
                 ["H-0200-0042"] = "unbalanced #pragma optimize region",
                 ["H-0200-0043"] = "directive not allowed here",
+                ["H-0200-0044"] = "index must be a non-negative integer literal",
 
                 // ── H-0300 — Resolver ─────────────────────────────────────────
                 ["H-0300-0001"] = "undefined name",
@@ -198,6 +199,7 @@ namespace Helios.Compiler.Registry
                 ["H-0300-0071"] = "where binding not used by forward()",
                 ["H-0300-0072"] = "symbolic dim binding is reserved",
                 ["H-0300-0073"] = "run forward arguments do not match forward() parameters",
+                ["H-0300-0074"] = "name assigned twice in one statement",
 
                 // ── H-0400 — Scalar Folder ────────────────────────────────────
                 ["H-0400-0001"] = "division by zero in scalar expression",
@@ -243,6 +245,8 @@ namespace Helios.Compiler.Registry
                 ["H-0600-0022"] = "scalar does not fit the tensor dtype",
                 ["H-0600-0023"] = "value does not have exactly one output",
                 ["H-0600-0024"] = "scalar operand has no tensor to take a dtype from",
+                ["H-0600-0025"] = "assignment names do not match the value's outputs",
+                ["H-0600-0026"] = "output index out of range",
 
                 // ── H-0700 — HLX Verifier ─────────────────────────────────────
                 // structure
