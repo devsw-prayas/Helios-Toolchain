@@ -314,6 +314,7 @@ namespace Helios.Compiler.Kir
             if (!ok) return default;
 
             var inst = _cache.Instance(sub.Id, env.Args, dims.ToArray());
+            _inst.SetCallee(c.Id, inst);
             Check(_cache, _program, inst);
             return inst.Result;
         }

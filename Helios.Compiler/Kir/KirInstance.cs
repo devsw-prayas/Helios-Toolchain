@@ -19,6 +19,7 @@ namespace Helios.Compiler.Kir
         private readonly TensorType?[] _params;
         private readonly TensorType?[] _inputs;
         private readonly ImmutableArray<TensorType>[] _types;
+        private KirInstance?[]? _callees;
 
         internal KirInstance(FirModel model, ScalarEnv scalars, ImmutableArray<KirDim> dims, TensorType?[] parameters, TensorType?[] inputs)
         {
@@ -46,6 +47,12 @@ namespace Helios.Compiler.Kir
         public ImmutableArray<TensorType> Types(int node) => _types[node];
 
         internal void SetTypes(int node, ImmutableArray<TensorType> types) => _types[node] = types;
+
+        /// <summary>The instance that submodel call <paramref name="node"/> of <c>forward()</c> runs, or null when the call
+        /// was not typed.</summary>
+        public KirInstance? Callee(int node) => _callees?[node];
+
+        internal void SetCallee(int node, KirInstance callee) => (_callees ??= new KirInstance?[Model.NodeCount])[node] = callee;
 
         public FirModel Model { get; }
 

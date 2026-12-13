@@ -117,7 +117,6 @@ namespace Helios.Compiler.Fir
         public ImmutableArray<FirExpr> Args { get; } = args;
     }
 
-    /// <summary><c>tuple(a, b, ...)</c>, only as a return value.</summary>
     /// <summary><c>target[index]</c>: output <see cref="Index"/> of a multi-output value.</summary>
     public sealed class FirIndex(int id, TextSpan span, FirExpr target, long index) : FirTensor(id, span)
     {
@@ -125,6 +124,7 @@ namespace Helios.Compiler.Fir
         public long Index { get; } = index;
     }
 
+    /// <summary><c>tuple(a, b, ...)</c>, only as a return value.</summary>
     public sealed class FirTuple(int id, TextSpan span, ImmutableArray<FirExpr> elements) : FirTensor(id, span)
     {
         public ImmutableArray<FirExpr> Elements { get; } = elements;
