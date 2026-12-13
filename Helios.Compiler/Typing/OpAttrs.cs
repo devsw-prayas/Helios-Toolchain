@@ -27,6 +27,11 @@ namespace Helios.Compiler.Typing
             return v ?? _op.Attrs[i].Default ?? throw new InvalidOperationException($"{_op.Name}.{name} has no value");
         }
 
+        /// <summary>The value written for attribute <paramref name="index"/> of the schema, or null when it takes its default.</summary>
+        public AttrValue? Written(int index) => _values is not null && index < _values.Length ? _values[index] : null;
+
+        public OpSchema Op => _op;
+
         public long Int(string name) => Get(name).Ints[0];
         public bool Bool(string name) => Get(name).Ints[0] != 0;
         public ReadOnlySpan<long> Ints(string name) => Get(name).Ints;
