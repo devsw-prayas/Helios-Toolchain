@@ -77,6 +77,13 @@ namespace Helios.Compiler.Syntax.Ast
         public Expr Operand { get; } = operand;
     }
 
+    /// <summary><c>Target[Index]</c>: one output of a multi-output value. The index is an INT literal.</summary>
+    public sealed class IndexExpr(Expr target, IntLit index, TextSpan span) : Expr(span, target.Depth + 1)
+    {
+        public Expr Target { get; } = target;
+        public IntLit Index { get; } = index;
+    }
+
     /// <summary>An INT literal; its value is the span's text.</summary>
     public sealed class IntLit(TextSpan span) : Expr(span);
 

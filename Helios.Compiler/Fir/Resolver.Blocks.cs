@@ -40,10 +40,22 @@ namespace Helios.Compiler.Fir
                     case AssignStmt a:
                     {
                         var value = Tensor(a.Value, "an assignment in forward() or backward()");
-                        int local = _locals.Count;
-                        _locals.Add(new FirLocal(a.Target.Name, a.Target.Span));
-                        _localNames[a.Target.Name] = local;
-                        result.Add(new FirAssign(a.Span, region, local, value));
+                        var locals = ImmutableArray.CreateBuilder<int>(a.Targets.Length);
+                        for (int i = 0; i < a.Targets.Length; i++)
+                        {
+                            var t = a.Targets[i];
+                            for (int j = 0; j < i; j++)
+                            {
+                                if (a.Targets[j].Name != t.Name) continue;
+                                Report("H-0300-0074", t.Span, $"'{Text(t)}' is assigned twice in one statement");
+                                break;
+                            }
+                            locals.Add(_locals.Count);
+                            _locals.Add(new FirLocal(t.Name, t.Span));
+                        }
+                        // bound after the value is resolved, so the value reads the old names
+                        for (int i = 0; i < a.Targets.Length; i++) _localNames[a.Targets[i].Name] = locals[i];
+                        result.Add(new FirAssign(a.Span, region, locals.MoveToImmutable(), value));
                         break;
                     }
                     case ReturnStmt r:

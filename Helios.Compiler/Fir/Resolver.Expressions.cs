@@ -56,6 +56,16 @@ namespace Helios.Compiler.Fir
                 case CallExpr c: return Call(c);
                 case BinaryExpr b: return Binary(b);
                 case UnaryExpr u: return Unary(u);
+                case IndexExpr x:
+                {
+                    var target = Tensor(x.Target, "an indexed value");
+                    if (!Literals.TryInt(Slice(x.Index.Span), out long index))
+                    {
+                        Report("H-0400-0002", x.Index.Span, "integer literal does not fit in 64 bits");
+                        return Fail(x.Span, FirClass.Tensor);
+                    }
+                    return new FirIndex(NextId(), x.Span, target, index);
+                }
                 case TupleExpr t:
                     Report("H-0300-0060", t.Span);
                     return Fail(t.Span, FirClass.Tensor);

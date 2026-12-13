@@ -117,7 +117,13 @@ namespace Helios.Compiler.Syntax.Ast
                             ? $"self.{Name(i.Target)}: {Hint(ann)} = {ExprText(i.Value)}"
                             : $"self.{Name(i.Target)} = {ExprText(i.Value)}");
                         break;
-                    case AssignStmt a: Line(2, $"{Name(a.Target)} = {ExprText(a.Value)}"); break;
+                    case AssignStmt a:
+                    {
+                        var names = new StringBuilder();
+                        foreach (var t in a.Targets) names.Append(names.Length == 0 ? "" : ", ").Append(Name(t));
+                        Line(2, $"{names} = {ExprText(a.Value)}");
+                        break;
+                    }
                     case ReturnStmt r: Line(2, $"return {ExprText(r.Value)}"); break;
                     case DirectiveStmt d: Line(2, Text(d.Span)); break;
                     default: throw new InvalidOperationException($"HdsFormatter: unhandled statement {s.GetType().Name}");
@@ -215,6 +221,11 @@ namespace Helios.Compiler.Syntax.Ast
                     _sb.Append('(');
                     AppendArgs(_sb, c.Args);
                     _sb.Append(')');
+                    break;
+
+                case IndexExpr x:
+                    Expr(x.Target, PrecPostfix);
+                    _sb.Append('[').Append(_src, x.Index.Span.Start, x.Index.Span.Length).Append(']');
                     break;
 
                 case TupleExpr t:

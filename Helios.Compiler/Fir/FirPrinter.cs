@@ -117,7 +117,15 @@ namespace Helios.Compiler.Fir
                 switch (s)
                 {
                     case FirAssign a:
-                        _sb.Append("(= ").Append(Local(a.Local)).Append(' ');
+                        _sb.Append("(= ");
+                        if (a.Locals.Length == 1) _sb.Append(Local(a.Locals[0]));
+                        else
+                        {
+                            _sb.Append('(');
+                            for (int i = 0; i < a.Locals.Length; i++) _sb.Append(i > 0 ? " " : "").Append(Local(a.Locals[i]));
+                            _sb.Append(')');
+                        }
+                        _sb.Append(' ');
                         Expr(a.Value);
                         _sb.Append(')');
                         break;
@@ -168,6 +176,11 @@ namespace Helios.Compiler.Fir
                 case FirParamRef p: _sb.Append(Path(p.Path)); break;
                 case FirInputRef i: _sb.Append(N(_model.Inputs[i.Index].Name)); break;
                 case FirLocalRef l: _sb.Append(Local(l.Local)); break;
+                case FirIndex x:
+                    _sb.Append("(index ");
+                    Expr(x.Target);
+                    _sb.Append(' ').Append(x.Index).Append(')');
+                    break;
                 case FirError: _sb.Append("<error>"); break;
 
                 case FirScalarBinary b:

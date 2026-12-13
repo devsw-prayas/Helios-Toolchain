@@ -142,8 +142,17 @@ namespace Helios.Compiler.Syntax.Ast
                     break;
 
                 case AssignStmt s:
-                    Line($"(assign {Name(s.Target)} {ExprText(s.Value)})");
+                {
+                    if (s.Targets.Length == 1)
+                    {
+                        Line($"(assign {Name(s.Targets[0])} {ExprText(s.Value)})");
+                        break;
+                    }
+                    var names = new StringBuilder();
+                    foreach (var t in s.Targets) names.Append(names.Length == 0 ? "" : " ").Append(Name(t));
+                    Line($"(assign ({names}) {ExprText(s.Value)})");
                     break;
+                }
 
                 case ReturnStmt s:
                     Line($"(return {ExprText(s.Value)})");
@@ -198,6 +207,12 @@ namespace Helios.Compiler.Syntax.Ast
                     _sb.Append("(neg ");
                     Expr(u.Operand);
                     _sb.Append(')');
+                    break;
+
+                case IndexExpr x:
+                    _sb.Append("(index ");
+                    Expr(x.Target);
+                    _sb.Append(' ').Append(_src, x.Index.Span.Start, x.Index.Span.Length).Append(')');
                     break;
 
                 case TupleExpr t:

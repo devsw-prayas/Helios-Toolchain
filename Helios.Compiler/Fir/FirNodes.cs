@@ -118,6 +118,13 @@ namespace Helios.Compiler.Fir
     }
 
     /// <summary><c>tuple(a, b, ...)</c>, only as a return value.</summary>
+    /// <summary><c>target[index]</c>: output <see cref="Index"/> of a multi-output value.</summary>
+    public sealed class FirIndex(int id, TextSpan span, FirExpr target, long index) : FirTensor(id, span)
+    {
+        public FirExpr Target { get; } = target;
+        public long Index { get; } = index;
+    }
+
     public sealed class FirTuple(int id, TextSpan span, ImmutableArray<FirExpr> elements) : FirTensor(id, span)
     {
         public ImmutableArray<FirExpr> Elements { get; } = elements;
@@ -155,10 +162,14 @@ namespace Helios.Compiler.Fir
         public int OptLevel { get; } = optLevel;
     }
 
-    /// <summary><c>name = value</c>: defines <see cref="FirBlock.Locals"/>[<see cref="Local"/>]. Reassigning a name defines a new local.</summary>
-    public sealed class FirAssign(TextSpan span, int optLevel, int local, FirExpr value) : FirStmt(span, optLevel)
+    /// <summary>
+    /// <c>name = value</c> or <c>a, b, ... = value</c>: defines <see cref="FirBlock.Locals"/>[<see cref="Locals"/>[i]].
+    /// One local holds every output of the value; with several, local i holds output i. Reassigning a name defines a
+    /// new local.
+    /// </summary>
+    public sealed class FirAssign(TextSpan span, int optLevel, ImmutableArray<int> locals, FirExpr value) : FirStmt(span, optLevel)
     {
-        public int Local { get; } = local;
+        public ImmutableArray<int> Locals { get; } = locals;
         public FirExpr Value { get; } = value;
     }
 

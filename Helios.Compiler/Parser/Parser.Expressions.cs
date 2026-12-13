@@ -18,7 +18,7 @@ namespace Helios.Compiler.Parser
         //   2  * / // @     binary, left
         //   3  -            unary prefix
         //   4  **           binary, right; its right side may be unary, so 2**-1 = 2**(-1) and -a**2 = -(a**2)
-        //   5  f(...)  .x   postfix, left
+        //   5  f(...)  .x  [N]  postfix, left
         // '(' expr ')' groups; without it the table above cannot express (a+b)*c.
 
         /// <summary>
@@ -212,8 +212,38 @@ namespace Helios.Compiler.Parser
                     }
                     e = Checked(new CallExpr(e, args.ToImmutable(), SpanFrom(start)), callAt);
                 }
+                else if (At(TokenKind.KdLBracket)) e = ParseIndex(e, start);
                 else return e;
             }
+        }
+
+        /// <summary>
+        /// <c>'[' INT ']'</c> after <paramref name="target"/>. Kept out of <see cref="ParsePostfix"/> so the frame that
+        /// every nesting level pays for stays small. A bad index skips to its <c>]</c> on the same line.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private Expr ParseIndex(Expr target, int start)
+        {
+            int indexAt = Advance().Start;
+            if (!At(TokenKind.KdIntegerLiteral))
+            {
+                ErrorAtCurrent("H-0200-0044", $"expected a non-negative integer literal index, got {Describe(Current)}");
+                int depth = 0;
+                while (!At(TokenKind.KdNewLine) && !At(TokenKind.KdEoF) && !At(TokenKind.KdDedent))
+                {
+                    if (At(TokenKind.KdLBracket) || At(TokenKind.KdLParen)) depth++;
+                    else if (At(TokenKind.KdRBracket) || At(TokenKind.KdRParen))
+                    {
+                        if (depth == 0) { Accept(TokenKind.KdRBracket); break; }
+                        depth--;
+                    }
+                    Advance();
+                }
+                return new ErrorExpr(SpanFrom(start));
+            }
+            var index = new IntLit(Advance().Span);
+            Expect(TokenKind.KdRBracket, "']'");
+            return Checked(new IndexExpr(target, index, SpanFrom(start)), indexAt);
         }
 
         private Expr ParsePrimary()

@@ -69,13 +69,32 @@ namespace Helios.Compiler.Kir
                 switch (s)
                 {
                     case FirAssign a:
-                        _locals[a.Local] = Expr(a.Value);
+                        Assign(a);
                         break;
                     case FirReturn r:
                         _inst.Result = Expr(r.Value);
                         return;
                 }
             }
+        }
+
+        /// <summary>One local takes every output; several take one output each, and their count must match.</summary>
+        private void Assign(FirAssign a)
+        {
+            var t = Expr(a.Value);
+            if (a.Locals.Length == 1)
+            {
+                _locals[a.Locals[0]] = t;
+                return;
+            }
+            if (t.IsDefault) return;
+            if (t.Length != a.Locals.Length)
+            {
+                _env.Report("H-0600-0025", a.Value.Span,
+                    $"{a.Locals.Length} names are assigned, but {Describe(a.Value) ?? "the value"} has {Outputs(t)}");
+                return;
+            }
+            for (int i = 0; i < t.Length; i++) _locals[a.Locals[i]] = [t[i]];
         }
 
         // ── Expressions ───────────────────────────────────────────────
@@ -91,6 +110,7 @@ namespace Helios.Compiler.Kir
                 FirOpCall c => Call(c),
                 FirSubmodelCall c => SubmodelCall(c),
                 FirTuple tu => Tuple(tu),
+                FirIndex x => Index(x),
                 FirError => default,
                 _ => throw new InvalidOperationException($"{e.GetType().Name} is not a tensor expression"),
             };
@@ -109,6 +129,22 @@ namespace Helios.Compiler.Kir
                 : $"{Describe(e) ?? "this value"} has {t.Length} outputs ({Join(t)}); only one tensor can be used here");
             return null;
         }
+
+        private ImmutableArray<TensorType> Index(FirIndex x)
+        {
+            var t = Expr(x.Target);
+            if (t.IsDefault) return default;
+            if (x.Index < t.Length) return [t[(int)x.Index]];
+            _env.Report("H-0600-0026", x.Span, $"output {x.Index} does not exist: {Describe(x.Target) ?? "the value"} has {Outputs(t)}");
+            return default;
+        }
+
+        private static string Outputs(ImmutableArray<TensorType> t) => t.Length switch
+        {
+            0 => "no outputs",
+            1 => $"1 output ({t[0]})",
+            _ => $"{t.Length} outputs ({Join(t)})",
+        };
 
         private static ImmutableArray<TensorType> One(TensorType? t) => t is { } x ? [x] : default;
 

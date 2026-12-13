@@ -23,10 +23,17 @@ namespace Helios.Compiler.Syntax.Ast
         public Expr Value { get; } = value;
     }
 
-    /// <summary><c>Target = Value</c> inside <c>forward</c> or <c>backward</c>.</summary>
-    public sealed class AssignStmt(Identifier target, Expr value, TextSpan span) : Stmt(span)
+    /// <summary>
+    /// <c>Target = Value</c> or <c>a, b, ... = Value</c> inside <c>forward</c> or <c>backward</c>. With several targets
+    /// each name takes one output of the value, in order.
+    /// </summary>
+    public sealed class AssignStmt(ImmutableArray<Identifier> targets, Expr value, TextSpan span) : Stmt(span)
     {
-        public Identifier Target { get; } = target;
+        public AssignStmt(Identifier target, Expr value, TextSpan span) : this([target], value, span) { }
+
+        /// <summary>One name, or two or more for a tuple assignment.</summary>
+        public ImmutableArray<Identifier> Targets { get; } = targets;
+
         public Expr Value { get; } = value;
     }
 

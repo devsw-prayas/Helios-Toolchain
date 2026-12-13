@@ -402,7 +402,7 @@ namespace Helios.Compiler.Parser
                         break;
                     default:
                         if (IsControlFlow(Kind)) { ControlFlow(); continue; }
-                        if (!isInit && AtName && PeekKind(1) == TokenKind.KdEquals) { s = ParseAssign(); break; }
+                        if (!isInit && AtName && PeekKind(1) is TokenKind.KdEquals or TokenKind.KdComma) { s = ParseAssign(); break; }
                         ErrorAtCurrent("H-0200-0016", isInit
                             ? $"expected 'self.<name> = ...', got {Describe(Current)}"
                             : $"expected an assignment or return, got {Describe(Current)}");
@@ -440,14 +440,25 @@ namespace Helios.Compiler.Parser
             return s;
         }
 
-        /// <summary><c>NAME '=' expr NEWLINE</c>.</summary>
-        private AssignStmt ParseAssign()
+        /// <summary><c>NAME (',' NAME)* '=' expr NEWLINE</c>.</summary>
+        private AssignStmt? ParseAssign()
         {
             int start = Current.Start;
-            var target = TakeIdentifier();
-            Advance(); // '='
+            var targets = ImmutableArray.CreateBuilder<Identifier>();
+            targets.Add(TakeIdentifier());
+            while (Accept(TokenKind.KdComma))
+            {
+                if (!AtName)
+                {
+                    ErrorAtCurrent("H-0200-0016", $"expected a name after ',' in an assignment, got {Describe(Current)}");
+                    SkipLine();
+                    return null;
+                }
+                targets.Add(TakeIdentifier());
+            }
+            if (!Expect(TokenKind.KdEquals, "'='", "H-0200-0016")) { SkipLine(); return null; }
             var value = ParseExpr();
-            var s = new AssignStmt(target, value, SpanFrom(start));
+            var s = new AssignStmt(targets.ToImmutable(), value, SpanFrom(start));
             EndOfLine();
             return s;
         }
