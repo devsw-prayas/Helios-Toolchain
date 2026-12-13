@@ -160,6 +160,7 @@ namespace Helios.Compiler.Tests.Fir
                         FirOpCall op => op.Inputs,
                         FirSubmodelCall sc => sc.Args,
                         FirTuple t => t.Elements,
+                        FirIndex x => [x.Target],
                         _ => [],
                     }) Walk(c);
                 }
@@ -421,6 +422,9 @@ namespace Helios.Compiler.Tests.Fir
         [InlineData("        return x\n        y = x\n", "H-0300-0062")]
         [InlineData("        return x.shape\n", "H-0300-0001")]
         [InlineData("        return self\n", "H-0300-0063")]
+        [InlineData("        a, a = chunk(x, chunks=2)\n        return a\n", "H-0300-0074")]
+        [InlineData("        return (2)[0]\n", "H-0300-0055")]
+        [InlineData("        return x[99999999999999999999]\n", "H-0400-0002")]
         public void ForwardErrors(string body, string code)
         {
             var r = _h.Resolve(M("", "", fwdBody: body, extra: Sub));

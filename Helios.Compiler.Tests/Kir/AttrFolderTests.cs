@@ -48,6 +48,9 @@ namespace Helios.Compiler.Tests.Kir
                 case FirTuple t:
                     foreach (var i in t.Elements) Collect(i, into);
                     break;
+                case FirIndex x:
+                    Collect(x.Target, into);
+                    break;
             }
         }
 

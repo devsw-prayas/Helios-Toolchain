@@ -185,6 +185,69 @@ namespace Helios.Compiler.Tests.Kir
         }
 
         [Fact]
+        public void TupleAssignmentSplitsTheOutputs()
+        {
+            var c = Simple("        a, b = chunk(x, chunks=2, axis=1)\n        return a + b\n");
+            Assert.Equal("", c.Messages);
+            Assert.Equal("float32[4, 4]", c.Result);
+        }
+
+        [Fact]
+        public void TupleAssignmentReadsTheOldNames()
+        {
+            var c = Simple("        x, y = chunk(x, chunks=2, axis=1)\n        return x @ transpose(y)\n");
+            Assert.Equal("", c.Messages);
+            Assert.Equal("float32[4, 4]", c.Result);
+        }
+
+        [Theory]
+        [InlineData("        a, b, c = chunk(x, chunks=2, axis=1)\n        return a\n", "3 names are assigned, but the value has 2 outputs (float32[4, 4], float32[4, 4])")]
+        [InlineData("        a, b = relu(x)\n        return a\n", "2 names are assigned, but the value has 1 output (float32[4, 8])")]
+        [InlineData("        a, b = x\n        return a\n", "2 names are assigned, but 'x' has 1 output (float32[4, 8])")]
+        public void TupleAssignmentCountMustMatch(string body, string message)
+        {
+            var c = Simple(body);
+            Assert.Equal("H-0600-0025", c.Codes);
+            Assert.Contains(message, c.Messages);
+            Assert.Equal("<untyped>", c.Result);
+        }
+
+        [Fact]
+        public void IndexPicksOneOutput()
+        {
+            var c = Simple("        c = chunk(x, chunks=4, axis=1)\n        return relu(c[3]) + chunk(x, chunks=4, axis=1)[0]\n");
+            Assert.Equal("", c.Messages);
+            Assert.Equal("float32[4, 2]", c.Result);
+        }
+
+        [Fact]
+        public void IndexZeroOfOneTensorIsThatTensor()
+        {
+            var c = Simple("        return x[0]\n");
+            Assert.Equal("", c.Messages);
+            Assert.Equal("float32[4, 8]", c.Result);
+        }
+
+        [Fact]
+        public void IndexOutOfRangeIsReported()
+        {
+            var c = Simple("        c = chunk(x, chunks=2, axis=1)\n        return c[2]\n");
+            Assert.Equal("H-0600-0026", c.Codes);
+            Assert.Contains("output 2 does not exist: 'c' has 2 outputs (float32[4, 4], float32[4, 4])", c.Messages);
+        }
+
+        [Fact]
+        public void SubmodelTupleResultCanBeSplit()
+        {
+            const string pair = "model P:\n    init():\n        self.k = 1\n" +
+                "    forward(y: tensor[float32, (4, 8)]):\n        return tuple(relu(y), -y)\n    backward() = default\n";
+            var c = Check("", "        self.p = P()\n", "x: tensor[float32, (4, 8)]",
+                          "        a, s = self.p.forward(x)\n        return a + self.p.forward(x)[0]\n", "run M():\n    forward(x)\n", extra: pair);
+            Assert.Equal("", c.Messages);
+            Assert.Equal("float32[4, 8]", c.Result);
+        }
+
+        [Fact]
         public void FullTransformerExampleIsTyped()
         {
             var r = _h.Resolve(("transformer.hds", ResolverTests.Transformer), ("layers/norm.hds", ResolverTests.Norm));
