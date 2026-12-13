@@ -66,6 +66,19 @@ namespace Helios.Compiler.Tests.Parser
             "    backward()\n");
 
         [Fact]
+        public void TupleAssignmentAndIndexing() => RoundTrips(
+            "model M:\n" +
+            "    init():\n" +
+            "        self.w = param()\n" +
+            "    forward(x):\n" +
+            "        q, k, v = chunk(x @ self.w, chunks=3)\n" +
+            "        top = topk(q, k=4)[0]\n" +
+            "        return -split(v, 2)[1][0] + (q + k)[0] + top\n" +
+            "    backward() = default\n" +
+            "run M():\n" +
+            "    forward(x)\n");
+
+        [Fact]
         public void AnnotationsBindingsAndBackwardModes() => RoundTrips(
             "#compiler optimize(2)\n" +
             "#compiler seed(7, replicate)\n" +

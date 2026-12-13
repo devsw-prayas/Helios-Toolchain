@@ -36,6 +36,9 @@ namespace Helios.Compiler.Tests.Parser
         [Fact] public void CallOnACallResult() => Parses("f(a)(b)", "(call (call f a) b)");
         [Fact] public void Tuple() => Parses("tuple(q, scores)", "(tuple q scores)");
         [Fact] public void ArgumentsMaySpanLines() => Parses("f(a,\n  b)", "(call f a b)");
+        [Fact] public void IndexIsPostfix() => Parses("chunk(x, chunks=2)[1] @ w", "(@ (index (call chunk x (kw chunks 2)) 1) w)");
+        [Fact] public void IndexChains() => Parses("-c[0][1] ** 2", "(neg (** (index (index c 0) 1) 2))");
+        [Fact] public void IndexThenMember() => Parses("self.s.forward(x)[0]", "(index (call (. (. self s) forward) x) 0)");
 
         [Fact]
         public void KeywordsAfterADotAreMemberNames() =>
@@ -70,6 +73,9 @@ namespace Helios.Compiler.Tests.Parser
         [InlineData("self.", "H-0200-0006 1:6 expected member name after '.', got end of line\n", "(. self <missing>)")]
         [InlineData("a b", "H-0200-0016 1:3 unexpected 'b' at end of statement\n", "a")]
         [InlineData("model", "H-0200-0010 1:1 expected expression, got 'model'\n", "<error>")]
+        [InlineData("c[i]", "H-0200-0044 1:3 expected a non-negative integer literal index, got 'i'\n", "<error>")]
+        [InlineData("c[-1] + d", "H-0200-0044 1:3 expected a non-negative integer literal index, got '-'\n", "(+ <error> d)")]
+        [InlineData("c[0", "H-0100-0010 1:2 unclosed bracket\nH-0200-0006 1:4 expected ']', got end of line\n", "(index c 0)")]
         public void ErrorsAreReportedOnce(string src, string messages, string printed)
         {
             var r = Expr(src);

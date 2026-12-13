@@ -21,6 +21,25 @@ namespace Helios.Compiler.Tests.Parser
         }
 
         [Fact]
+        public void TupleAssignmentParses()
+        {
+            var r = Unit("model M:\n" + Init + "    forward(x):\n        a, b = chunk(x, chunks=2)\n        return a\n" + Bwd);
+            Assert.Equal("", r.Messages);
+            Assert.Contains("(assign (a b) (call chunk x (kw chunks 2)))", r.Printed);
+        }
+
+        [Theory]
+        [InlineData("        a, = x\n", "H-0200-0016 5:12 expected a name after ',' in an assignment, got '='\n")]
+        [InlineData("        a, b x\n", "H-0200-0016 5:14 expected '=', got 'x'\n")]
+        [InlineData("        a, 1 = x\n", "H-0200-0016 5:12 expected a name after ',' in an assignment, got '1'\n")]
+        public void BadTupleAssignmentDoesNotHideTheNextLine(string line, string messages)
+        {
+            var r = Unit("model M:\n" + Init + "    forward(x):\n" + line + "        return x\n" + Bwd);
+            Assert.Equal(messages, r.Messages);
+            Assert.Contains("(return x)", r.Printed);
+        }
+
+        [Fact]
         public void BadHeaderStillParsesTheBody()
         {
             var r = Unit("model M:\n    init(a: tensor):\n        self.w = param()\n    forward(x) oops:\n        return x\n" + Bwd);
