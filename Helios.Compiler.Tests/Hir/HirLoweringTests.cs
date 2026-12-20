@@ -62,6 +62,19 @@ namespace Helios.Compiler.Tests.Hir
         }
 
         [Fact]
+        public void ParamInitBecomesAnAttributeOnlyWhenWritten()
+        {
+            var g = Lower("model M:\n    init():\n        self.a: tensor[float32, (4)] = param(init=zeros)\n" +
+                          "        self.b: tensor[float32, (4)] = param(init=uniform)\n        self.c: tensor[float32, (4)] = param()\n" +
+                          "    forward(x: tensor[float32, (4)]):\n        return x + self.a + self.b + self.c\n    backward() = default\n",
+                          "run M():\n    forward(x)\n");
+            var text = HirPrinter.Print(g);
+            Assert.Contains("param \"a\" {init=0} : float32[4]", text);
+            Assert.Contains("param \"b\" {init=7} : float32[4]", text);
+            Assert.Contains("param \"c\" : float32[4]", text);
+        }
+
+        [Fact]
         public void NestedSubmodelParamsAreNamedByTheirPath()
         {
             const string outer = "model O:\n    init():\n        self.inner = B()\n" +

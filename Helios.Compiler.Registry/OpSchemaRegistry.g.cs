@@ -27,6 +27,7 @@ namespace Helios.Compiler.Registry
                     ["dst"], 1, 1,
                     [
                         new(1, "param_kind", AttrType.Int, false, AttrValue.Int(0)),
+                        new(2, "init", AttrType.Int, false, AttrValue.Int(-1)),
                     ],
                     ShapeRule.Declared, DtypeClass.Declared,
                     [], true),

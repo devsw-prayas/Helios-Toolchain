@@ -18,7 +18,7 @@ namespace Helios.Compiler.Hir
     /// <item>
     /// A param becomes one <c>param</c> node per member path from the entry model, named by that path
     /// (<c>attn.w_q</c>). Calling the same submodel member twice inlines two bodies that share its params (weight
-    /// tying); two members of the same model type have separate params.
+    /// tying); two members of the same model type have separate params. <c>init=</c> becomes its <c>init</c> attribute.
     /// </item>
     /// <item>Each assignment is SSA renaming: a local is bound to the values of its expression, so nothing is copied.</item>
     /// <item>A scalar operand becomes a rank-0 <c>const</c> node of the dtype the type checker gave it.</item>
@@ -206,8 +206,17 @@ namespace Helios.Compiler.Hir
             var last = p.Path.Last;
             var t = _cache.ParamType(env, last.Member) ?? throw Untyped($"param {name}");
             var owner = _program.Models[last.Model];
-            var node = _g.AddNode(OpSchemaRegistry.Schemas["param"], [], [Type(t)], HirAttrPool.None,
-                new HirNodeInfo(Join(f.Scope, p.Path, steps.Length - 1), -1, new SourceLocation(owner.File, owner.Members[last.Member].Span)));
+            var member = (FirParamMember)owner.Members[last.Member];
+            var op = OpSchemaRegistry.Schemas["param"];
+            uint attrs = HirAttrPool.None;
+            if (member.Init is { } init)
+            {
+                var written = new AttrValue?[op.Attrs.Length];
+                written[Array.FindIndex(op.Attrs, a => a.Name == "init")] = AttrValue.Int((long)init);
+                _g.Attrs.TryAdd(new OpAttrs(op, written), out attrs, out _);
+            }
+            var node = _g.AddNode(op, [], [Type(t)], attrs,
+                new HirNodeInfo(Join(f.Scope, p.Path, steps.Length - 1), -1, new SourceLocation(owner.File, member.Span)));
             v = _g.Result(node);
             _g.SetName(v, name);
             _params[name] = v;

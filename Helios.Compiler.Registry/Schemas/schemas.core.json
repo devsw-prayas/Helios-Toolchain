@@ -15,12 +15,13 @@
       "inputs": [],
       "outputs": ["dst"],
       "attrs": [
-        { "key": 1, "name": "param_kind", "type": "int", "default": 0 }
+        { "key": 1, "name": "param_kind", "type": "int", "default": 0 },
+        { "key": 2, "name": "init", "type": "int", "default": -1 }
       ],
       "shape_rule": "Declared",
       "dtype_class": "Declared",
       "review": true,
-      "notes": "param_kind encoding: 0 weight, 1 gradient, 2 momentum, 3 variance, 4 auxiliary."
+      "notes": "param_kind encoding: 0 weight, 1 gradient, 2 momentum, 3 variance, 4 auxiliary. init encoding: -1 chosen by the runtime, 0 zeros, 1 ones, 2 xavier_uniform, 3 xavier_normal, 4 kaiming_uniform, 5 kaiming_normal, 6 normal, 7 uniform."
     },
     {
       "name": "const",
