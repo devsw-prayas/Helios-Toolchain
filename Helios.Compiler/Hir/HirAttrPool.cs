@@ -76,6 +76,15 @@ namespace Helios.Compiler.Hir
         /// <summary>The records of the block at <paramref name="offset"/>, in the order they were written.</summary>
         public Enumerator Read(uint offset) => new(offset == None ? default : _bytes.Span[(int)offset..]);
 
+        /// <summary>The bytes of the block at <paramref name="offset"/>; empty for <see cref="None"/>.</summary>
+        public ReadOnlySpan<byte> Block(uint offset)
+        {
+            if (offset == None) return default;
+            int size = 8;
+            foreach (var a in Read(offset)) size += 8 + a.Payload.Length;
+            return _bytes.Span.Slice((int)offset, size);
+        }
+
         public ref struct Enumerator
         {
             private ReadOnlySpan<byte> _rest;

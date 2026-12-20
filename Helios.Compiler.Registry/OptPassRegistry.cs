@@ -10,6 +10,7 @@ namespace Helios.Compiler.Registry
         {
             Passes = new Dictionary<string, OptPassEntry>(StringComparer.Ordinal)
             {
+                ["ConstantFolding"] = new("ConstantFolding", 1, 0),
                 ["DeadCodeElimination"] = new("DeadCodeElimination", 1, 1),
                 ["CommonSubexpression"] = new("CommonSubexpression", 1, 2),
                 ["GradCheckpoint"] = new("GradCheckpoint", 2, 3),
