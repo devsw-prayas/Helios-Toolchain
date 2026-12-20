@@ -2,8 +2,6 @@
 {
     public readonly record struct FusionPatternEntry(OpCode Code, FusionTier Tier, ExpansionStep[] ExpSteps)
     {
-        public byte Priority => (byte)(ExpSteps.Length * 10 + (byte)Tier);
-
         public bool Equals(FusionPatternEntry other)
             => Code == other.Code
                && Tier == other.Tier

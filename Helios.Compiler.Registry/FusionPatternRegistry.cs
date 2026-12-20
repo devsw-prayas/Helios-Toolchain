@@ -5,7 +5,11 @@ namespace Helios.Compiler.Registry
     public static class FusionPatternRegistry
     {
         public static readonly FrozenDictionary<string, FusionPatternEntry> Patterns;
+        /// <summary>Each pattern with its nested fused ops inlined: base ops only, every result named once.</summary>
         public static readonly FrozenDictionary<string, ExpansionStep[]> FullExpansions;
+
+        private static readonly FrozenDictionary<OpCode, string> KeyOf =
+            OpCodeRegistry.OpcodeRegistry.ToFrozenDictionary(kv => kv.Value, kv => kv.Key);
 
         private static OpCode Op(string key) => OpCodeRegistry.OpcodeRegistry[key];
 
@@ -802,13 +806,15 @@ namespace Helios.Compiler.Registry
                 // Attention — compact form, references HFX-II sub-patterns
                 ["hfx3.scaled_dot_product_attn"] = new(Op("hfx3.scaled_dot_product_attn"), FusionTier.Hfx3,
                 [
-                    new(Op("hfx2.matmul_scale_softmax"), ["s",   "q",  "k",  "scale"]),
+                    new(Op("transpose"), ["kt", "k"]),
+                    new(Op("hfx2.matmul_scale_softmax"), ["s", "q", "kt", "scale"]),
                     new(Op("matmul"),                    ["dst", "s",  "v"          ]),
                 ]),
 
                 ["hfx3.masked_scaled_dot_attn"] = new(Op("hfx3.masked_scaled_dot_attn"), FusionTier.Hfx3,
                 [
-                    new(Op("hfx2.matmul_scale"),  ["s",   "q",   "k",     "scale"]),
+                    new(Op("transpose"), ["kt", "k"]),
+                    new(Op("hfx2.matmul_scale"), ["s", "q", "kt", "scale"]),
                     new(Op("masked_fill"),         ["s",   "s",   "mask",  "s"    ]),
                     new(Op("softmax"),             ["s",   "s"                    ]),
                     new(Op("matmul"),              ["dst", "s",   "v"            ]),
@@ -816,7 +822,8 @@ namespace Helios.Compiler.Registry
 
                 ["hfx3.causal_self_attn"] = new(Op("hfx3.causal_self_attn"), FusionTier.Hfx3,
                 [
-                    new(Op("hfx2.matmul_scale_softmax"), ["s",   "q", "k", "scale"]),
+                    new(Op("transpose"), ["kt", "k"]),
+                    new(Op("hfx2.matmul_scale_softmax"), ["s", "q", "kt", "scale"]),
                     new(Op("matmul"),                    ["dst", "s", "v"         ]),
                 ]),
 
@@ -1060,54 +1067,59 @@ namespace Helios.Compiler.Registry
 
             }.ToFrozenDictionary(StringComparer.Ordinal);
 
-            // ── Compute full H-ISA expansions ─────────────────────────────────
-            FullExpansions = Patterns
-                .ToDictionary(
-                    kvp => kvp.Key,
-                    kvp => ResolveFullExpansion(kvp.Key, Patterns),
-                    StringComparer.Ordinal)
-                .ToFrozenDictionary(StringComparer.Ordinal);
+            FullExpansions = Patterns.Keys.ToFrozenDictionary(key => key, Expand, StringComparer.Ordinal);
         }
 
-        private static ExpansionStep[] ResolveFullExpansion(
-            string key,
-            FrozenDictionary<string, FusionPatternEntry> registry)
+        /// <summary>How many of a step's leading operands are outputs. A variadic op has what its inputs leave over.</summary>
+        public static int OutputCount(ExpansionStep step)
         {
-            var visited = new HashSet<string>(StringComparer.Ordinal);
-            return Resolve(key, registry, visited);
+            var op = OpSchemaRegistry.Schemas[KeyOf[step.Code]];
+            return op.MaxOutputs == OpSchema.Variadic ? step.Operands.Length - op.MinInputs : op.Outputs.Length;
         }
 
-        private static ExpansionStep[] Resolve(
-            string key,
-            FrozenDictionary<string, FusionPatternEntry> registry,
-            HashSet<string> visited)
+        /// <summary>
+        /// Inlines nested fused ops until only base ops are left. Each result gets its own name: the last step defines
+        /// <c>dst</c>, the others <c>t0</c>, <c>t1</c>, ... A name nothing defines keeps its spelling in the outer pattern;
+        /// one from a nested pattern, or a nested input the outer pattern does not pass, is qualified by the nested op.
+        /// </summary>
+        private static ExpansionStep[] Expand(string key)
         {
-            if (!visited.Add(key))
-                throw new InvalidOperationException(
-                    $"Circular fusion expansion detected at '{key}'");
+            var steps = new List<ExpansionStep>();
+            int temps = 0;
+            string last = Inline(key, OpSchemaRegistry.Schemas[key].Inputs, "", steps, ref temps, []);
+            for (int i = 0; i < steps.Count; i++)
+                steps[i] = new(steps[i].Code, [.. steps[i].Operands.Select(o => o == last ? "dst" : o)]);
+            return [.. steps];
+        }
 
-            var result = new List<ExpansionStep>();
+        /// <summary>Appends the steps of <paramref name="key"/> applied to <paramref name="args"/> and returns the name of its result.</summary>
+        private static string Inline(string key, ReadOnlySpan<string> args, string scope, List<ExpansionStep> steps, ref int temps, HashSet<string> open)
+        {
+            if (!open.Add(key)) throw new InvalidOperationException($"Circular fusion expansion detected at '{key}'");
+            var inputs = OpSchemaRegistry.Schemas[key].Inputs;
+            var names = new Dictionary<string, string>(StringComparer.Ordinal);
+            for (int i = 0; i < inputs.Length; i++) names[inputs[i]] = i < args.Length ? args[i] : scope + inputs[i];
 
-            foreach (var step in registry[key].ExpSteps)
+            string result = "";
+            foreach (var step in Patterns[key].ExpSteps)
             {
-                // check if this step's op is itself a fusion pattern
-                var stepKey = OpCodeRegistry.OpcodeRegistry
-                    .FirstOrDefault(kvp => kvp.Value == step.Code).Key;
+                int outs = OutputCount(step);
+                var operands = new string[step.Operands.Length];
+                for (int i = outs; i < operands.Length; i++) operands[i] = names.GetValueOrDefault(step.Operands[i], scope + step.Operands[i]);
 
-                if (stepKey is not null && registry.ContainsKey(stepKey))
+                var stepKey = KeyOf[step.Code];
+                if (Patterns.ContainsKey(stepKey))
                 {
-                    // recurse — expand the sub-fusion
-                    result.AddRange(Resolve(stepKey, registry, visited));
+                    result = Inline(stepKey, operands.AsSpan(outs), stepKey + ".", steps, ref temps, open);
+                    for (int i = 0; i < outs; i++) names[step.Operands[i]] = result;
+                    continue;
                 }
-                else
-                {
-                    // pure H-ISA op — emit as-is
-                    result.Add(step);
-                }
+                for (int i = 0; i < outs; i++) names[step.Operands[i]] = operands[i] = $"t{temps++}";
+                result = operands[0];
+                steps.Add(new(step.Code, operands));
             }
-
-            visited.Remove(key); // backtrack — allows diamond patterns
-            return [.. result];
+            open.Remove(key);
+            return result;
         }
     }
 }
