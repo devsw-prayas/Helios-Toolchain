@@ -160,6 +160,21 @@ namespace Helios.Compiler.Tests.Cli
         }
 
         [Fact]
+        public void DumpHirOptPrintsTheOptimizedGraph()
+        {
+            var main = WriteHds("#compiler optimize(1)\nmodel M:\n    init():\n        self.k = 1\n" +
+                                "    forward(x: tensor[float32, (4)]):\n        dead = relu(x)\n        return exp(x) + exp(x)\n    backward() = default\nrun M():\n    forward(x)\n");
+            var r = Run("--dump-hir-opt", main);
+            Assert.Equal(0, r.Exit);
+            Assert.Equal(
+                "(hir\n" +
+                "  %0 = input \"x\" : float32[4]\n" +
+                "  %1 = exp %0 : float32[4]\n" +
+                "  %2 = add %1, %1 : float32[4]\n" +
+                "  return %2)\n", r.Out);
+        }
+
+        [Fact]
         public void DumpHirPrintsNothingWhenTypingFails()
         {
             var main = WriteHds("#compiler optimize(1)\nmodel M:\n    init():\n        self.k = 1\n" +
