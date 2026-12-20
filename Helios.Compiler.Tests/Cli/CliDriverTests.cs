@@ -1,4 +1,5 @@
 using Helios.Cli;
+using Helios.Compiler.Hlx;
 using Helios.Compiler.Tests.Project;
 
 namespace Helios.Compiler.Tests.Cli
@@ -190,6 +191,30 @@ namespace Helios.Compiler.Tests.Cli
                 "    %3 = relu %2 : float32[4]\n" +
                 "  }\n" +
                 "  return %3)\n", r.Out);
+        }
+
+        private const string Small = "#compiler optimize(2)\nmodel M:\n    init():\n        self.k = 1\n" +
+            "    forward(x: tensor[float32, (4)]):\n        return relu(x + exp(x))\n    backward() = default\nrun M():\n    forward(x)\n";
+
+        [Fact]
+        public void CompilesToAVerifiedImage()
+        {
+            var hlx = Path.Combine(_dir, "m.hlx");
+            Assert.Equal((0, "", ""), Run("-o", hlx, WriteHds(Small)));
+            Assert.True(HlxVerifier.IsValid(File.ReadAllBytes(hlx)));
+        }
+
+        [Fact]
+        public void NoImageIsWrittenOnFailure()
+        {
+            var hlx = Path.Combine(_dir, "m.hlx");
+            var r = Run("-o", hlx, WriteHds(Small + "    backward() = default\n"));
+            Assert.Equal(Driver.ExitErrors, r.Exit);
+            Assert.Contains("backward() in run cannot be compiled yet", r.Err);
+
+            Assert.Equal(Driver.ExitErrors, Run("-o", hlx, WriteHds(Small.Replace("exp(x)", "nope"))).Exit);
+            Assert.False(File.Exists(hlx));
+            Assert.Equal(Driver.ExitUsage, Run(WriteHds(Small), "-o").Exit);
         }
 
         [Fact]

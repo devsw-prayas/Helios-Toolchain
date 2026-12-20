@@ -3,7 +3,9 @@ using System.Text;
 using Helios.Compiler.Diagnostics;
 using Helios.Compiler.Fir;
 using Helios.Compiler.Hir;
+using Helios.Compiler.Hlx;
 using Helios.Compiler.Lexer;
+using Helios.Compiler.Lir;
 using Helios.Compiler.Project;
 using Helios.Compiler.Syntax;
 using Helios.Compiler.Syntax.Ast;
@@ -13,7 +15,7 @@ namespace Helios.Cli
 {
     /// <summary>
     /// The helios-c command line. Runs the frontend stages that exist (lex, parse, project loading, and name resolution
-    /// with --dump-fir, typing and HIR lowering with --dump-hir) over one <c>.hds</c> file or a <c>.hdxproj</c> project and prints what was asked for. Diagnostics go to stderr with
+    /// with --dump-fir, typing and HIR lowering with --dump-hir, and compiling to <c>.hlx</c> with -o) over one <c>.hds</c> file or a <c>.hdxproj</c> project and prints what was asked for. Diagnostics go to stderr with
     /// caret rendering. Exit codes: 0 no errors, 1 the input has errors, 2 bad usage or an unreadable input.
     /// </summary>
     public static class Driver
@@ -26,6 +28,7 @@ namespace Helios.Cli
             "usage: helios-c [options] <file.hds | project.hdxproj>\n" +
             "\n" +
             "options:\n" +
+            "  -o <out.hlx>    compile to a .hlx image (forward pass only)\n" +
             "  --dump-tokens   print the token stream, one token per line\n" +
             "  --dump-ast      print the syntax tree as an indented S-expression\n" +
             "  --format        print the canonical HDS source\n" +
@@ -35,7 +38,7 @@ namespace Helios.Cli
             "  --dump-fused    the optimized HIR with its fused ops marked (needs optimize level 2 or more)\n" +
             "  -h, --help      show this help\n" +
             "\n" +
-            "With no dump option the input is only checked. Diagnostics are written to stderr.\n";
+            "With no option the input is only checked. Diagnostics are written to stderr.\n";
 
         [Flags]
         private enum Dumps { None = 0, Tokens = 1, Ast = 2, Format = 4, Fir = 8, Hir = 16, HirOpt = 32, Fused = 64 }
@@ -45,11 +48,20 @@ namespace Helios.Cli
         public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
         {
             var dumps = Dumps.None;
-            string? input = null;
-            foreach (var arg in args)
+            string? input = null, output = null;
+            for (int i = 0; i < args.Length; i++)
             {
+                var arg = args[i];
                 switch (arg)
                 {
+                    case "-o":
+                        if (++i == args.Length)
+                        {
+                            stderr.Write($"helios-c: -o needs a path\n{Usage}");
+                            return ExitUsage;
+                        }
+                        output = args[i];
+                        break;
                     case "--dump-tokens": dumps |= Dumps.Tokens; break;
                     case "--dump-ast": dumps |= Dumps.Ast; break;
                     case "--format": dumps |= Dumps.Format; break;
@@ -81,7 +93,7 @@ namespace Helios.Cli
             }
 
             bool isProject = input.EndsWith(".hdxproj", StringComparison.OrdinalIgnoreCase);
-            if ((dumps & Resolved) != 0) return RunResolved(input, isProject, dumps, stdout, stderr);
+            if ((dumps & Resolved) != 0 || output is not null) return RunResolved(input, isProject, dumps, output, stdout, stderr);
             return isProject ? RunProject(input, dumps, stdout, stderr) : RunFile(input, dumps, stdout, stderr);
         }
 
@@ -126,8 +138,8 @@ namespace Helios.Cli
             return Report(project.Diagnostics, project.Sources, stderr);
         }
 
-        /// <summary>Loads a project, or one file with its includes, and resolves it.</summary>
-        private static int RunResolved(string path, bool isProject, Dumps dumps, TextWriter stdout, TextWriter stderr)
+        /// <summary>Loads a project, or one file with its includes, resolves it, and compiles it when <paramref name="output"/> is set.</summary>
+        private static int RunResolved(string path, bool isProject, Dumps dumps, string? output, TextWriter stdout, TextWriter stderr)
         {
             if (!File.Exists(path))
             {
@@ -147,15 +159,25 @@ namespace Helios.Cli
             }
             var program = Resolver.Resolve(project);
             if ((dumps & Dumps.Fir) != 0) stdout.Write(EndLine(FirPrinter.Print(program)));
-            if ((dumps & (Dumps.Hir | Dumps.HirOpt | Dumps.Fused)) != 0 && HirLowering.Lower(program, project.Diagnostics) is { } hir)
+            if (((dumps & (Dumps.Hir | Dumps.HirOpt | Dumps.Fused)) != 0 || output is not null) && HirLowering.Lower(program, project.Diagnostics) is { } hir)
             {
                 bool ok = (dumps & Dumps.Hir) == 0 || WriteHir(hir, "lowered", stdout, stderr);
-                if (ok && (dumps & (Dumps.HirOpt | Dumps.Fused)) != 0)
+                if (ok && ((dumps & (Dumps.HirOpt | Dumps.Fused)) != 0 || output is not null))
                 {
                     int level = program.Options.OptimizeLevel;
                     hir = HirPasses.Optimize(hir, level);
                     if ((dumps & Dumps.HirOpt) != 0) ok = WriteHir(hir, "optimized", stdout, stderr);
-                    if (ok && (dumps & Dumps.Fused) != 0) stdout.Write(HirPrinter.Print(hir, FusionMatcher.Run(hir, level)));
+                    var fusion = FusionMatcher.Run(hir, level);
+                    if (ok && (dumps & Dumps.Fused) != 0) stdout.Write(HirPrinter.Print(hir, fusion));
+                    if (ok && output is not null && !project.Diagnostics.HasErrors)
+                    {
+                        if (program.Run!.Backward != RunBackwardMode.None)
+                        {
+                            stderr.Write("helios-c: backward() in run cannot be compiled yet; remove it to compile the forward pass only\n");
+                            ok = false;
+                        }
+                        else ok = WriteImage(hir, fusion, output, stderr);
+                    }
                 }
                 if (!ok)
                 {
@@ -164,6 +186,29 @@ namespace Helios.Cli
                 }
             }
             return Report(project.Diagnostics, project.Sources, stderr);
+        }
+
+        /// <summary>Writes the image, but only after it passes the verifier; a rejected one is a compiler bug.</summary>
+        private static bool WriteImage(HirGraph hir, FusionPlan fusion, string output, TextWriter stderr)
+        {
+            var image = HlxEmitter.Emit(hir, fusion).ToArray();
+            var problems = HlxVerifier.Verify(image);
+            if (problems.Count > 0)
+            {
+                stderr.Write("helios-c: internal error: the emitted image is invalid:\n");
+                foreach (var p in problems) stderr.Write($"  {p}\n");
+                return false;
+            }
+            try
+            {
+                File.WriteAllBytes(output, image);
+                return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                stderr.Write($"helios-c: cannot write '{output}': {e.Message}\n");
+                return false;
+            }
         }
 
         /// <summary>Prints a graph and verifies it. A malformed one is a compiler bug: says so and returns false.</summary>
