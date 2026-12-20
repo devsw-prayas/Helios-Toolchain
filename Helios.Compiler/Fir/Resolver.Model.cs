@@ -98,6 +98,7 @@ namespace Helios.Compiler.Fir
                 if (b.Mode == BackwardMode.OptimizeDefault && b.Level is { } l) level = CheckLevel(l, "H-0300-0019");
                 if (b.Mode == BackwardMode.Custom)
                 {
+                    Report("H-0300-0075", b.Span, $"model '{Text(decl.Name)}' has a custom backward() body, which is not supported in this version");
                     _block = BlockKind.Backward;
                     _localNames.Clear();
                     _locals.Clear();

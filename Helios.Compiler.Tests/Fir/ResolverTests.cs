@@ -471,17 +471,17 @@ namespace Helios.Compiler.Tests.Fir
         public void CustomBackwardAllowsOnlyAutodiffOps()
         {
             var ok = _h.Resolve(Header + "model M:\n    init():\n" + W + "    forward(x: tensor[float32, (4, 8)]):\n        return x @ self.w\n    backward():\n        g = grad(x, x)\n        return hadx.stop_grad(g)\n" + Run);
-            Assert.Equal("", ok.Messages);
+            Assert.Equal("H-0300-0075", ok.Codes);
 
             var bad = _h.Resolve(Header + "model M:\n    init():\n" + W + "    forward(x: tensor[float32, (4, 8)]):\n        return x @ self.w\n    backward():\n        g = relu(x)\n        h = hfx1.add_relu(g, g)\n        return g + g\n" + Run);
-            Assert.Equal("H-0300-0012 H-0300-0012 H-0300-0012", bad.Codes);
+            Assert.Equal("H-0300-0075 H-0300-0012 H-0300-0012 H-0300-0012", bad.Codes);
         }
 
         [Fact]
         public void ForwardLocalsAreNotVisibleInBackward()
         {
             var r = _h.Resolve(Header + "model M:\n    init():\n" + W + "    forward(x: tensor[float32, (4, 8)]):\n        y = x @ self.w\n        return y\n    backward():\n        return grad(y, x)\n" + Run);
-            Assert.Equal("H-0300-0001", r.Codes);
+            Assert.Equal("H-0300-0075 H-0300-0001", r.Codes);
         }
 
         private const string Run = "run M():\n    forward(x)\n";

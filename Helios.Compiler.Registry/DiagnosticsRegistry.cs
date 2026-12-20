@@ -49,6 +49,7 @@ namespace Helios.Compiler.Registry
                 ["H-0300-0068"] = "parameters cannot depend on execution dims; make the size an init parameter",
                 ["H-0300-0069"] = "bind it in the run statement: run Model(...) where batch=4:",
                 ["H-0300-0072"] = "give the dim a positive integer size; symbolic dims are not supported yet",
+                ["H-0300-0075"] = "use backward() = default or backward() = optimize_default(N)",
                 ["H-0400-0006"] = "use // for floor division",
 
                 // ── H-0600 — Type Checker ─────────────────────────────────────
@@ -200,6 +201,7 @@ namespace Helios.Compiler.Registry
                 ["H-0300-0072"] = "symbolic dim binding is reserved",
                 ["H-0300-0073"] = "run forward arguments do not match forward() parameters",
                 ["H-0300-0074"] = "name assigned twice in one statement",
+                ["H-0300-0075"] = "custom backward() not supported in this version",
 
                 // ── H-0400 — Scalar Folder ────────────────────────────────────
                 ["H-0400-0001"] = "division by zero in scalar expression",
