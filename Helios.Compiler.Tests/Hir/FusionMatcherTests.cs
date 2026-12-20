@@ -105,7 +105,7 @@ namespace Helios.Compiler.Tests.Hir
         {
             var (g, plan) = Fuse($"        return softmax({scores} * 0.35) @ v\n", 4, Qkv, "q, k, v");
             var region = Assert.Single(plan.Regions);
-            Assert.Equal("hfx3.scaled_dot_product_attn", region.Op.Name);
+            Assert.Equal("hfx3.flash_attn", region.Op.Name);
             Assert.Equal("matmul", g.Op(region.Root).Name);
         }
 

@@ -1081,19 +1081,22 @@ namespace Helios.Compiler.Registry
         /// Inlines nested fused ops until only base ops are left. Each result gets its own name: the last step defines
         /// <c>dst</c>, the others <c>t0</c>, <c>t1</c>, ... A name nothing defines keeps its spelling in the outer pattern;
         /// one from a nested pattern, or a nested input the outer pattern does not pass, is qualified by the nested op.
+        /// An attribute both ops have (the attention scale) is the same value in both and stays unqualified.
         /// </summary>
         private static ExpansionStep[] Expand(string key)
         {
             var steps = new List<ExpansionStep>();
             int temps = 0;
-            string last = Inline(key, OpSchemaRegistry.Schemas[key].Inputs, "", steps, ref temps, []);
+            string last = Inline(key, OpSchemaRegistry.Schemas[key].Inputs, "", key, steps, ref temps, []);
             for (int i = 0; i < steps.Count; i++)
                 steps[i] = new(steps[i].Code, [.. steps[i].Operands.Select(o => o == last ? "dst" : o)]);
             return [.. steps];
         }
 
+        private static bool HasAttr(string key, string name) => OpSchemaRegistry.Schemas[key].Attrs.Any(a => a.Name == name);
+
         /// <summary>Appends the steps of <paramref name="key"/> applied to <paramref name="args"/> and returns the name of its result.</summary>
-        private static string Inline(string key, ReadOnlySpan<string> args, string scope, List<ExpansionStep> steps, ref int temps, HashSet<string> open)
+        private static string Inline(string key, ReadOnlySpan<string> args, string scope, string root, List<ExpansionStep> steps, ref int temps, HashSet<string> open)
         {
             if (!open.Add(key)) throw new InvalidOperationException($"Circular fusion expansion detected at '{key}'");
             var inputs = OpSchemaRegistry.Schemas[key].Inputs;
@@ -1105,12 +1108,14 @@ namespace Helios.Compiler.Registry
             {
                 int outs = OutputCount(step);
                 var operands = new string[step.Operands.Length];
-                for (int i = outs; i < operands.Length; i++) operands[i] = names.GetValueOrDefault(step.Operands[i], scope + step.Operands[i]);
+                for (int i = outs; i < operands.Length; i++) operands[i] = names.TryGetValue(step.Operands[i], out var bound) ? bound
+                    : HasAttr(key, step.Operands[i]) && HasAttr(root, step.Operands[i]) ? step.Operands[i]
+                    : scope + step.Operands[i];
 
                 var stepKey = KeyOf[step.Code];
                 if (Patterns.ContainsKey(stepKey))
                 {
-                    result = Inline(stepKey, operands.AsSpan(outs), stepKey + ".", steps, ref temps, open);
+                    result = Inline(stepKey, operands.AsSpan(outs), stepKey + ".", root, steps, ref temps, open);
                     for (int i = 0; i < outs; i++) names[step.Operands[i]] = result;
                     continue;
                 }

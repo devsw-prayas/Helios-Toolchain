@@ -46,7 +46,7 @@ code 41
   %5:float32[512,512] = param {init=2}
   %6:float32[4,128,512] = matmul %0, %5
   %9:float32[] = const
-  fuse_begin {pattern_id=369098752}
+  fuse_begin {pattern_id=369295360}
   %7:float32[4,512,128] = transpose %4
   %8:float32[4,128,128] = matmul %2, %7
   %10:float32[4,128,128] = mul %8, %9

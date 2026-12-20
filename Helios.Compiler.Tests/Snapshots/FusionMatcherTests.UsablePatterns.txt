@@ -1,6 +1,8 @@
+O4 hfx3.flash_attn: transpose matmul mul softmax matmul
 O4 hfx3.scaled_dot_product_attn: transpose matmul mul softmax matmul
 O4 hfx3.ffn_relu: matmul add relu matmul add
 O4 hfx3.ffn_gelu: matmul add gelu matmul add
+O4 hfx3.flash_attn: matmul^T mul softmax matmul
 O4 hfx3.scaled_dot_product_attn: matmul^T mul softmax matmul
 O4 hfx3.residual_block: matmul layernorm add
 O3 hfx2.matmul_add_relu: matmul add relu

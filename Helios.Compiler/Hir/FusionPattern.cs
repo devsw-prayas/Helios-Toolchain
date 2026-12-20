@@ -30,7 +30,8 @@ namespace Helios.Compiler.Hir
             "hfx2.separable_conv2d",
         };
 
-        /// <summary>The usable patterns, best first: most base ops, then highest tier, then lowest opcode.</summary>
+        /// <summary>The usable patterns, best first: most base ops, then highest tier, then a specialized
+        /// version before the op it stands for (flash_attn before scaled_dot_product_attn), then lowest opcode.</summary>
         public static IReadOnlyList<FusionPattern> All { get; } = Build();
 
         private FusionPattern(OpSchema op, FusionTier tier, Step[] steps, int slots, int[] inputs, int[] attrSlots)
@@ -92,10 +93,16 @@ namespace Helios.Compiler.Hir
             {
                 int c = b.Steps.Length.CompareTo(a.Steps.Length);
                 if (c == 0) c = b.Tier.CompareTo(a.Tier);
+                if (c == 0) c = IsSpecialized(b.Op).CompareTo(IsSpecialized(a.Op));
                 return c != 0 ? c : a.Op.Code.Value.CompareTo(b.Op.Code.Value);
             });
             return all;
         }
+
+        /// <summary>True when the op expands to exactly one other fused op: same result, different kernel.</summary>
+        private static bool IsSpecialized(OpSchema op) =>
+            FusionPatternRegistry.Patterns[op.Name].ExpSteps is [var only] &&
+            FusionPatternRegistry.Patterns.ContainsKey(OpSchemas.ByCode(only.Code).Name);
 
         /// <summary>
         /// Numbers the names of an expansion. Null when it is not a closed definition of the op: a name that is neither

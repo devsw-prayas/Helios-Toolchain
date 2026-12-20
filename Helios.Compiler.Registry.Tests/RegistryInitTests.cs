@@ -17,6 +17,7 @@ namespace Helios.Compiler.Registry.Tests
         {
             Assert.Equal("transpose(t0,k); matmul(t1,q,t0); mul(t2,t1,scale); softmax(t3,t2); matmul(dst,t3,v)",
                          Expanded("hfx3.scaled_dot_product_attn"));
+            Assert.Equal(Expanded("hfx3.scaled_dot_product_attn"), Expanded("hfx3.flash_attn"));
             Assert.Equal("matmul(t0,input,w1); add(t1,t0,bias1); gelu(t2,t1); matmul(t3,t2,w2); add(dst,t3,bias2)",
                          Expanded("hfx3.ffn_gelu"));
             // ffn_gelu's biases are not passed, so they stay visible as unbound names

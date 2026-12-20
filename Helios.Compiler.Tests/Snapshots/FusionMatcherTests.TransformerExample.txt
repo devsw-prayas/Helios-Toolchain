@@ -7,7 +7,7 @@
   %5 = param "attn.w_v" {init=2} : float32[512, 512]  ; attn
   %6 = matmul %0, %5 : float32[4, 128, 512]  ; attn
   %9 = const 0.125 : float32[]  ; attn
-  fuse hfx3.scaled_dot_product_attn {
+  fuse hfx3.flash_attn {
     %7 = transpose %4 : float32[4, 512, 128]  ; attn
     %8 = matmul %2, %7 : float32[4, 128, 128]  ; attn
     %10 = mul %8, %9 : float32[4, 128, 128]  ; attn
