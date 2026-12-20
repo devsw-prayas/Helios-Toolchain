@@ -32,14 +32,15 @@ namespace Helios.Cli
             "  --dump-fir      resolve names and print the FIR (a .hds file is loaded with its includes)\n" +
             "  --dump-hir      type-check, lower to the flat HIR (submodels inlined) and print it\n" +
             "  --dump-hir-opt  the same, after the graph optimizations the optimize level enables\n" +
+            "  --dump-fused    the optimized HIR with its fused ops marked (needs optimize level 2 or more)\n" +
             "  -h, --help      show this help\n" +
             "\n" +
             "With no dump option the input is only checked. Diagnostics are written to stderr.\n";
 
         [Flags]
-        private enum Dumps { None = 0, Tokens = 1, Ast = 2, Format = 4, Fir = 8, Hir = 16, HirOpt = 32 }
+        private enum Dumps { None = 0, Tokens = 1, Ast = 2, Format = 4, Fir = 8, Hir = 16, HirOpt = 32, Fused = 64 }
 
-        private const Dumps Resolved = Dumps.Fir | Dumps.Hir | Dumps.HirOpt;
+        private const Dumps Resolved = Dumps.Fir | Dumps.Hir | Dumps.HirOpt | Dumps.Fused;
 
         public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
         {
@@ -55,6 +56,7 @@ namespace Helios.Cli
                     case "--dump-fir": dumps |= Dumps.Fir; break;
                     case "--dump-hir": dumps |= Dumps.Hir; break;
                     case "--dump-hir-opt": dumps |= Dumps.HirOpt; break;
+                    case "--dump-fused": dumps |= Dumps.Fused; break;
                     case "-h" or "--help": stdout.Write(Usage); return ExitOk;
                     default:
                         if (arg.StartsWith('-'))
@@ -145,11 +147,16 @@ namespace Helios.Cli
             }
             var program = Resolver.Resolve(project);
             if ((dumps & Dumps.Fir) != 0) stdout.Write(EndLine(FirPrinter.Print(program)));
-            if ((dumps & (Dumps.Hir | Dumps.HirOpt)) != 0 && HirLowering.Lower(program, project.Diagnostics) is { } hir)
+            if ((dumps & (Dumps.Hir | Dumps.HirOpt | Dumps.Fused)) != 0 && HirLowering.Lower(program, project.Diagnostics) is { } hir)
             {
                 bool ok = (dumps & Dumps.Hir) == 0 || WriteHir(hir, "lowered", stdout, stderr);
-                if (ok && (dumps & Dumps.HirOpt) != 0)
-                    ok = WriteHir(HirPasses.Optimize(hir, program.Options.OptimizeLevel), "optimized", stdout, stderr);
+                if (ok && (dumps & (Dumps.HirOpt | Dumps.Fused)) != 0)
+                {
+                    int level = program.Options.OptimizeLevel;
+                    hir = HirPasses.Optimize(hir, level);
+                    if ((dumps & Dumps.HirOpt) != 0) ok = WriteHir(hir, "optimized", stdout, stderr);
+                    if (ok && (dumps & Dumps.Fused) != 0) stdout.Write(HirPrinter.Print(hir, FusionMatcher.Run(hir, level)));
+                }
                 if (!ok)
                 {
                     Report(project.Diagnostics, project.Sources, stderr);

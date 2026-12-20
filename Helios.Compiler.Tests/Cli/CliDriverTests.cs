@@ -175,6 +175,24 @@ namespace Helios.Compiler.Tests.Cli
         }
 
         [Fact]
+        public void DumpFusedMarksRegions()
+        {
+            var main = WriteHds("#compiler optimize(2)\nmodel M:\n    init():\n        self.k = 1\n" +
+                                "    forward(x: tensor[float32, (4)]):\n        return relu(x + exp(x))\n    backward() = default\nrun M():\n    forward(x)\n");
+            var r = Run("--dump-fused", main);
+            Assert.Equal(0, r.Exit);
+            Assert.Equal(
+                "(hir\n" +
+                "  %0 = input \"x\" : float32[4]\n" +
+                "  %1 = exp %0 : float32[4]\n" +
+                "  fuse hfx1.add_relu {\n" +
+                "    %2 = add %0, %1 : float32[4]\n" +
+                "    %3 = relu %2 : float32[4]\n" +
+                "  }\n" +
+                "  return %3)\n", r.Out);
+        }
+
+        [Fact]
         public void DumpHirPrintsNothingWhenTypingFails()
         {
             var main = WriteHds("#compiler optimize(1)\nmodel M:\n    init():\n        self.k = 1\n" +
