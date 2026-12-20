@@ -1,0 +1,81 @@
+; helios-dlx hlx 2.1
+tensors 35
+  %0 input float32[4,128,512] "tokens"
+  %1 param float32[512,512] "attn.w_q"
+  %2 temp float32[4,128,512]
+  %3 param float32[512,512] "attn.w_k"
+  %4 temp float32[4,128,512]
+  %5 param float32[512,512] "attn.w_v"
+  %6 temp float32[4,128,512]
+  %7 temp float32[4,512,128]
+  %8 temp float32[4,128,128]
+  %9 const float32[]
+  %10 temp float32[4,128,128]
+  %11 temp float32[4,128,128]
+  %12 temp float32[4,128,512]
+  %13 param float32[512,512] "attn.w_o"
+  %14 temp float32[4,128,512]
+  %15 param float32[512] "attn.norm.gamma"
+  %16 param float32[512] "attn.norm.beta"
+  %17 temp float32[4,128,512]
+  %18 temp float32[4,128,512]
+  %19 param float32[512] "norm1.gamma"
+  %20 param float32[512] "norm1.beta"
+  %21 temp float32[4,128,512]
+  %22 param float32[512,2048] "ffn.w1"
+  %23 temp float32[4,128,2048]
+  %24 param float32[2048] "ffn.b1"
+  %25 temp float32[4,128,2048]
+  %26 temp float32[4,128,2048]
+  %27 param float32[2048,512] "ffn.w2"
+  %28 temp float32[4,128,512]
+  %29 param float32[512] "ffn.b2"
+  %30 temp float32[4,128,512]
+  %31 temp float32[4,128,512]
+  %32 param float32[512] "norm2.gamma"
+  %33 param float32[512] "norm2.beta"
+  %34 output float32[4,128,512]
+consts 1
+  %9 = hex:0000003e
+code 41
+  %0:float32[4,128,512] = input
+  %1:float32[512,512] = param {init=2}
+  %2:float32[4,128,512] = matmul %0, %1
+  %3:float32[512,512] = param {init=2}
+  %4:float32[4,128,512] = matmul %0, %3
+  %5:float32[512,512] = param {init=2}
+  %6:float32[4,128,512] = matmul %0, %5
+  %9:float32[] = const
+  fuse_begin {pattern_id=369098752}
+  %7:float32[4,512,128] = transpose %4
+  %8:float32[4,128,128] = matmul %2, %7
+  %10:float32[4,128,128] = mul %8, %9
+  %11:float32[4,128,128] = softmax %10
+  %12:float32[4,128,512] = matmul %11, %6
+  fuse_wrap
+  %13:float32[512,512] = param {init=2}
+  %14:float32[4,128,512] = matmul %12, %13
+  %15:float32[512] = param {init=1}
+  %16:float32[512] = param {init=0}
+  %17:float32[4,128,512] = layernorm %14, %15, %16 {eps=1E-05}
+  %18:float32[4,128,512] = add %17, %0
+  %19:float32[512] = param {init=1}
+  %20:float32[512] = param {init=0}
+  %21:float32[4,128,512] = layernorm %18, %19, %20 {eps=1E-05}
+  %22:float32[512,2048] = param {init=2}
+  %24:float32[2048] = param {init=0}
+  fuse_begin {pattern_id=353107968}
+  %23:float32[4,128,2048] = matmul %21, %22
+  %25:float32[4,128,2048] = add %23, %24
+  %26:float32[4,128,2048] = gelu %25
+  fuse_wrap
+  %27:float32[2048,512] = param {init=2}
+  %29:float32[512] = param {init=0}
+  fuse_begin {pattern_id=352976896}
+  %28:float32[4,128,512] = matmul %26, %27
+  %30:float32[4,128,512] = add %28, %29
+  fuse_wrap
+  %31:float32[4,128,512] = add %30, %21
+  %32:float32[512] = param {init=1}
+  %33:float32[512] = param {init=0}
+  %34:float32[4,128,512] = layernorm %31, %32, %33 {eps=1E-05}
