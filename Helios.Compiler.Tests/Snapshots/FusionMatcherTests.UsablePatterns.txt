@@ -1,0 +1,65 @@
+O4 hfx3.scaled_dot_product_attn: transpose matmul mul softmax matmul
+O4 hfx3.ffn_relu: matmul add relu matmul add
+O4 hfx3.ffn_gelu: matmul add gelu matmul add
+O4 hfx3.scaled_dot_product_attn: matmul^T mul softmax matmul
+O4 hfx3.residual_block: matmul layernorm add
+O3 hfx2.matmul_add_relu: matmul add relu
+O3 hfx2.matmul_add_gelu: matmul add gelu
+O3 hfx2.matmul_add_silu: matmul add swish
+O3 hfx2.matmul_add_tanh: matmul add tanh
+O3 hfx2.matmul_scale_add: matmul mul add
+O3 hfx2.matmul_scale_softmax: matmul mul softmax
+O3 hfx2.conv2d_relu: conv2d add relu
+O3 hfx2.conv2d_gelu: conv2d add gelu
+O3 hfx2.conv2d_silu: conv2d add swish
+O3 hfx2.conv2d_bias_relu: conv2d add relu
+O3 hfx2.conv2d_add_relu: conv2d add relu
+O3 hfx2.conv1d_relu: conv1d add relu
+O3 hfx2.conv1d_gelu: conv1d add gelu
+O3 hfx2.log_sum_exp: exp reduce_sum log
+O3 hfx2.rms: mul reduce_mean sqrt
+O3 hfx2.mul_add_relu: mul add relu
+O2 hfx1.scale_add_relu: mul add relu
+O2 hfx1.scale_add_gelu: mul add gelu
+O2 hfx1.scale_add_silu: mul add swish
+O3 hfx2.matmul_add: matmul add
+O3 hfx2.matmul_scale: matmul mul
+O3 hfx2.matmul_softmax: matmul softmax
+O3 hfx2.batch_matmul_add: batch_matmul add
+O3 hfx2.batch_matmul_softmax: batch_matmul softmax
+O3 hfx2.conv2d_bias: conv2d add
+O3 hfx2.conv2d_add: conv2d add
+O3 hfx2.groupnorm_relu: groupnorm relu
+O3 hfx2.add_layernorm: add layernorm
+O3 hfx2.add_rmsnorm: add rmsnorm
+O3 hfx2.add_relu: add relu
+O3 hfx2.add_dropout: add dropout
+O3 hfx2.exp_sum: exp reduce_sum
+O3 hfx2.sum_square: mul reduce_sum
+O3 hfx2.mean_square: mul reduce_mean
+O2 hfx1.add_relu: add relu
+O2 hfx1.add_gelu: add gelu
+O2 hfx1.add_silu: add swish
+O2 hfx1.add_sigmoid: add sigmoid
+O2 hfx1.add_tanh: add tanh
+O2 hfx1.mul_add: mul add
+O2 hfx1.mul_relu: mul relu
+O2 hfx1.mul_sigmoid: mul sigmoid
+O2 hfx1.mul_tanh: mul tanh
+O2 hfx1.mul_gelu: mul gelu
+O2 hfx1.scale_add: mul add
+O2 hfx1.scale_relu: mul relu
+O2 hfx1.sigmoid_mul: sigmoid mul
+O2 hfx1.relu_mul: relu mul
+O2 hfx1.silu_mul: swish mul
+O2 hfx1.tanh_mul: tanh mul
+O2 hfx1.gelu_mul: gelu mul
+O2 hfx1.exp_mul: exp mul
+O2 hfx1.neg_add: neg add
+O2 hfx1.abs_add: abs add
+O2 hfx1.add_add: add add
+O2 hfx1.mul_mul: mul mul
+O2 hfx1.sub_relu: sub relu
+O2 hfx1.sub_abs: sub abs
+O2 hfx1.rsqrt_mul: rsqrt mul
+O2 hfx1.exp_add: exp add

@@ -1,0 +1,43 @@
+(hir
+  %0 = input "tokens" : float32[4, 128, 512]
+  %1 = param "attn.w_q" {init=2} : float32[512, 512]  ; attn
+  %2 = matmul %0, %1 : float32[4, 128, 512]  ; attn
+  %3 = param "attn.w_k" {init=2} : float32[512, 512]  ; attn
+  %4 = matmul %0, %3 : float32[4, 128, 512]  ; attn
+  %5 = param "attn.w_v" {init=2} : float32[512, 512]  ; attn
+  %6 = matmul %0, %5 : float32[4, 128, 512]  ; attn
+  %9 = const 0.125 : float32[]  ; attn
+  fuse hfx3.scaled_dot_product_attn {
+    %7 = transpose %4 : float32[4, 512, 128]  ; attn
+    %8 = matmul %2, %7 : float32[4, 128, 128]  ; attn
+    %10 = mul %8, %9 : float32[4, 128, 128]  ; attn
+    %11 = softmax %10 : float32[4, 128, 128]  ; attn
+    %12 = matmul %11, %6 : float32[4, 128, 512]  ; attn
+  }
+  %13 = param "attn.w_o" {init=2} : float32[512, 512]  ; attn
+  %14 = matmul %12, %13 : float32[4, 128, 512]  ; attn
+  %15 = param "attn.norm.gamma" {init=1} : float32[512]  ; attn.norm
+  %16 = param "attn.norm.beta" {init=0} : float32[512]  ; attn.norm
+  %17 = layernorm %14, %15, %16 {eps=1E-05} : float32[4, 128, 512]  ; attn.norm
+  %18 = add %17, %0 : float32[4, 128, 512]
+  %19 = param "norm1.gamma" {init=1} : float32[512]  ; norm1
+  %20 = param "norm1.beta" {init=0} : float32[512]  ; norm1
+  %21 = layernorm %18, %19, %20 {eps=1E-05} : float32[4, 128, 512]  ; norm1
+  %22 = param "ffn.w1" {init=2} : float32[512, 2048]  ; ffn
+  %24 = param "ffn.b1" {init=0} : float32[2048]  ; ffn
+  fuse hfx2.matmul_add_gelu {
+    %23 = matmul %21, %22 : float32[4, 128, 2048]  ; ffn O3
+    %25 = add %23, %24 : float32[4, 128, 2048]  ; ffn O3
+    %26 = gelu %25 : float32[4, 128, 2048]  ; ffn O3
+  }
+  %27 = param "ffn.w2" {init=2} : float32[2048, 512]  ; ffn
+  %29 = param "ffn.b2" {init=0} : float32[512]  ; ffn
+  fuse hfx2.matmul_add {
+    %28 = matmul %26, %27 : float32[4, 128, 512]  ; ffn
+    %30 = add %28, %29 : float32[4, 128, 512]  ; ffn
+  }
+  %31 = add %30, %21 : float32[4, 128, 512]
+  %32 = param "norm2.gamma" {init=1} : float32[512]  ; norm2
+  %33 = param "norm2.beta" {init=0} : float32[512]  ; norm2
+  %34 = layernorm %31, %32, %33 {eps=1E-05} : float32[4, 128, 512]  ; norm2
+  return %34)
