@@ -3,6 +3,7 @@ using System.Text;
 using Helios.Compiler.Diagnostics;
 using Helios.Compiler.Fir;
 using Helios.Compiler.Hir;
+using Helios.Compiler.Hir.Autodiff;
 using Helios.Compiler.Hlx;
 using Helios.Compiler.Lexer;
 using Helios.Compiler.Lir;
@@ -28,7 +29,7 @@ namespace Helios.Cli
             "usage: helios-c [options] <file.hds | project.hdxproj>\n" +
             "\n" +
             "options:\n" +
-            "  -o <out.hlx>    compile to a .hlx image (forward pass only)\n" +
+            "  -o <out.hlx>    compile to a .hlx image (with the backward pass when run has backward())\n" +
             "  -g              also write the debug source map <out.hlx>.map (on by default for a project with\n" +
             "                  <EmitDebug>, and with #compiler debug)\n" +
             "  --dump-tokens   print the token stream, one token per line\n" +
@@ -36,7 +37,8 @@ namespace Helios.Cli
             "  --format        print the canonical HDS source\n" +
             "  --dump-fir      resolve names and print the FIR (a .hds file is loaded with its includes)\n" +
             "  --dump-hir      type-check, lower to the flat HIR (submodels inlined) and print it\n" +
-            "  --dump-hir-opt  the same, after the graph optimizations the optimize level enables\n" +
+            "  --dump-hir-opt  the same, after the graph optimizations the optimize level enables, and with\n" +
+            "                  the backward pass when run has backward()\n" +
             "  --dump-fused    the optimized HIR with its fused ops marked (needs optimize level 2 or more)\n" +
             "  -h, --help      show this help\n" +
             "\n" +
@@ -170,21 +172,20 @@ namespace Helios.Cli
                 {
                     int level = program.Options.OptimizeLevel;
                     hir = HirPasses.Optimize(hir, level);
-                    if ((dumps & Dumps.HirOpt) != 0) ok = WriteHir(hir, "optimized", stdout, stderr);
-                    var fusion = FusionMatcher.Run(hir, level);
+                    var run = program.Run!;
+                    if (run.Backward != RunBackwardMode.None)
+                    {
+                        var where = new SourceLocation(run.File, run.Decl.Backward!.Span);
+                        if (Autodiff.Differentiate(hir, project.Diagnostics, where)) hir = HirPasses.Optimize(hir, level);
+                        else ok = false;
+                    }
+                    if (ok && (dumps & Dumps.HirOpt) != 0) ok = WriteHir(hir, "optimized", stdout, stderr);
+                    var fusion = ok ? FusionMatcher.Run(hir, level) : null;
                     if (ok && (dumps & Dumps.Fused) != 0) stdout.Write(HirPrinter.Print(hir, fusion));
                     if (ok && output is not null && !project.Diagnostics.HasErrors)
                     {
-                        if (program.Run!.Backward != RunBackwardMode.None)
-                        {
-                            stderr.Write("helios-c: backward() in run cannot be compiled yet; remove it to compile the forward pass only\n");
-                            ok = false;
-                        }
-                        else
-                        {
-                            bool map = debugMap || program.Options.Debug || project.Project?.EmitDebug == true;
-                            ok = WriteImage(hir, fusion, output, map ? project : null, stderr);
-                        }
+                        bool map = debugMap || program.Options.Debug || project.Project?.EmitDebug == true;
+                        ok = WriteImage(hir, fusion!, output, map ? project : null, stderr);
                     }
                 }
                 if (!ok)

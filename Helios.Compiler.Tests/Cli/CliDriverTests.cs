@@ -223,12 +223,29 @@ namespace Helios.Compiler.Tests.Cli
         }
 
         [Fact]
+        public void CompilesTheBackwardPass()
+        {
+            var hlx = Path.Combine(_dir, "m.hlx");
+            var src = WriteHds("#compiler optimize(2)\nmodel M:\n    init():\n        self.w: tensor[float32, (4, 4)] = param()\n" +
+                               "    forward(x: tensor[float32, (2, 4)]):\n        return reduce_mean(relu(x @ self.w))\n" +
+                               "    backward() = default\nrun M():\n    forward(x)\n    backward() = default\n");
+            Assert.Equal((0, "", ""), Run("-o", hlx, src));
+            var listing = HlxDisassembler.Disassemble(File.ReadAllBytes(hlx));
+            Assert.Contains("output float32[4,4] \"w.grad\"", listing);
+
+            var r = Run("--dump-hir-opt", src);
+            Assert.Equal(0, r.Exit);
+            Assert.Contains("\"w.grad\")", r.Out);
+            Assert.Contains(" bwd", r.Out);
+        }
+
+        [Fact]
         public void NoImageIsWrittenOnFailure()
         {
             var hlx = Path.Combine(_dir, "m.hlx");
             var r = Run("-o", hlx, WriteHds(Small + "    backward() = default\n"));
             Assert.Equal(Driver.ExitErrors, r.Exit);
-            Assert.Contains("backward() in run cannot be compiled yet", r.Err);
+            Assert.Contains("H-0600-0027", r.Err); // backward() needs a rank-0 loss
 
             Assert.Equal(Driver.ExitErrors, Run("-o", hlx, WriteHds(Small.Replace("exp(x)", "nope"))).Exit);
             Assert.False(File.Exists(hlx));
