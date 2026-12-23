@@ -33,7 +33,7 @@ namespace Helios.Compiler.Hir
                 if (operands.Length > 1 && !TryConst(g, operands[1], type, out b)) continue;
                 if (Evaluate(g.Op(n).Name, a, b, type.Dtype) is not { } value) continue;
 
-                var c = g.AddConst(value, type, new HirNodeInfo(g.Scope(n), g.OptLevel(n), g.Span(n), g.IsBackward(n)));
+                var c = g.AddConst(value, type, g.Info(n));
                 g.ReplaceAllUses(result, c);
                 g.Delete(n);
                 folded++;

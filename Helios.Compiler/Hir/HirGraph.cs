@@ -10,10 +10,11 @@ namespace Helios.Compiler.Hir
 
     /// <summary>
     /// The cold facts recorded for a node: its inlining scope (<c>blocks.3.attn</c>, empty at the top level), the
-    /// enclosing <c>#pragma optimize</c> level (-1 outside any region), its source location, and whether it belongs to
-    /// the backward pass.
+    /// enclosing <c>#pragma optimize</c> level (-1 outside any region), its source location, whether it belongs to
+    /// the backward pass, and the level the generated backward of this node should get (N of the model's
+    /// <c>backward() = optimize_default(N)</c>, -1 when the model has none).
     /// </summary>
-    public readonly record struct HirNodeInfo(string Scope, int OptLevel, SourceLocation Span, bool Backward = false);
+    public readonly record struct HirNodeInfo(string Scope, int OptLevel, SourceLocation Span, bool Backward = false, int BackwardLevel = -1);
 
     /// <summary>One use of a value: operand <see cref="Operand"/> of node <see cref="Node"/>.</summary>
     public readonly record struct HirUse(NodeId Node, int Operand);
@@ -48,6 +49,7 @@ namespace Helios.Compiler.Hir
         private readonly GrowableArray<int> _scope = new(256);
         private readonly GrowableArray<int> _optLevel = new(256);
         private readonly GrowableArray<SourceLocation> _span = new(256);
+        private readonly GrowableArray<int> _backwardLevel = new(256);
 
         // values
         private readonly GrowableArray<NodeId> _def = new(256);
@@ -122,6 +124,7 @@ namespace Helios.Compiler.Hir
             _scope.Add(Intern(info.Scope));
             _optLevel.Add(info.OptLevel);
             _span.Add(info.Span);
+            _backwardLevel.Add(info.BackwardLevel);
 
             foreach (var v in operands)
             {
@@ -195,6 +198,13 @@ namespace Helios.Compiler.Hir
         public int OptLevel(NodeId n) => _optLevel[n.Index];
 
         public SourceLocation Span(NodeId n) => _span[n.Index];
+
+        /// <summary>The optimize level for the backward of <paramref name="n"/>, or -1.</summary>
+        public int BackwardLevel(NodeId n) => _backwardLevel[n.Index];
+
+        /// <summary>All cold facts of <paramref name="n"/>, to give a node that replaces or derives from it.</summary>
+        public HirNodeInfo Info(NodeId n) =>
+            new(_strings[_scope[n.Index]], _optLevel[n.Index], _span[n.Index], IsBackward(n), _backwardLevel[n.Index]);
 
         /// <summary>The value of a <c>const</c> node.</summary>
         public ScalarValue ConstValue(NodeId n) =>
@@ -305,8 +315,7 @@ namespace Helios.Compiler.Hir
                 for (int i = 0; i < src.Length; i++) mapped[i] = new ValueId(map[src[i].Index]);
                 int first = _firstResult[n.Index], count = _resultCount[n.Index];
                 var types = _type.Span.Slice(first, count);
-                var copy = g.AddNode(_op[n.Index], mapped, types, _attrs[n.Index],
-                    new HirNodeInfo(_strings[_scope[n.Index]], _optLevel[n.Index], _span[n.Index], IsBackward(n)));
+                var copy = g.AddNode(_op[n.Index], mapped, types, _attrs[n.Index], Info(n));
                 g._region[copy.Index] = _region[n.Index];
                 if (_consts.TryGetValue(n.Index, out var c)) g._consts[copy.Index] = c;
                 for (int i = 0; i < count; i++)

@@ -227,7 +227,8 @@ namespace Helios.Compiler.Hir
 
         private HirType Type(TensorType t) => _g.Type(t.Dtype, t.Shape.AsSpan());
 
-        private static HirNodeInfo Info(Frame f, TextSpan span) => new(f.Scope, f.OptLevel, new SourceLocation(f.Model.File, span));
+        private static HirNodeInfo Info(Frame f, TextSpan span) =>
+            new(f.Scope, f.OptLevel, new SourceLocation(f.Model.File, span), BackwardLevel: f.Model.BackwardLevel ?? -1);
 
         private static TensorType One(System.Collections.Immutable.ImmutableArray<TensorType> types, FirExpr e) =>
             !types.IsDefault && types.Length == 1 ? types[0] : throw Untyped($"expression {e.Id}");
