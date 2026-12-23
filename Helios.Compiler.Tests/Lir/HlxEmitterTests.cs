@@ -76,6 +76,33 @@ namespace Helios.Compiler.Tests.Lir
             Assert.Contains("= param {init=1}", text);
         }
 
+        // ── Debug source map ───────────────────────────────────────
+
+        [Fact]
+        public void EveryInstructionHasAnOrigin()
+        {
+            var r = _h.Resolve(("transformer.hds", ResolverTests.Transformer), ("layers/norm.hds", ResolverTests.Norm));
+            var g = HirPasses.Optimize(HirLowering.Lower(r.Program, r.Project.Diagnostics)!, 4);
+            var origins = new List<NodeId>();
+            var b = HlxEmitter.Emit(g, FusionMatcher.Run(g, 4), origins);
+            Assert.Equal(b.InstructionCount, origins.Count);
+            Assert.Contains(NodeId.None, origins);
+            Assert.All(origins.Where(n => !n.IsNone), n => Assert.False(g.IsDead(n)));
+            Assert.Equal(origins.Count(n => !n.IsNone), origins.Where(n => !n.IsNone).Distinct().Count());
+        }
+
+        [Fact]
+        public void SourceMapOfTheTransformer()
+        {
+            var r = _h.Resolve(("transformer.hds", ResolverTests.Transformer), ("layers/norm.hds", ResolverTests.Norm));
+            var g = HirPasses.Optimize(HirLowering.Lower(r.Program, r.Project.Diagnostics)!, 4);
+            var origins = new List<NodeId>();
+            HlxEmitter.Emit(g, FusionMatcher.Run(g, 4), origins);
+            var map = DebugSourceMap.Write(g, origins, r.Project.Sources, r.Project.RootDirectory);
+            Assert.StartsWith(DebugSourceMap.Header + "\nfile 0 ", map);
+            Snapshot.Match(map);
+        }
+
         // ── Constants ──────────────────────────────────────────────
 
         private static string Hex(ScalarValue v, Dtype d)

@@ -17,9 +17,16 @@ namespace Helios.Compiler.Lir
     {
         /// <param name="g">A graph with nodes in definition-before-use order.</param>
         /// <param name="fusion">The fused regions, or null for the plain program.</param>
-        public static HlxBuilder Emit(HirGraph g, FusionPlan? fusion = null)
+        public static HlxBuilder Emit(HirGraph g, FusionPlan? fusion = null) => Emit(g, fusion, null);
+
+        /// <summary>
+        /// Emits the program and fills <paramref name="origins"/> with the node each instruction came from, one entry per
+        /// instruction; fuse markers and output copies get <see cref="NodeId.None"/>.
+        /// </summary>
+        public static HlxBuilder Emit(HirGraph g, FusionPlan? fusion, List<NodeId>? origins)
         {
             var b = new HlxBuilder();
+            origins?.Clear();
             var ids = new uint[g.ValueCount];
             var outputAt = new int[g.ValueCount];
             Array.Fill(outputAt, -1);
@@ -58,16 +65,28 @@ namespace Helios.Compiler.Lir
                 if (fusion?.RegionOf(n) is not { } region)
                 {
                     Node(b, g, n, ids, attrs);
+                    origins?.Add(n);
                     continue;
                 }
                 if (n != region.Root) continue;
                 b.Emit(Op("fuse_begin"), [], [], b.BeginAttrs().Int(PatternIdKey, region.Op.Code.Value).End());
-                foreach (var m in region.Nodes) Node(b, g, m, ids, attrs);
+                origins?.Add(NodeId.None);
+                foreach (var m in region.Nodes)
+                {
+                    Node(b, g, m, ids, attrs);
+                    origins?.Add(m);
+                }
                 b.Emit(Op("fuse_wrap"), [], []);
+                origins?.Add(NodeId.None);
             }
-            foreach (var (id, source) in copies) b.Emit(Op("identity"), [id], [ids[source.Index]]);
+            foreach (var (id, source) in copies)
+            {
+                b.Emit(Op("identity"), [id], [ids[source.Index]]);
+                origins?.Add(NodeId.None);
+            }
             return b;
         }
+
 
         private static readonly ushort PatternIdKey =
             OpSchemaRegistry.Schemas["fuse_begin"].Attrs.Single(a => a.Name == "pattern_id").Key;
