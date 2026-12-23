@@ -98,11 +98,29 @@ namespace Helios.Compiler.Tests.Hir
         [Theory]
         [InlineData("neg")] [InlineData("abs")] [InlineData("exp")] [InlineData("sin")] [InlineData("cos")]
         [InlineData("tanh")] [InlineData("erf")] [InlineData("relu")] [InlineData("sigmoid")] [InlineData("swish")]
-        [InlineData("gelu")] [InlineData("identity")]
+        [InlineData("gelu")] [InlineData("identity")] [InlineData("leaky_relu")] [InlineData("elu")] [InlineData("selu")]
+        [InlineData("softplus")] [InlineData("softsign")] [InlineData("sinh")] [InlineData("cosh")] [InlineData("atan")]
         public void UnaryRules(string op) => Unary(op);
 
         [Theory]
-        [InlineData("log")] [InlineData("sqrt")] [InlineData("rsqrt")]
+        [InlineData("relu6(x @ self.w * 3.0)")]
+        [InlineData("hardsigmoid(x @ self.w * 2.0)")]
+        [InlineData("hardswish(x @ self.w * 2.0)")]
+        [InlineData("tan(x @ self.w * 0.3)")]
+        [InlineData("asin(x @ self.w * 0.2)")]
+        [InlineData("acos(x @ self.w * 0.2)")]
+        [InlineData("softplus(x @ self.w * 10.0, threshold=5.0)")]
+        [InlineData("floor(x @ self.w * 3.0) + ceil(x @ self.w) + round(x @ self.w * 2.0) + sign(x @ self.w) + x @ self.w")]
+        public void PiecewiseAndRangedRules(string expr) =>
+            Check($"        return reduce_sum(({expr}) * x2)\n", [("w", [3, 4])], [("x", [2, 3]), ("x2", [2, 4])]);
+
+        [Fact]
+        public void ClampRule() =>
+            Check("        return reduce_sum(clamp(x @ self.w * 2.0, self.lo - 1.0, self.hi + 1.0) * x2)\n",
+                  [("w", [3, 4]), ("lo", [4]), ("hi", [4])], [("x", [2, 3]), ("x2", [2, 4])]);
+
+        [Theory]
+        [InlineData("log")] [InlineData("sqrt")] [InlineData("rsqrt")] [InlineData("log2")] [InlineData("log10")]
         public void UnaryRulesOnPositiveValues(string op) => Unary(op, positive: true);
 
         [Fact]
@@ -149,6 +167,55 @@ namespace Helios.Compiler.Tests.Hir
                   "        b = reduce_sum(cos(x @ self.w), axes=0)\n" +
                   "        return reduce_sum(a * x) + reduce_mean(b * b)\n",
                   [("w", [3, 3])], X);
+
+        [Fact]
+        public void ExtremumAndNormReductions() =>
+            Check("        h = x @ self.w\n" +
+                  "        a = reduce_max(h, axes=1, keepdims=1) * x + reduce_min(h, axes=0) * x\n" +
+                  "        return reduce_sum(a) + reduce_l1(h) + reduce_l2(h * x)\n",
+                  [("w", [3, 3])], X);
+
+        [Fact]
+        public void TiesShareTheGradient() =>
+            // every max appears twice in the concat, so each copy takes half of the gradient
+            Check("        h = abs(x @ self.w)\n        return reduce_sum(reduce_max(concat(h, h, axis=1), axes=1))\n",
+                  [("w", [3, 3])], X);
+
+        [Fact]
+        public void DotAndOuter() =>
+            Check("        return dot(self.a, self.b) * reduce_sum(outer(self.a, self.c) * outer(self.b, self.c))\n",
+                  [("a", [3]), ("b", [3]), ("c", [2])], X);
+
+        [Fact]
+        public void ConcatStackAndSplits() =>
+            Check("        h = x @ self.w\n" +
+                  "        a, b = chunk(concat(h, self.v, axis=0), chunks=2, axis=1)\n" +
+                  "        c, d = split(stack(h, sin(h), axis=0), sizes=tuple(1, 1), axis=0)\n" +
+                  "        e, f = unstack(h, axis=0)\n" +
+                  "        return reduce_sum(sin(a) * cos(b)) + reduce_sum(c * cos(d)) + reduce_sum(e * sin(f))\n",
+                  [("w", [3, 4]), ("v", [1, 4])], X);
+
+        [Fact]
+        public void UnusedSplitResultGetsZeros() =>
+            Check("        a, b = chunk(x @ self.w, chunks=2, axis=1)\n        return reduce_sum(sin(a))\n", [("w", [3, 4])], X);
+
+        [Fact]
+        public void NarrowSlicePad() =>
+            Check("        h = x @ self.w\n" +
+                  "        a = narrow(h, axis=1, start=-3, length=2)\n" +
+                  "        b = slice(h, starts=tuple(1, -4), ends=tuple(9, 3))\n" +
+                  "        c = pad(sin(h), pads=tuple(1, 0, 2, 1), value=0.5)\n" +
+                  "        return reduce_sum(sin(a)) + reduce_sum(cos(b)) + reduce_sum(c * c)\n",
+                  [("w", [3, 4])], X);
+
+        [Fact]
+        public void TileRepeatRoll() =>
+            Check("        h = x @ self.w\n" +
+                  "        a = tile(h, reps=tuple(2, 1, 3))\n" +
+                  "        b = repeat(self.v, repeats=tuple(2, 2))\n" +
+                  "        c = roll(h, shifts=tuple(1, -1), axes=tuple(0, 1)) + roll(h, shifts=5)\n" +
+                  "        return reduce_sum(sin(a)) + reduce_sum(cos(b)) + reduce_sum(c * x2)\n",
+                  [("w", [3, 4]), ("v", [4])], [("x", [2, 3]), ("x2", [2, 4])]);
 
         [Fact]
         public void SoftmaxRules() =>
@@ -202,17 +269,17 @@ namespace Helios.Compiler.Tests.Hir
         [Fact]
         public void OpWithoutARuleIsNamed()
         {
-            var (g, r, _) = Differentiate(W, X, "        return reduce_sum(softplus(x @ self.w) + softplus(x @ self.w * 2.0))\n");
+            var (g, r, _) = Differentiate(W, X, "        return reduce_prod(x @ self.w) + reduce_prod(x @ self.w * 2.0)\n");
             Assert.Null(g);
             Assert.Equal("H-0600-0028", r.Codes); // reported once per op
-            Assert.Contains("'softplus' has no gradient rule", r.Messages);
+            Assert.Contains("'reduce_prod' has no gradient rule", r.Messages);
         }
 
         [Fact]
         public void OpsOffThePathNeedNoRule()
         {
-            // softplus only touches the input, so nothing needs its gradient
-            var (g, r, _) = Differentiate(W, X, "        return reduce_sum(softplus(x) @ self.w)\n");
+            // reduce_prod only touches the input, so nothing needs its gradient
+            var (g, r, _) = Differentiate(W, X, "        return reduce_sum(x * reduce_prod(x) @ self.w)\n");
             Assert.True(g is not null, r.Messages);
         }
 

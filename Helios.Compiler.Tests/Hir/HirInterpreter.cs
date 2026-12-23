@@ -34,10 +34,26 @@ namespace Helios.Compiler.Tests.Hir
                 var ops = g.Operands(n);
                 var args = new Tensor[ops.Length];
                 for (int k = 0; k < args.Length; k++) args[k] = values[ops[k].Index] ?? throw new InvalidOperationException($"{ops[k]} undefined at n{i}\n{HirPrinter.Print(g)}");
+                if (g.ResultCount(n) > 1)
+                {
+                    // split, chunk, unstack: consecutive pieces along the axis
+                    var src = args[0];
+                    int axis = GradContext.Axis(Attrs(g, n).Int("axis"), src.Dims.Length);
+                    long start = 0;
+                    for (int ri = 0; ri < g.ResultCount(n); ri++)
+                    {
+                        var v = g.Result(n, ri);
+                        var rd = g.Shapes.Dims(g.TypeOf(v).Shape).ToArray();
+                        long len = rd.Length == src.Dims.Length ? rd[axis] : 1;
+                        var piece = Narrow(src, axis, start, len);
+                        values[v.Index] = new Tensor(rd, piece.Data);
+                        start += len;
+                    }
+                    continue;
+                }
                 var result = g.Result(n);
                 var dims = g.Shapes.Dims(g.TypeOf(result).Shape).ToArray();
                 values[result.Index] = Eval(g, n, args, dims, bindings);
-                if (g.ResultCount(n) != 1) throw new NotSupportedException($"{g.Op(n).Name}: several results");
             }
             var outs = g.Outputs;
             var r = new Tensor[outs.Length];
@@ -87,6 +103,143 @@ namespace Helios.Compiler.Tests.Hir
                         ? Map(x[0], v => 0.5 * v * (1 + Erf(v / Math.Sqrt(2))))
                         : Map(x[0], v => 0.5 * v * (1 + Math.Tanh(Math.Sqrt(2 / Math.PI) * (v + 0.044715 * v * v * v))));
 
+                case "leaky_relu":
+                {
+                    double k = a.Get("negative_slope").Floats[0];
+                    return Map(x[0], v => v > 0 ? v : k * v);
+                }
+                case "elu":
+                {
+                    double al = a.Get("alpha").Floats[0];
+                    return Map(x[0], v => v > 0 ? v : al * (Math.Exp(v) - 1));
+                }
+                case "selu":
+                    return Map(x[0], v => 1.0507009873554804934193349852946 * (v > 0 ? v : 1.6732632423543772848170429916717 * (Math.Exp(v) - 1)));
+                case "softplus":
+                {
+                    double beta = a.Get("beta").Floats[0], th = a.Get("threshold").Floats[0];
+                    return Map(x[0], v => beta * v > th ? v : Math.Log(1 + Math.Exp(beta * v)) / beta);
+                }
+                case "softsign": return Map(x[0], v => v / (1 + Math.Abs(v)));
+                case "relu6": return Map(x[0], v => Math.Clamp(v, 0, 6));
+                case "hardsigmoid": return Map(x[0], v => Math.Clamp(v + 3, 0, 6) / 6);
+                case "hardswish": return Map(x[0], v => v * Math.Clamp(v + 3, 0, 6) / 6);
+                case "floor": return Map(x[0], Math.Floor);
+                case "ceil": return Map(x[0], Math.Ceiling);
+                case "round": return Map(x[0], v => Math.Round(v, MidpointRounding.ToEven));
+                case "log2": return Map(x[0], Math.Log2);
+                case "log10": return Map(x[0], Math.Log10);
+                case "tan": return Map(x[0], Math.Tan);
+                case "asin": return Map(x[0], Math.Asin);
+                case "acos": return Map(x[0], Math.Acos);
+                case "atan": return Map(x[0], Math.Atan);
+                case "sinh": return Map(x[0], Math.Sinh);
+                case "cosh": return Map(x[0], Math.Cosh);
+                case "clamp":
+                {
+                    var lo = Broadcast(x[1], dims);
+                    var hi = Broadcast(x[2], dims);
+                    var r = new double[lo.Length];
+                    for (int i = 0; i < r.Length; i++) r[i] = Math.Min(Math.Max(x[0].Data[i], lo[i]), hi[i]);
+                    return new Tensor(dims, r);
+                }
+                case "eq": return Zip(x, dims, (p, q) => p == q ? 1 : 0);
+                case "dot":
+                {
+                    double sdot = 0;
+                    for (int i = 0; i < x[0].Data.Length; i++) sdot += x[0].Data[i] * x[1].Data[i];
+                    return new Tensor(dims, [sdot]);
+                }
+                case "outer": return Build(dims, i => x[0].Data[i[0]] * x[1].Data[i[1]]);
+
+                case "concat" or "stack":
+                {
+                    int axis = GradContext.Axis(a.Int("axis"), dims.Length);
+                    return Build(dims, i =>
+                    {
+                        long at = i[axis];
+                        foreach (var t in x)
+                        {
+                            long len = name == "stack" ? 1 : t.Dims[axis];
+                            if (at < len)
+                            {
+                                var src = (long[])i.Clone();
+                                if (name == "stack") src = [.. src.Take(axis), .. src.Skip(axis + 1)];
+                                else src[axis] = at;
+                                return At(t, src);
+                            }
+                            at -= len;
+                        }
+                        throw new InvalidOperationException("concat index");
+                    });
+                }
+                case "narrow":
+                {
+                    int axis = GradContext.Axis(a.Int("axis"), dims.Length);
+                    long start = a.Int("start");
+                    if (start < 0) start += x[0].Dims[axis];
+                    return Narrow(x[0], axis, start, a.Int("length"));
+                }
+                case "slice":
+                {
+                    var st = a.Ints("starts").ToArray();
+                    var ax = a.Ints("axes").ToArray();
+                    var step = a.Ints("steps").ToArray();
+                    var offset = new long[dims.Length];
+                    var stride = Enumerable.Repeat(1L, dims.Length).ToArray();
+                    for (int k = 0; k < st.Length; k++)
+                    {
+                        int axis = ax.Length > 0 ? GradContext.Axis(ax[k], dims.Length) : k;
+                        long d = x[0].Dims[axis];
+                        offset[axis] = Math.Clamp(st[k] < 0 ? st[k] + d : st[k], 0, d);
+                        if (step.Length > 0) stride[axis] = step[k];
+                    }
+                    return Build(dims, i => At(x[0], [.. i.Select((v, d) => offset[d] + v * stride[d])]));
+                }
+                case "pad":
+                {
+                    var pads = a.Ints("pads").ToArray();
+                    double fill = a.Get("value").Floats[0];
+                    return Build(dims, i =>
+                    {
+                        var src = new long[i.Length];
+                        for (int d = 0; d < i.Length; d++)
+                        {
+                            src[d] = i[d] - pads[2 * d];
+                            if (src[d] < 0 || src[d] >= x[0].Dims[d]) return fill;
+                        }
+                        return At(x[0], src);
+                    });
+                }
+                case "tile" or "repeat":
+                {
+                    int lead = dims.Length - x[0].Dims.Length;
+                    return Build(dims, i => At(x[0], [.. x[0].Dims.Select((d, k) => i[k + lead] % d)]));
+                }
+                case "roll":
+                {
+                    var shifts = a.Ints("shifts").ToArray();
+                    var ax = a.Ints("axes").ToArray();
+                    if (ax.Length == 0)
+                    {
+                        var flat = x[0].Data;
+                        long sh = ((shifts[0] % flat.Length) + flat.Length) % flat.Length;
+                        var r = new double[flat.Length];
+                        for (long i = 0; i < r.Length; i++) r[(i + sh) % r.Length] = flat[i];
+                        return new Tensor(dims, r);
+                    }
+                    return Build(dims, i =>
+                    {
+                        var src = (long[])i.Clone();
+                        for (int k = 0; k < ax.Length; k++)
+                        {
+                            int axis = GradContext.Axis(ax[k], dims.Length);
+                            src[axis] = (((i[axis] - shifts[k]) % dims[axis]) + dims[axis]) % dims[axis];
+                        }
+                        return At(x[0], src);
+                    });
+                }
+
                 case "add": return Zip(x, dims, (p, q) => p + q);
                 case "sub": return Zip(x, dims, (p, q) => p - q);
                 case "mul": return Zip(x, dims, (p, q) => p * q);
@@ -125,6 +278,29 @@ namespace Helios.Compiler.Tests.Hir
                 case "permute":
                     return Permute(x[0], [.. a.Ints("perm").ToArray().Select(p => GradContext.Axis(p, x[0].Dims.Length))]);
 
+                case "reduce_max" or "reduce_min" or "reduce_l1" or "reduce_l2":
+                {
+                    var axes = ReduceAxes(a.Ints("axes"), x[0].Dims.Length);
+                    var keep = (long[])x[0].Dims.Clone();
+                    foreach (var ax in axes) keep[ax] = 1;
+                    var acc = new double[Tensor.Numel(keep)];
+                    Array.Fill(acc, name switch { "reduce_max" => double.NegativeInfinity, "reduce_min" => double.PositiveInfinity, _ => 0 });
+                    ForEach(x[0].Dims, (i, flat) =>
+                    {
+                        long dst = 0;
+                        for (int d = 0; d < keep.Length; d++) dst = dst * keep[d] + (keep[d] == 1 ? 0 : i[d]);
+                        double v = x[0].Data[flat];
+                        acc[dst] = name switch
+                        {
+                            "reduce_max" => Math.Max(acc[dst], v),
+                            "reduce_min" => Math.Min(acc[dst], v),
+                            "reduce_l1" => acc[dst] + Math.Abs(v),
+                            _ => acc[dst] + v * v,
+                        };
+                    });
+                    if (name == "reduce_l2") for (int i = 0; i < acc.Length; i++) acc[i] = Math.Sqrt(acc[i]);
+                    return new Tensor(dims, acc);
+                }
                 case "reduce_sum" or "reduce_mean":
                 {
                     var axes = ReduceAxes(a.Ints("axes"), x[0].Dims.Length);
@@ -193,6 +369,50 @@ namespace Helios.Compiler.Tests.Hir
                 values[i] = new Registry.AttrValue(at.Type, ints, floats, at.Type == Registry.AttrType.String ? at.String() : null);
             }
             return new OpAttrs(op, values);
+        }
+
+        /// <summary>Visits every index of <paramref name="dims"/> with its flat offset.</summary>
+        private static void ForEach(long[] dims, Action<long[], long> visit)
+        {
+            var idx = new long[dims.Length];
+            long total = Tensor.Numel(dims);
+            for (long flat = 0; flat < total; flat++)
+            {
+                long rem = flat;
+                for (int d = dims.Length - 1; d >= 0; d--)
+                {
+                    idx[d] = rem % dims[d];
+                    rem /= dims[d];
+                }
+                visit(idx, flat);
+            }
+        }
+
+        /// <summary>A tensor of <paramref name="dims"/> whose element at each index is <paramref name="f"/>(index).</summary>
+        private static Tensor Build(long[] dims, Func<long[], double> f)
+        {
+            var r = new double[Tensor.Numel(dims)];
+            ForEach(dims, (i, flat) => r[flat] = f(i));
+            return new Tensor(dims, r);
+        }
+
+        private static double At(Tensor t, long[] idx)
+        {
+            long s = 0;
+            for (int d = 0; d < t.Dims.Length; d++) s = s * t.Dims[d] + idx[d];
+            return t.Data[s];
+        }
+
+        private static Tensor Narrow(Tensor t, int axis, long start, long length)
+        {
+            var dims = (long[])t.Dims.Clone();
+            dims[axis] = length;
+            return Build(dims, i =>
+            {
+                var src = (long[])i.Clone();
+                src[axis] += start;
+                return At(t, src);
+            });
         }
 
         private static double Sigmoid(double v) => 1 / (1 + Math.Exp(-v));
