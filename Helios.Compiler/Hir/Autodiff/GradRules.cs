@@ -11,7 +11,7 @@ namespace Helios.Compiler.Hir.Autodiff
     /// Rules build plain H-ISA ops. Every rule is checked against finite differences by the test suite, so add a test
     /// with each new rule.
     /// </remarks>
-    public static class GradRules
+    public static partial class GradRules
     {
         public static readonly FrozenDictionary<string, GradRule> Rules = new Dictionary<string, GradRule>(StringComparer.Ordinal)
         {
@@ -98,10 +98,103 @@ namespace Helios.Compiler.Hir.Autodiff
                 c.Give(0, c.B.Mul(c.Grad, c.B.Add(y, c.B.Mul(s, c.B.Sub(c.B.Scalar(1, y), y)))));
             },
             ["gelu"] = Gelu,
+            ["leaky_relu"] = c =>
+            {
+                var x = c.Input(0);
+                var slope = c.Attrs.Get("negative_slope").Floats[0];
+                c.Give(0, c.B.Op("where", [c.B.Op("gt", x, c.B.Scalar(0, x)), c.Grad, c.B.Mul(c.Grad, slope)]));
+            },
+            ["elu"] = c =>
+            {
+                // x <= 0: y = alpha (e^x - 1), so dy/dx = y + alpha
+                var x = c.Input(0);
+                var alpha = c.B.Scalar(c.Attrs.Get("alpha").Floats[0], x);
+                c.Give(0, c.B.Op("where", [c.B.Op("gt", x, c.B.Scalar(0, x)), c.Grad, c.B.Mul(c.Grad, c.B.Add(c.Output(), alpha))]));
+            },
+            ["selu"] = c =>
+            {
+                // x <= 0: y = scale alpha (e^x - 1), so dy/dx = y + scale alpha
+                var x = c.Input(0);
+                var neg = c.B.Add(c.Output(), c.B.Scalar(SeluScale * SeluAlpha, x));
+                c.Give(0, c.B.Op("where", [c.B.Op("gt", x, c.B.Scalar(0, x)), c.B.Mul(c.Grad, SeluScale), c.B.Mul(c.Grad, neg)]));
+            },
+            ["softplus"] = c =>
+            {
+                // y = log(1 + e^(beta x)) / beta, linear where beta x > threshold
+                var x = c.Input(0);
+                var bx = c.B.Mul(x, c.Attrs.Get("beta").Floats[0]);
+                var linear = c.B.Op("gt", bx, c.B.Scalar(c.Attrs.Get("threshold").Floats[0], x));
+                c.Give(0, c.B.Op("where", [linear, c.Grad, c.B.Mul(c.Grad, c.B.Op("sigmoid", bx))]));
+            },
+            ["softsign"] = c =>
+            {
+                var d = c.B.Add(c.B.Scalar(1, c.Input(0)), c.B.Op("abs", c.Input(0)));
+                c.Give(0, c.B.Div(c.Grad, c.B.Mul(d, d)));
+            },
+            ["relu6"] = c => c.Give(0, Inside(c, 0, 6, c.Grad)),
+            ["hardsigmoid"] = c => c.Give(0, Inside(c, -3, 3, c.B.Mul(c.Grad, 1.0 / 6))),
+            ["hardswish"] = c =>
+            {
+                // y = x relu6(x + 3) / 6: 0 below -3, x above 3, (2x + 3) / 6 between
+                var x = c.Input(0);
+                var mid = c.B.Mul(c.Grad, c.B.Mul(c.B.Add(c.B.Mul(x, 2), c.B.Scalar(3, x)), 1.0 / 6));
+                var upper = c.B.Op("where", [c.B.Op("gt", x, c.B.Scalar(3, x)), c.Grad, mid]);
+                c.Give(0, c.B.Op("where", [c.B.Op("lt", x, c.B.Scalar(-3, x)), c.B.Scalar(0, x), upper]));
+            },
+            ["clamp"] = c =>
+            {
+                var b = c.B;
+                var x = c.Input(0);
+                var below = b.Op("lt", x, c.Input(1));
+                var above = b.Op("gt", x, c.Input(2));
+                var zero = b.Scalar(0, x);
+                if (c.Needs(0)) c.Give(0, b.Op("where", [below, zero, b.Op("where", [above, zero, c.Grad])]));
+                if (c.Needs(1)) c.GiveSummed(1, b.Op("where", [below, c.Grad, zero]));
+                if (c.Needs(2)) c.GiveSummed(2, b.Op("where", [above, c.Grad, zero]));
+            },
+
+            // piecewise constant: no gradient reaches the operand
+            ["floor"] = c => { },
+            ["ceil"] = c => { },
+            ["round"] = c => { },
+            ["sign"] = c => { },
+
+            // more math
+            ["log2"] = c => c.Give(0, c.B.Div(c.B.Mul(c.Grad, 1 / Math.Log(2)), c.Input(0))),
+            ["log10"] = c => c.Give(0, c.B.Div(c.B.Mul(c.Grad, 1 / Math.Log(10)), c.Input(0))),
+            ["tan"] = c =>
+            {
+                var y = c.Output();
+                c.Give(0, c.B.Mul(c.Grad, c.B.Add(c.B.Scalar(1, y), c.B.Mul(y, y))));
+            },
+            ["asin"] = c => c.Give(0, c.B.Mul(c.Grad, OneMinusSquareRsqrt(c))),
+            ["acos"] = c => c.Give(0, c.B.Neg(c.B.Mul(c.Grad, OneMinusSquareRsqrt(c)))),
+            ["atan"] = c =>
+            {
+                var x = c.Input(0);
+                c.Give(0, c.B.Div(c.Grad, c.B.Add(c.B.Scalar(1, x), c.B.Mul(x, x))));
+            },
+            ["sinh"] = c => c.Give(0, c.B.Mul(c.Grad, c.B.Op("cosh", c.Input(0)))),
+            ["cosh"] = c => c.Give(0, c.B.Mul(c.Grad, c.B.Op("sinh", c.Input(0)))),
 
             // linear algebra
             ["matmul"] = MatMul,
             ["batch_matmul"] = MatMul,
+            ["dot"] = c =>
+            {
+                if (c.Needs(0)) c.Give(0, c.B.Mul(c.Grad, c.Input(1)));
+                if (c.Needs(1)) c.Give(1, c.B.Mul(c.Grad, c.Input(0)));
+            },
+            ["outer"] = c =>
+            {
+                // y[i, j] = a[i] b[j]
+                var b = c.B;
+                long m = b.Dims(c.Input(0))[0];
+                if (c.Needs(0))
+                    c.Give(0, b.Op("reduce_sum", b.Mul(c.Grad, c.Input(1)), ("axes", AttrValue.OfInts(1))));
+                if (c.Needs(1))
+                    c.Give(1, b.Op("reduce_sum", b.Mul(c.Grad, b.Reshape(c.Input(0), [m, 1])), ("axes", AttrValue.OfInts(0))));
+            },
 
             // layout
             ["reshape"] = Unshape,
@@ -112,6 +205,22 @@ namespace Helios.Compiler.Hir.Autodiff
             ["expand_as"] = c => c.GiveSummed(0, c.Grad),
             ["transpose"] = c => c.Give(0, c.B.Op("transpose", c.Grad,
                 ("dim0", AttrValue.Int(c.Attrs.Int("dim0"))), ("dim1", AttrValue.Int(c.Attrs.Int("dim1"))))),
+            ["concat"] = Concat,
+            ["stack"] = Stack,
+            ["split"] = c => c.Give(0, c.B.Op("concat", Grads(c), ("axis", AttrValue.Int(c.Attrs.Int("axis"))))),
+            ["chunk"] = c => c.Give(0, c.B.Op("concat", Grads(c), ("axis", AttrValue.Int(c.Attrs.Int("axis"))))),
+            ["unstack"] = c => c.Give(0, c.B.Op("stack", Grads(c), ("axis", AttrValue.Int(c.Attrs.Int("axis"))))),
+            ["narrow"] = Narrow,
+            ["slice"] = Slice,
+            ["pad"] = Pad,
+            ["tile"] = c => Tile(c, "reps"),
+            ["repeat"] = c => Tile(c, "repeats"),
+            ["roll"] = c =>
+            {
+                var shifts = c.Attrs.Ints("shifts").ToArray();
+                for (int i = 0; i < shifts.Length; i++) shifts[i] = -shifts[i];
+                c.Give(0, c.B.Op("roll", c.Grad, ("shifts", AttrValue.OfInts(shifts)), ("axes", AttrValue.OfInts(c.Attrs.Ints("axes").ToArray()))));
+            },
             ["permute"] = c =>
             {
                 var perm = c.Attrs.Ints("perm");
@@ -128,6 +237,15 @@ namespace Helios.Compiler.Hir.Autodiff
                 var dims = c.B.Dims(c.Input(0));
                 foreach (int a in ReducedAxes(c)) count *= dims[a];
                 c.Give(0, Unreduce(c, c.B.Mul(c.Grad, 1.0 / count)));
+            },
+            ["reduce_max"] = Extremum,
+            ["reduce_min"] = Extremum,
+            ["reduce_l1"] = c => c.Give(0, c.B.Mul(Unreduce(c, c.Grad), c.B.Op("sign", c.Input(0)))),
+            ["reduce_l2"] = c =>
+            {
+                // d|x|/dx = x / |x|
+                var b = c.B;
+                c.Give(0, b.Mul(Unreduce(c, c.Grad), b.Div(c.Input(0), Unreduce(c, c.Output()))));
             },
 
             // selection
