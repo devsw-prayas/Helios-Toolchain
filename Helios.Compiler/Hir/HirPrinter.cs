@@ -9,7 +9,7 @@ namespace Helios.Compiler.Hir
     /// <code>
     /// %3, %4 = chunk %2 {chunks=2, axis=1} : float32[4, 4], float32[4, 4]  ; attn O3
     /// </code>
-    /// Inputs and params show their name, consts their value. The trailing comment gives the inlining scope and the
+    /// Inputs, params and named outputs show their name, consts their value. The trailing comment gives the inlining scope and the
     /// <c>#pragma optimize</c> level when there are any. Tombstones print as <c>~nN op</c>. With a fusion plan, the
     /// nodes of a region print together inside <c>fuse name { ... }</c>, where its last node stands.
     /// </summary>
@@ -34,7 +34,11 @@ namespace Helios.Compiler.Hir
 
             sb.Append("  return");
             var outs = g.Outputs;
-            for (int i = 0; i < outs.Length; i++) sb.Append(i > 0 ? ", " : " ").Append(outs[i]);
+            for (int i = 0; i < outs.Length; i++)
+            {
+                sb.Append(i > 0 ? ", " : " ").Append(outs[i]);
+                if (g.OutputName(i) is { } name) sb.Append(" \"").Append(name).Append('"');
+            }
             return sb.Append(")\n").ToString();
         }
 

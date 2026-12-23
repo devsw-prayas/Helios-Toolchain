@@ -63,6 +63,7 @@ namespace Helios.Compiler.Hir
         private readonly GrowableArray<int> _usePrev = new(512);
 
         private readonly GrowableArray<ValueId> _outputs = new(4);
+        private readonly GrowableArray<int> _outputNames = new(4);
         private readonly Dictionary<int, ScalarValue> _consts = [];
 
         private readonly List<string> _strings;
@@ -150,7 +151,15 @@ namespace Helios.Compiler.Hir
             return Result(node);
         }
 
-        public void AddOutput(ValueId v) => _outputs.Add(v);
+        /// <summary>Appends a program result; <paramref name="name"/>, if given, names the output tensor.</summary>
+        public void AddOutput(ValueId v, string? name = null)
+        {
+            _outputs.Add(v);
+            _outputNames.Add(name is null ? 0 : Intern(name));
+        }
+
+        /// <summary>The name given to output <paramref name="i"/> by <see cref="AddOutput"/>, or null.</summary>
+        public string? OutputName(int i) => _outputNames[i] == 0 ? null : _strings[_outputNames[i]];
 
         /// <summary>Gives a value a name, such as the hierarchical name of a param (<c>attn.w_q</c>) or an input.</summary>
         public void SetName(ValueId v, string name) => _name[v.Index] = Intern(name);
@@ -306,7 +315,11 @@ namespace Helios.Compiler.Hir
                     g._name[map[first + i]] = _name[first + i];
                 }
             }
-            foreach (var o in _outputs.Span) g._outputs.Add(new ValueId(map[o.Index]));
+            for (int i = 0; i < _outputs.Count; i++)
+            {
+                g._outputs.Add(new ValueId(map[_outputs[i].Index]));
+                g._outputNames.Add(_outputNames[i]);
+            }
             return g;
         }
 

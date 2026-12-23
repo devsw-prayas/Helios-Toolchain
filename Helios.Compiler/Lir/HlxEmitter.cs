@@ -45,7 +45,7 @@ namespace Helios.Compiler.Lir
             var copies = new List<(uint Id, ValueId Source)>();
             for (int i = 0; i < outputs.Length; i++)
             {
-                uint id = Declare(b, g, outputs[i], TensorRole.Output, null);
+                uint id = Declare(b, g, outputs[i], TensorRole.Output, g.OutputName(i));
                 if (outputAt[outputs[i].Index] == i) ids[outputs[i].Index] = id;
                 else copies.Add((id, outputs[i]));
             }
