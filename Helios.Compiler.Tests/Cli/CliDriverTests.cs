@@ -205,6 +205,24 @@ namespace Helios.Compiler.Tests.Cli
         }
 
         [Fact]
+        public void DebugMapIsWrittenOnRequest()
+        {
+            var hlx = Path.Combine(_dir, "m.hlx");
+            var src = WriteHds(Small);
+            Assert.Equal((0, "", ""), Run("-o", hlx, src));
+            Assert.False(File.Exists(hlx + ".map"));
+
+            Assert.Equal((0, "", ""), Run("-g", "-o", hlx, src));
+            var lines = File.ReadAllText(hlx + ".map").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(["helios-srcmap 1", "file 0 m.hds"], lines[..2]);
+            Assert.Contains("0 0 5 13", lines); // the input x, from the forward() signature
+            File.Delete(hlx + ".map");
+
+            Assert.Equal((0, "", ""), Run("-o", hlx, WriteHds(Small.Replace("optimize(2)\n", "optimize(2)\n#compiler debug\n"))));
+            Assert.True(File.Exists(hlx + ".map"));
+        }
+
+        [Fact]
         public void NoImageIsWrittenOnFailure()
         {
             var hlx = Path.Combine(_dir, "m.hlx");

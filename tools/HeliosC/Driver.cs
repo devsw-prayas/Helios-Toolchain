@@ -29,6 +29,8 @@ namespace Helios.Cli
             "\n" +
             "options:\n" +
             "  -o <out.hlx>    compile to a .hlx image (forward pass only)\n" +
+            "  -g              also write the debug source map <out.hlx>.map (on by default for a project with\n" +
+            "                  <EmitDebug>, and with #compiler debug)\n" +
             "  --dump-tokens   print the token stream, one token per line\n" +
             "  --dump-ast      print the syntax tree as an indented S-expression\n" +
             "  --format        print the canonical HDS source\n" +
@@ -49,6 +51,7 @@ namespace Helios.Cli
         {
             var dumps = Dumps.None;
             string? input = null, output = null;
+            bool debugMap = false;
             for (int i = 0; i < args.Length; i++)
             {
                 var arg = args[i];
@@ -62,6 +65,7 @@ namespace Helios.Cli
                         }
                         output = args[i];
                         break;
+                    case "-g": debugMap = true; break;
                     case "--dump-tokens": dumps |= Dumps.Tokens; break;
                     case "--dump-ast": dumps |= Dumps.Ast; break;
                     case "--format": dumps |= Dumps.Format; break;
@@ -93,7 +97,7 @@ namespace Helios.Cli
             }
 
             bool isProject = input.EndsWith(".hdxproj", StringComparison.OrdinalIgnoreCase);
-            if ((dumps & Resolved) != 0 || output is not null) return RunResolved(input, isProject, dumps, output, stdout, stderr);
+            if ((dumps & Resolved) != 0 || output is not null) return RunResolved(input, isProject, dumps, output, debugMap, stdout, stderr);
             return isProject ? RunProject(input, dumps, stdout, stderr) : RunFile(input, dumps, stdout, stderr);
         }
 
@@ -139,7 +143,7 @@ namespace Helios.Cli
         }
 
         /// <summary>Loads a project, or one file with its includes, resolves it, and compiles it when <paramref name="output"/> is set.</summary>
-        private static int RunResolved(string path, bool isProject, Dumps dumps, string? output, TextWriter stdout, TextWriter stderr)
+        private static int RunResolved(string path, bool isProject, Dumps dumps, string? output, bool debugMap, TextWriter stdout, TextWriter stderr)
         {
             if (!File.Exists(path))
             {
@@ -176,7 +180,11 @@ namespace Helios.Cli
                             stderr.Write("helios-c: backward() in run cannot be compiled yet; remove it to compile the forward pass only\n");
                             ok = false;
                         }
-                        else ok = WriteImage(hir, fusion, output, stderr);
+                        else
+                        {
+                            bool map = debugMap || program.Options.Debug || project.Project?.EmitDebug == true;
+                            ok = WriteImage(hir, fusion, output, map ? project : null, stderr);
+                        }
                     }
                 }
                 if (!ok)
@@ -188,10 +196,14 @@ namespace Helios.Cli
             return Report(project.Diagnostics, project.Sources, stderr);
         }
 
-        /// <summary>Writes the image, but only after it passes the verifier; a rejected one is a compiler bug.</summary>
-        private static bool WriteImage(HirGraph hir, FusionPlan fusion, string output, TextWriter stderr)
+        /// <summary>
+        /// Writes the image, but only after it passes the verifier; a rejected one is a compiler bug. With
+        /// <paramref name="mapFor"/> set, the debug source map goes beside it.
+        /// </summary>
+        private static bool WriteImage(HirGraph hir, FusionPlan fusion, string output, ParsedProject? mapFor, TextWriter stderr)
         {
-            var image = HlxEmitter.Emit(hir, fusion).ToArray();
+            var origins = new List<NodeId>();
+            var image = HlxEmitter.Emit(hir, fusion, origins).ToArray();
             var problems = HlxVerifier.Verify(image);
             if (problems.Count > 0)
             {
@@ -202,6 +214,8 @@ namespace Helios.Cli
             try
             {
                 File.WriteAllBytes(output, image);
+                if (mapFor is not null)
+                    File.WriteAllText(output + ".map", DebugSourceMap.Write(hir, origins, mapFor.Sources, mapFor.RootDirectory));
                 return true;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
