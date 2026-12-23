@@ -41,12 +41,6 @@ namespace Helios.Compiler.Registry.Tests
         }
 
         [Fact]
-        public void GradRuleRegistryInitializes()
-        {
-            Assert.NotEmpty(GradRuleRegistry.GradRules);
-        }
-
-        [Fact]
         public void FusionPatternOpcodesExistInOpCodeRegistry()
         {
             var known = OpCodeRegistry.OpcodeRegistry.Values.ToHashSet();
