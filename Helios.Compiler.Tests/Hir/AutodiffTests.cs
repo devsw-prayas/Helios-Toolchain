@@ -255,6 +255,28 @@ namespace Helios.Compiler.Tests.Hir
                    ("w1", [4, 6]), ("b1", [6]), ("w2", [6, 4])],
                   [("x", [2, 3, 4])]);
 
+        [Fact]
+        public void OptimizeDefaultSetsTheLevelOfItsBackwardNodes()
+        {
+            var r = _h.Resolve("#compiler optimize(1)\n" +
+                "model Inner:\n    init():\n        self.w: tensor[float32, (3, 3)] = param()\n" +
+                "    forward(x: tensor[float32, (2, 3)]):\n        return sin(x @ self.w)\n    backward() = optimize_default(3)\n" +
+                "model Outer:\n    init():\n        self.inner = Inner()\n" +
+                "    forward(x: tensor[float32, (2, 3)]):\n        return reduce_sum(cos(self.inner.forward(x)))\n    backward() = default\n" +
+                "run Outer():\n    forward(x)\n    backward() = default\n");
+            var g = HirLowering.Lower(r.Program, r.Project.Diagnostics);
+            Assert.True(g is not null, r.Messages);
+            Assert.True(Autodiff.Differentiate(g, r.Project.Diagnostics, SourceLocation.None), r.Messages);
+            var levels = new HashSet<(string, bool, int)>();
+            for (int i = 0; i < g.NodeCount; i++)
+            {
+                var n = new NodeId(i);
+                if (g.Op(n).Name is not ("param" or "const")) levels.Add((g.Scope(n), g.IsBackward(n), g.OptLevel(n)));
+            }
+            // inner's backward nodes get 3; its forward nodes and everything of outer keep "no region" (-1)
+            Assert.Equal(new HashSet<(string, bool, int)> { ("inner", false, -1), ("inner", true, 3), ("", false, -1), ("", true, -1) }, levels);
+        }
+
         // ── Programs that cannot be differentiated ─────────────────
 
         [Fact]

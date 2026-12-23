@@ -12,8 +12,9 @@ namespace Helios.Compiler.Hir.Autodiff
     /// optimizer step is generated and inputs get no gradient.
     /// </summary>
     /// <remarks>
-    /// Backward nodes are appended to the graph and marked backward. Each takes the scope, optimize level and source
-    /// span of the forward node it differentiates. Gradients flow only through float values. An op without a rule on
+    /// Backward nodes are appended to the graph and marked backward. Each takes the scope and source span of the
+    /// forward node it differentiates, and its optimize level, unless the node's model declares
+    /// <c>backward() = optimize_default(N)</c>, which gives level N. Gradients flow only through float values. An op without a rule on
     /// such a path is an error naming the op.
     /// </remarks>
     public static class Autodiff
@@ -77,7 +78,7 @@ namespace Helios.Compiler.Hir.Autodiff
             }
 
             var lossNode = g.Def(loss);
-            b.Info = new HirNodeInfo(g.Scope(lossNode), g.OptLevel(lossNode), g.Span(lossNode), Backward: true);
+            b.Info = BackwardInfo(g, lossNode);
             grads[loss.Index] = b.Scalar(1, loss);
 
             var reported = new HashSet<string>(StringComparer.Ordinal);
@@ -99,7 +100,7 @@ namespace Helios.Compiler.Hir.Autodiff
                 if (!needed) continue;
 
                 var op = g.Op(n).Name;
-                b.Info = new HirNodeInfo(g.Scope(n), g.OptLevel(n), g.Span(n), Backward: true);
+                b.Info = BackwardInfo(g, n);
                 if (!GradRules.Rules.TryGetValue(op, out var rule))
                 {
                     if (reported.Add(op))
@@ -120,11 +121,21 @@ namespace Helios.Compiler.Hir.Autodiff
             foreach (var p in parms)
             {
                 var v = g.Result(p);
-                b.Info = new HirNodeInfo(g.Scope(p), g.OptLevel(p), g.Span(p), Backward: true);
+                b.Info = BackwardInfo(g, p);
                 var grad = grads[v.Index].IsNone ? b.ZerosLike(v) : grads[v.Index];
                 g.AddOutput(grad, (g.Name(v) ?? v.ToString()) + ".grad");
             }
             return true;
+        }
+
+        /// <summary>
+        /// The facts of a backward node derived from <paramref name="n"/>: its scope and span, and the model's
+        /// <c>optimize_default</c> level if it has one, else the forward node's optimize level.
+        /// </summary>
+        private static HirNodeInfo BackwardInfo(HirGraph g, NodeId n)
+        {
+            var info = g.Info(n);
+            return info with { Backward = true, OptLevel = info.BackwardLevel >= 0 ? info.BackwardLevel : info.OptLevel };
         }
 
         private static string Describe(HirGraph g, ValueId v)
